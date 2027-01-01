@@ -1,17 +1,13 @@
 ﻿# Lighter GitHub başlatıcısı
-# Bu dosya, GitHub'daki Lighter kaynak arşivini geçici klasöre indirir,
+# GitHub'daki Lighter kaynak arşivini geçici klasöre indirir,
 # Lighter.ps1'i yönetici izniyle çalıştırır ve uygulama kapandığında geçici dosyaları siler.
 
 $ErrorActionPreference = 'Stop'
 
-# GitHub deposunu oluşturduktan sonra yalnızca OWNER değerini kendi GitHub kullanıcı adınla değiştir.
-$Owner  = 'GITHUB_KULLANICI_ADI'
+# Lighter'ın GitHub deposu
+$Owner  = 'alpsddd'
 $Repo   = 'Lighter'
 $Branch = 'main'
-
-if ([string]::IsNullOrWhiteSpace($Owner) -or $Owner -eq 'GITHUB_KULLANICI_ADI') {
-    throw "install.ps1 içindeki `$Owner değerini GitHub kullanıcı adınla değiştir."
-}
 
 if ($env:OS -ne 'Windows_NT') {
     throw 'Lighter yalnızca Windows üzerinde çalışır.'
@@ -57,8 +53,7 @@ try {
     Write-Host 'Lighter baslatiliyor. UAC penceresinde yonetici iznini onayla.' -ForegroundColor Green
     $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -yukseltildi' -f $mainScript.FullName
 
-    # Lighter kendi oturumu boyunca gecici kaynak klasorune ihtiyac duyar.
-    # -Wait sayesinde uygulama kapandiktan sonra finally blogu gecici dosyalari temizler.
+    # -Wait sayesinde Lighter kapandıktan sonra geçici dosyalar temizlenir.
     $process = Start-Process -FilePath $psExe -ArgumentList $arguments -Verb RunAs -PassThru -Wait
     Write-Host 'Lighter kapandi.' -ForegroundColor Green
 }
