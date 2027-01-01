@@ -38,7 +38,7 @@ if (-not $node) {
 
 $jsPath = Join-Path $env:TEMP ("lighter-ui-" + [guid]::NewGuid().ToString('N') + '.js')
 try {
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $utf8NoBom = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false
     [System.IO.File]::WriteAllText($jsPath, $scriptBlocks[0].Groups[1].Value, $utf8NoBom)
     & $node.Source --check $jsPath
     if ($LASTEXITCODE -ne 0) {
