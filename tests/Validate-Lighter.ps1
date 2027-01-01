@@ -156,6 +156,23 @@ if ($dynamicParseErrors.Count -gt 0) {
     $dynamicParseErrors | ForEach-Object { Write-Error $_.Message }
     throw 'WinGet yardımcı betiğinin dinamik PowerShell metni ayrıştırılamadı.'
 }
+
+if (-not $source.Contains('$shortcut.Arguments =')) {
+    throw 'WinGet başlatıcısının kısayol argümanları tanımlanmalı.'
+}
+if (-not $source.Contains('-File ')) {
+    throw 'WinGet yardımcı betiği PowerShell -File parametresiyle açılmalı.'
+}
+if ($source.Contains('-EncodedCommand')) {
+    throw 'WinGet başlatıcısı -EncodedCommand kullanmamalı.'
+}
+if (-not $source.Contains('[System.IO.File]::WriteAllText($scriptPath, $scriptText, $utf8Bom)')) {
+    throw 'WinGet yardımcı betiği diske UTF-8 BOM ile yazılmalı.'
+}
+if (-not $source.Contains('Remove-Item -LiteralPath $PSCommandPath')) {
+    throw 'WinGet yardımcı betiği çalıştıktan sonra kendini temizlemeli.'
+}
+
 Write-Host 'PowerShell OK: Dinamik WinGet yardımcı betiği' -ForegroundColor Green
 
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
