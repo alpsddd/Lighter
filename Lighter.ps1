@@ -777,10 +777,10 @@ function Invoke-Care($ids) {
 
 $html = @'
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Lighter 1.1.0-dev.1</title>
+<html lang="en"><head><meta charset="utf-8"><title>Lighter 1.1.0-dev.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0}
+body{margin:0;background:#02050a;color:#f4f4f5}
 .dark{--bg:linear-gradient(to bottom,#000 0%,#02050a 50%,#081830 100%);--fg:#f4f4f5;--mut:#b4b4bc;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--ac:#0078d4;--hd:#4cc2ff;--warn:#ff9d9d;--on:#fff;--solid:#0b1424}
 .light{--bg:linear-gradient(to bottom,#fff 0%,#eef3fa 45%,#c3d6f0 100%);--fg:#18181b;--mut:#4b4b53;--card:rgba(255,255,255,.75);--line:rgba(0,0,0,.12);--ac:#0067c0;--hd:#005a9e;--warn:#b3261e;--on:#fff;--solid:#fff}
 button{font:inherit;cursor:pointer;border:0;border-radius:99px;color:var(--fg);background:transparent;transition:background .25s,color .25s}
@@ -807,7 +807,7 @@ section:nth-child(4n):not(.ag section) .tip{left:auto;right:0}
 html,body{width:100%;height:100%;overflow:hidden}
 *{scrollbar-width:thin;scrollbar-color:rgba(128,140,170,.4) transparent}
 </style>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234cc2ff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%204C11%203%206%209%206%2017c8%200%2014-4%2014-13zM3%2021L15%209M9%2015h6%22/%3E%3C/svg%3E"><style>span:has(>img[data-ok]){background:transparent!important;color:transparent!important}.vid{transition:transform .22s ease,box-shadow .22s ease}.vid:hover,.vid:focus-visible{transform:scale(1.06);box-shadow:0 14px 34px rgba(0,0,0,.55);border-color:var(--ac)!important;position:relative;z-index:5}@media (prefers-reduced-motion:reduce){.vid{transition:none}}</style><style>.chip{padding:6px 16px;border:1px solid var(--line)}.vid .play{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,120,212,.92);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);transition:.22s}.vid:hover .play,.vid:focus-visible .play{opacity:1;transform:none}</style><style>.orb{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center}.orb span{width:96px;height:96px;border-radius:50%;background:linear-gradient(145deg,#2b9bf0,#004a86);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 34px rgba(0,120,212,.45);animation:float 3.5s ease-in-out infinite}.orb i{position:absolute;inset:10px;border-radius:50%;border:2px solid #2b9bf0;opacity:0;animation:ring 3s ease-out infinite}.orb i+i{animation-delay:1.5s}.orb.busy i{animation-duration:1.4s}.orb.busy i+i{animation-delay:.7s}@keyframes ring{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}@keyframes float{50%{transform:translateY(-5px)}}button.go{height:48px;padding:0 40px;font-size:16px;font-weight:700;background:var(--ac);color:#fff;box-shadow:0 8px 24px rgba(0,120,212,.45);transition:transform .2s}button.go:hover{background:var(--ac);transform:scale(1.05)}.tile{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;animation:f0 .5s ease backwards}.slide{width:40%;height:100%;border-radius:9px;background:var(--ac);animation:slide 1.3s ease-in-out infinite}@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}.pulse{padding:5px 12px;border-radius:99px;border:1px solid var(--line);font-size:12px;animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{0%,60%,100%{background:transparent;color:var(--mut)}30%{background:var(--ac);color:#fff}}</style><style>.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:22px;background:linear-gradient(120deg,#0078d4,#00386b);color:#fff}.box{padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.lift{transition:transform .2s,border-color .2s}.lift:hover{transform:translateY(-3px);border-color:var(--ac)}</style><style>[style*="background:var(--ac)"],button.go,.slide,.vid .play,.orb span{background-image:linear-gradient(120deg,#0078d4,#00386b)!important}</style></head><body><div id="root"></div>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234cc2ff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%204C11%203%206%209%206%2017c8%200%2014-4%2014-13zM3%2021L15%209M9%2015h6%22/%3E%3C/svg%3E"><style>span:has(>img[data-ok]){background:transparent!important;color:transparent!important}.vid{transition:transform .22s ease,box-shadow .22s ease}.vid:hover,.vid:focus-visible{transform:scale(1.06);box-shadow:0 14px 34px rgba(0,0,0,.55);border-color:var(--ac)!important;position:relative;z-index:5}@media (prefers-reduced-motion:reduce){.vid{transition:none}}</style><style>.chip{padding:6px 16px;border:1px solid var(--line)}.vid .play{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,120,212,.92);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);transition:.22s}.vid:hover .play,.vid:focus-visible .play{opacity:1;transform:none}</style><style>.orb{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center}.orb span{width:96px;height:96px;border-radius:50%;background:linear-gradient(145deg,#2b9bf0,#004a86);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 34px rgba(0,120,212,.45);animation:float 3.5s ease-in-out infinite}.orb i{position:absolute;inset:10px;border-radius:50%;border:2px solid #2b9bf0;opacity:0;animation:ring 3s ease-out infinite}.orb i+i{animation-delay:1.5s}.orb.busy i{animation-duration:1.4s}.orb.busy i+i{animation-delay:.7s}@keyframes ring{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}@keyframes float{50%{transform:translateY(-5px)}}button.go{height:48px;padding:0 40px;font-size:16px;font-weight:700;background:var(--ac);color:#fff;box-shadow:0 8px 24px rgba(0,120,212,.45);transition:transform .2s}button.go:hover{background:var(--ac);transform:scale(1.05)}.tile{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;animation:f0 .5s ease backwards}.slide{width:40%;height:100%;border-radius:9px;background:var(--ac);animation:slide 1.3s ease-in-out infinite}@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}.pulse{padding:5px 12px;border-radius:99px;border:1px solid var(--line);font-size:12px;animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{0%,60%,100%{background:transparent;color:var(--mut)}30%{background:var(--ac);color:#fff}}</style><style>.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:22px;background:linear-gradient(120deg,#0078d4,#00386b);color:#fff}.box{padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.lift{transition:transform .2s,border-color .2s}.lift:hover{transform:translateY(-3px);border-color:var(--ac)}</style><style>[style*="background:var(--ac)"],button.go,.slide,.vid .play,.orb span{background-image:linear-gradient(120deg,#0078d4,#00386b)!important}</style></head><body><div id="root"><div role="status" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#02050a;color:#f4f4f5;font:14px Segoe UI,sans-serif">Starting Lighter…</div></div>
 <template id="tpl">
 <div class="{{theme}}" style="position:relative;width:100%;height:100vh;overflow:hidden;box-sizing:border-box;display:flex;gap:10px;padding:10px;background:var(--bg);color:var(--fg);font-family:Figtree,'Segoe UI',sans-serif;font-size:13px">
 <nav style="width:{{navW}};flex:none;box-sizing:border-box;overflow:hidden;border-radius:20px;background:var(--card);padding:12px 8px;display:flex;flex-direction:column;gap:8px;transition:width .35s cubic-bezier(.4,0,.2,1)">
@@ -970,7 +970,41 @@ function patch(parent,list){
   });
   while(parent.childNodes.length>list.length) parent.lastChild.remove();
 }
-function draw(){ queued=false; const vals=app.renderVals(), out=[]; tpl.content.childNodes.forEach(n=>build(n,vals,out)); patch(document.getElementById('root'),out); }
+function showRenderError(error){
+  const root=document.getElementById('root');
+  if(!root) return;
+  root.replaceChildren();
+  const panel=document.createElement('main');
+  panel.setAttribute('role','alert');
+  panel.style.cssText='box-sizing:border-box;min-height:100vh;padding:32px;background:#02050a;color:#f4f4f5;font:14px Segoe UI,sans-serif';
+  const title=document.createElement('h1');
+  title.textContent='Lighter could not start';
+  title.style.cssText='font-size:22px;color:#ff9d9d';
+  const help=document.createElement('p');
+  help.textContent='The interface encountered an error. Copy the details below when reporting this issue.';
+  const details=document.createElement('pre');
+  details.textContent=String(error && (error.stack || error.message) || error || 'Unknown JavaScript error');
+  details.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #555;border-radius:12px;background:#111827;color:#f4f4f5;max-height:65vh;overflow:auto';
+  panel.append(title,help,details);
+  root.append(panel);
+}
+function draw(){
+  queued=false;
+  try {
+    if(!app || !tpl) throw new Error('The Lighter interface could not be initialized.');
+    const vals=app.renderVals(), out=[];
+    tpl.content.childNodes.forEach(n=>build(n,vals,out));
+    patch(document.getElementById('root'),out);
+  } catch(error) {
+    console.error('Lighter UI render failed:',error);
+    showRenderError(error);
+  }
+}
+window.addEventListener('error',event=>{
+  if(event.target && event.target!==window) return;
+  console.error('Lighter UI startup failed:',event.error||event.message);
+  showRenderError(event.error||event.message||'Unknown JavaScript error');
+});
 document.addEventListener('error',e=>{ const el=e.target; if(el.tagName!=='IMG') return;
   const alts=(el.getAttribute('data-alt')||'').split('|').filter(Boolean); const i=el._tried||0; if(i<alts.length){ el._tried=i+1; el.src=alts[i]; } else el.style.visibility='hidden'; },true);
 document.addEventListener('load',e=>{ const el=e.target; if(el.tagName==='IMG'){ el.style.visibility=''; el.setAttribute('data-ok',''); } },true);
@@ -1184,7 +1218,7 @@ function analyse(c, model, v, T) {
   return out.sort((a,b)=>b.l-a.l);
 }
 class Component extends DCLogic {
-state = { lang:'tr', dark:true, cat:-1, n:0, q:'', ap:{}, tag:'', modal:-1, page:'opt', g:-1, open:true, rp:true, menu:'', on:{} };
+state = { lang:'en', dark:true, cat:-1, n:0, q:'', ap:{}, tag:'', modal:-1, page:'opt', g:-1, open:true, rp:true, menu:'', on:{} };
 renderVals() {
 const V = this.base(), s = this.state, q = s.q.trim(); if (!q) return {...V, searching:false};
 const li = ['tr','en','ru'].indexOf(s.lang), low = x => String(x).toLocaleLowerCase(s.lang), has = (...a) => low(a.join(' ')).includes(low(q));
@@ -1302,6 +1336,13 @@ const api=async(cmd,body)=>{ const r=await fetch('/api/'+cmd,{method:'POST',head
 const DOM={'Brave':'brave.com','Edge':'microsoft.com','Zen Browser':'zen-browser.app','Vivaldi':'vivaldi.com','Firefox':'mozilla.org','Helium':'helium.computer','LibreWolf':'librewolf.net','Steam':'store.steampowered.com','Epic Games Launcher':'epicgames.com','Battle.net':'battle.net','EA App':'ea.com','Ubisoft Connect':'ubisoft.com','CurseForge':'curseforge.com','Modrinth':'modrinth.com','HWiNFO':'hwinfo.com','HWMonitor':'cpuid.com','CPU-Z':'cpuid.com','GPU-Z':'techpowerup.com','CrystalDiskMark':'crystalmark.info','CrystalDiskInfo':'crystalmark.info','MSI Afterburner':'msi.com','NVIDIA App':'nvidia.com','AMD Software Adrenalin':'amd.com','Ryzen Master':'amd.com','Cinebench R23':'maxon.net','FurMark':'geeks3d.com','3DMark Demo':'3dmark.com','Prime95':'mersenne.org','AIDA64':'aida64.com','CapFrameX':'capframex.com','Everything':'voidtools.com','WizTree':'diskanalyzer.com','Google Drive':'drive.google.com','Dropbox':'dropbox.com','qBittorrent':'qbittorrent.org','WinRAR':'win-rar.com','7-Zip':'7-zip.org','VLC':'videolan.org','GIMP':'gimp.org','OBS Studio':'obsproject.com','ShareX':'getsharex.com','Audacity':'audacityteam.org','AIMP':'aimp.ru','Discord':'discord.com','Telegram':'telegram.org','WhatsApp Desktop':'whatsapp.com','Zoom':'zoom.us','TeamViewer':'teamviewer.com','AnyDesk':'anydesk.com','TeamSpeak 3':'teamspeak.com','Blender':'blender.org','Claude Desktop':'claude.ai','Claude Code':'claude.ai','Codex':'openai.com','Git':'git-scm.com','GitHub Desktop':'github.com','VS Code':'code.visualstudio.com','Python':'python.org','NodeJS':'nodejs.org','NodeJS LTS':'nodejs.org','Ollama':'ollama.com','LM Studio':'lmstudio.ai','Wireshark':'wireshark.org','Proton VPN':'protonvpn.com','Windhawk':'windhawk.net','AutoHotkey':'autohotkey.com','Rainmeter':'rainmeter.net','Start11':'stardock.com'};
 Object.assign(DOM,{"Files": "files.community", "Explorer++": "explorerplusplus.com", "Revo Uninstaller": "revouninstaller.com", "Bulk Crap Uninstaller": "bcuninstaller.com", "Internet Download Manager": "internetdownloadmanager.com", "FxSound": "fxsound.com", "Equalizer APO": "sourceforge.net", "Peace Equalizer": "sourceforge.net", "Voicemeeter": "vb-audio.com", "FFmpeg": "ffmpeg.org", "mpv": "mpv.io", "Git Extensions": "gitextensions.github.io", "Notepad++": "notepad-plus-plus.org", "Visual Studio 2022": "visualstudio.microsoft.com", "Display Driver Uninstaller": "wagnardsoft.com", "OpenRGB": "openrgb.org", "NVCleanstall": "techpowerup.com", "ZenTimings": "zentimings.com", "Process Lasso": "bitsum.com", "SCS Killer": "github.com", "NVIDIA Profile Inspector": "github.com", "MacType": "mactype.net", "Advanced IP Scanner": "advanced-ip-scanner.com", "Angry IP Scanner": "angryip.org", "Cloudflare WARP": "cloudflare.com", "NetLimiter": "netlimiter.com", "Twinkle Tray": "twinkletray.com", "EarTrumpet": "eartrumpet.app", "StartAllBack": "startallback.com", "TranslucentTB": "github.com", "PowerToys": "microsoft.com", ".NET Desktop Runtime 10": "microsoft.com", ".NET Desktop Runtime": "microsoft.com", ".NET Runtime": "microsoft.com", ".NET SDK": "microsoft.com", ".NET Framework 3.5": "microsoft.com", "ASP.NET Core Runtime": "microsoft.com", "Visual C++ Redistributable": "microsoft.com", "Edge WebView2 Runtime": "microsoft.com", "Windows SDK": "microsoft.com", "Windows App SDK Runtime": "microsoft.com", "DirectX End-User Runtime": "microsoft.com", "Autoruns": "microsoft.com"});
 let prefs={}; try{ prefs=JSON.parse(localStorage.getItem('lighter')||'{}'); }catch(e){}
+try {
+  // Switch existing installations to English once; later language choices remain saved.
+  if(localStorage.getItem('lighter-language-default')!=='en-v1'){
+    prefs.lang='en';
+    localStorage.setItem('lighter-language-default','en-v1');
+  }
+} catch(e) { prefs.lang='en'; }
 class App extends Component {
   constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null}; }
   say(title,text,ok){ this.setState({dlg:{title,text,ok}}); }
@@ -1315,6 +1356,7 @@ class App extends Component {
   }
   renderVals(){
     const v=super.renderVals(), s=this.state, T=(...a)=>this.T(...a);
+    document.documentElement.lang=s.lang;
     try{ localStorage.setItem('lighter',JSON.stringify({lang:s.lang,dark:s.dark,open:s.open})); }catch(e){}
     const chosen=()=>{ const out=[]; G.forEach(([,list],gi)=>list.forEach((x,i)=>{ if(s.on[gi+'-'+i]) out.push(x.split('|')[0]); })); return out; };
     const ask=(cmd,text,body)=>()=>this.say('Lighter',text,()=>this.run(cmd,body));
@@ -1494,7 +1536,7 @@ class CareApp extends App {
 [7,'Kayıt defteri yedeğini aç|Enable registry backup|Резервная копия реестра|Windows kayıt defterini düzenli olarak yedekler.~Windows backs up the registry periodically.~Периодическая копия реестра.|',1]
 ].forEach(([g,x,adv])=>{ G[g][1].push(x); if(adv) SETS[2].push(x.split('|')[0]); });
 U.tr[3][2]='Kapsamlı'; U.en[3][2]='Advanced'; U.ru[3][2]='Продвинутый';
-app=new CareApp(); draw();
+try { app=new CareApp(); draw(); } catch(error) { console.error('Lighter startup failed:',error); showRenderError(error); }
 (async()=>{ let ch={}; try{ ch=JSON.parse(localStorage.getItem('lighter-ch')||'{}'); }catch(e){}
   app.setState({ch});
   try{ Object.assign(ch, await api('channels',{ids:VID.map(x=>x[0]).filter(id=>!ch[id])})); }catch(e){}
