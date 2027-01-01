@@ -62,6 +62,13 @@ $requiredMarkers = @(
     'startup-disable',
     'startup-enable',
     'StartupApproved',
+    'function Get-ServiceStartupState',
+    'function Set-ServiceStartupState',
+    'function Save-RegTree',
+    'function Restore-RegTree',
+    'function Get-TempFiles',
+    'function Clear-TempFiles',
+    'Start-Process cleanmgr.exe',
     'const IRR =',
     'IRR.includes(p[0])',
     'function Invoke-Care'
@@ -70,6 +77,25 @@ foreach ($marker in $requiredMarkers) {
     if (-not $source.Contains($marker)) {
         throw "Beklenen özellik işareti bulunamadı: $marker"
     }
+}
+
+$forbiddenMarkers = @(
+    'Get-ChildItem $env:TEMP -Force | Remove-Item',
+    "cleanmgr.exe '/verylowdisk'",
+    'X "Store arama önerileri"',
+    '$storeDb =',
+    '$service.StartType',
+    'Microsoft.MicrosoftOfficeHub',
+    'Edge’i kaldır|Remove Edge'
+)
+foreach ($marker in $forbiddenMarkers) {
+    if ($source.Contains($marker)) {
+        throw "Güvenli olmayan veya desteklenmeyen kod bulundu: $marker"
+    }
+}
+
+if ($source -match "const MIN = '[^']*Geçici dosyaları sil") {
+    throw 'Geçici dosya temizliği Minimal ön ayarından çıkarılmalı.'
 }
 
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
