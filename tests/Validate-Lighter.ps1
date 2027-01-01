@@ -62,7 +62,8 @@ $requiredMarkers = @(
     'startup-disable',
     'startup-enable',
     'StartupApproved',
-    'Geri alınamaz',
+    'const IRR =',
+    'IRR.includes(p[0])',
     'function Invoke-Care'
 )
 foreach ($marker in $requiredMarkers) {
