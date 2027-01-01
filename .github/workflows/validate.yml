@@ -14,15 +14,22 @@ jobs:
     name: PowerShell and UI syntax
     runs-on: windows-latest
     steps:
-      - name: Check out main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Download source files
+        shell: powershell
+        run: |
+          $base = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main"
+          $files = @('Lighter.ps1', 'install.ps1', 'VERSION', 'tests/Validate-Lighter.ps1')
+          foreach ($relative in $files) {
+            $destination = Join-Path $PWD $relative
+            $directory = Split-Path -Parent $destination
+            New-Item -ItemType Directory -Path $directory -Force | Out-Null
+            Invoke-WebRequest -Uri "$base/$relative" -OutFile $destination -UseBasicParsing
+          }
 
       - name: Run static validation
         shell: powershell
