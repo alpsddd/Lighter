@@ -1,7 +1,7 @@
 # Lighter
 
 <div align="center">
-  <img src="screenshots/afiş.png" alt="Lighter" width="100%">
+  <img src="screenshots/banner.png" alt="Lighter" width="100%">
   <p><em>Windows 11 için küçük ama işlevli bir yardımcı araç.</em></p>
   <p>
     <a href="#neler-var">Neler var?</a> ·
