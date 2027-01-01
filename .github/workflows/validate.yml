@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -14,22 +17,16 @@ jobs:
     name: PowerShell and UI syntax
     runs-on: windows-latest
     steps:
+      - name: Check out the commit under test
+        uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Download current source archive
+      - name: Run validation
         shell: powershell
         run: |
-          $archive = Join-Path $env:TEMP 'lighter-source.zip'
-          $extract = Join-Path $env:TEMP 'lighter-source'
-          $url = "https://codeload.github.com/$env:GITHUB_REPOSITORY/zip/refs/heads/main"
-          Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
-          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
-          $sourceRoot = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
-          if (-not $sourceRoot) { throw 'GitHub kaynak arşivi açılamadı.' }
-          $testScript = Join-Path $sourceRoot.FullName 'tests/Validate-Lighter.ps1'
-          if (-not (Test-Path -LiteralPath $testScript)) { throw 'Doğrulama betiği arşivde bulunamadı.' }
-          & $testScript
-
+          $ErrorActionPreference = 'Stop'
+          & "$env:GITHUB_WORKSPACE\tests\Validate-Lighter.ps1"
