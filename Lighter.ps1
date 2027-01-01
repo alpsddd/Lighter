@@ -471,7 +471,6 @@ Write-Host ''
 Write-Host 'WinGet işlemleri tamamlandı. Bu pencereyi kapatabilirsin.' -ForegroundColor Cyan
 Read-Host 'Kapatmak için Enter'
 "@
-    $userScript = $userScript.Replace('`', [string][char]96)
     Start-UserPowerShell $userScript
   }
 
