@@ -986,7 +986,7 @@ const s = this.state, u = U[s.lang], li = ['tr','en','ru'].indexOf(s.lang), X = 
 const sel = a => a ? {bg:'var(--ac)', fg:'var(--on)'} : {bg:'transparent', fg:'var(--fg)'};
 const go = o => this.setState({q:'', ...o, n:s.n+1});
 const groups = G.map(([name,list],gi) => ({gi, name:name.split('|')[li], items:list.map((x,i) => { const p = x.split('|'), k = gi+'-'+i; return {t:p[li], perm:IRR.includes(p[0]), permT:['Geri alınamaz','Can’t be undone','Нельзя отменить'][li], d:p[3].split('~')[li], color:p[4]==='a'?'var(--warn)':'var(--fg)', on:!!s.on[k], toggle:() => this.setState({on:pick(s.on,k)})}; }).filter(r => r.t.toLocaleLowerCase(s.lang).includes(s.q.toLocaleLowerCase(s.lang)))})).filter(g => (s.cat<0 || g.gi===s.cat) && g.items.length);
-const all = G.flatMap(([,list],gi) => list.map((x,i) => { const p = x.split('|'); return {k:gi+'-'+i, tr:p[0], t:p[li], risk:p[4]==='a'||p[0]==='Geri dönüşümü boşalt', flag:p[4]}; }));
+const all = G.flatMap(([,list],gi) => list.map((x,i) => { const p = x.split('|'); return {k:gi+'-'+i, tr:p[0], t:p[li], risk:p[4]==='a'||IRR.includes(p[0]), flag:p[4]}; }));
 const inP = (x,i) => SETS[i].includes(x.tr);
 const M = s.modal<0 ? null : {add:all.filter(x => inP(x,s.modal) && !s.on[x.k]), del:all.filter(x => !inP(x,s.modal) && s.on[x.k]), risk:all.filter(x => inP(x,s.modal) && x.risk)};
 const W = [['Eklenecekler','Kaldırılacak seçimler','Dikkat: aşağıdaki işlemler sorun çıkarabilir','Silinen dosyalar ve kaldırılan uygulamalar geri yükleme noktasıyla geri gelmeyebilir.','Onaylıyorum','Vazgeç','Değişiklik yok','Seçimi temizle'],
