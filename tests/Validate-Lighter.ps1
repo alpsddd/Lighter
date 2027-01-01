@@ -94,8 +94,24 @@ foreach ($marker in $forbiddenMarkers) {
     }
 }
 
+if ([regex]::Matches($source, 'const G = \[').Count -ne 1) {
+    throw 'Tweak kataloğunda tam olarak bir G dizisi bulunmalı.'
+}
 if ($source -match "const MIN = '[^']*Geçici dosyaları sil") {
     throw 'Geçici dosya temizliği Minimal ön ayarından çıkarılmalı.'
+}
+if ($source -match "const STD = .*?(Disk temizleme|Geçici dosyaları sil|Store arama önerileri)") {
+    throw 'Disk/Temp temizliği ve kaldırılan Store tweak'i Standart ön ayarda bulunmamalı.'
+}
+if ($source -notmatch "const IRR = \[[^\r\n]*'Disk temizleme'") {
+    throw 'Disk Temizleme geri alınamaz işlemler uyarısında işaretlenmeli.'
+}
+if (-not $source.Contains("Get-AppxPackage -AllUsers -Name $n") -or
+    -not $source.Contains("Get-AppxProvisionedPackage -Online")) {
+    throw 'Uygulama kaldırma akışı tüm kullanıcı ve yeni profil paketlerini doğrulamalı.'
+}
+if (-not $source.Contains("if ($restoreWarnings)")) {
+    throw 'Geri yükleme noktası uyarısı ayar uygulanmadan önce ele alınmalı.'
 }
 
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
