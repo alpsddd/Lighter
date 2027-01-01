@@ -343,13 +343,18 @@ function Invoke-Tweaks($req, $undo) {
   }
   $ok = 0; $bad = @()
   foreach ($n in $req.names) {
-    if (-not $T.ContainsKey($n)) { $bad += "• $n"; continue }
-    try { if ($undo) { Undo-Tweak $T[$n] } else { Set-Tweak $T[$n] }; $ok++; Log "OK $n" } catch { $m = $_.Exception.Message; $hint = if ($m -match 'tekrar dene|geri alınamaz') { " ($m)" }; $bad += "• $n$hint"; Log "HATA $n $_" }
+    $shown = if ($req.labels.$n) { $req.labels.$n } else { $n }
+    if (-not $T.ContainsKey($n)) { $bad += "• $shown"; continue }
+    try { if ($undo) { Undo-Tweak $T[$n] } else { Set-Tweak $T[$n] }; $ok++; Log "OK $n" } catch { $m = $_.Exception.Message; $hint = if ($m -match 'tekrar dene|geri alınamaz') { " ($m)" }; $bad += "• $shown$hint"; Log "HATA $n $_" }
   }
-  $done = if ($undo) { 'geri alındı' } else { 'uygulandı' }
-  $msg = "$ok ayar $done."
-  if ($bad.Count) { $msg += "`n`n$($bad.Count) ayar yapılamadı:`n$($bad -join "`n")" }
-  "$msg`n`nDeğişikliklerin tamamı için bilgisayarı yeniden başlat.$note"
+  $en = $req.lang -eq 'en'; $ru = $req.lang -eq 'ru'
+  $msg = if ($en) { "Settings $(if ($undo) { 'undone' } else { 'applied' }): $ok" } elseif ($ru) { "$(if ($undo) { 'Отменено' } else { 'Применено' }) настроек: $ok" } else { "$ok ayar $(if ($undo) { 'geri alındı' } else { 'uygulandı' })." }
+  if ($bad.Count) {
+    $head = if ($en) { "Settings that failed: $($bad.Count)" } elseif ($ru) { "Не удалось настроек: $($bad.Count)" } else { "$($bad.Count) ayar yapılamadı:" }
+    $msg += "`n`n$head`n$($bad -join "`n")"
+  }
+  $restart = if ($en) { 'Restart your PC to finish applying the changes.' } elseif ($ru) { 'Перезагрузите компьютер, чтобы изменения вступили в силу.' } else { 'Değişikliklerin tamamı için bilgisayarı yeniden başlat.' }
+  "$msg`n`n$restart$note"
 }
 
 $W = @{}
@@ -1359,15 +1364,16 @@ class App extends Component {
     document.documentElement.lang=s.lang;
     try{ localStorage.setItem('lighter',JSON.stringify({lang:s.lang,dark:s.dark,open:s.open})); }catch(e){}
     const chosen=()=>{ const out=[]; G.forEach(([,list],gi)=>list.forEach((x,i)=>{ if(s.on[gi+'-'+i]) out.push(x.split('|')[0]); })); return out; };
+    const label=n=>{ let r=n; G.forEach(([,list])=>list.forEach(x=>{ const q=x.split('|'); if(q[0]===n) r=q[li]||n; })); return r; };
     const ask=(cmd,text,body)=>()=>this.say('Lighter',text,()=>this.run(cmd,body));
     const tweaks=(cmd,word)=>()=>{
       const names=chosen();
       if(!names.length) return;
       const irreversible=cmd==='apply'?names.filter(name=>IRR.includes(name)):[];
       const warning=irreversible.length
-        ? T('\n\n⚠ DİKKAT: Bu seçimde geri alınamayan işlemler var. Geri yükleme noktası silinen dosyaları veya kaldırılan uygulamaları geri getirmez. Uygulama paketlerini kaldırmak diğer kullanıcı profillerini ve yeni kullanıcı kurulumunu da etkileyebilir:\n','\n\n⚠ WARNING: This selection contains irreversible actions. A restore point does not recover deleted files or removed apps. Removing app packages can also affect other and future user profiles:\n','\n\n⚠ ВНИМАНИЕ: в выборе есть необратимые действия. Точка восстановления не вернёт файлы или приложения. Удаление пакетов может повлиять на другие и новые профили пользователей:\n')+irreversible.join('\n')
+        ? T('\n\n⚠ DİKKAT: Bu seçimde geri alınamayan işlemler var. Geri yükleme noktası silinen dosyaları veya kaldırılan uygulamaları geri getirmez. Uygulama paketlerini kaldırmak diğer kullanıcı profillerini ve yeni kullanıcı kurulumunu da etkileyebilir:\n','\n\n⚠ WARNING: This selection contains irreversible actions. A restore point does not recover deleted files or removed apps. Removing app packages can also affect other and future user profiles:\n','\n\n⚠ ВНИМАНИЕ: в выборе есть необратимые действия. Точка восстановления не вернёт файлы или приложения. Удаление пакетов может повлиять на другие и новые профили пользователей:\n')+irreversible.map(label).join('\n')
         : '';
-      ask(cmd,names.length+' '+word+'\n\n'+names.join('\n')+warning,{names,restore:s.rp})();
+      ask(cmd,names.length+' '+word+'\n\n'+names.map(label).join('\n')+warning,{names,restore:s.rp,lang:s.lang,labels:Object.fromEntries(names.map(n=>[n,label(n)]))})();
     };
     v.doApply=tweaks('apply',T('ayar uygulanacak:','settings will be applied:','настроек будет применено:'));
     v.doUndo=tweaks('undo',T('ayar geri alınacak:','settings will be undone:','настроек будет отменено:'));
