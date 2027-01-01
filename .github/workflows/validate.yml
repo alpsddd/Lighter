@@ -17,20 +17,25 @@ jobs:
     name: PowerShell and UI syntax
     runs-on: windows-latest
     steps:
-      - name: Check out the commit under test
-        uses: actions/checkout@v4
-        with:
-          # On pushes, fetch the branch ref rather than the synthesized event SHA.
-          # Pull requests still validate the exact head commit.
-          ref: ${{ github.event.pull_request.head.sha || github.ref_name }}
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Run validation
+      - name: Download source archive
         shell: powershell
+        env:
+          SOURCE_REPOSITORY: \${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: \${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           $ErrorActionPreference = 'Stop'
-          & "$env:GITHUB_WORKSPACE\tests\Validate-Lighter.ps1"
+          $archive = Join-Path $env:TEMP 'lighter-source.zip'
+          $extract = Join-Path $env:TEMP 'lighter-source'
+          $url = "https://codeload.github.com/$env:SOURCE_REPOSITORY/zip/refs/heads/$env:SOURCE_REF"
+          Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
+          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+          $sourceRoot = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
+          if (-not $sourceRoot) { throw 'GitHub kaynak arşivi açılamadı.' }
+          $testScript = Join-Path $sourceRoot.FullName 'tests/Validate-Lighter.ps1'
+          if (-not (Test-Path -LiteralPath $testScript)) { throw 'Doğrulama betiği arşivde bulunamadı.' }
+          & $testScript
