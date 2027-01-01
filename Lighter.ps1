@@ -777,7 +777,7 @@ function Invoke-Care($ids) {
 
 $html = @'
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Lighter 1.1.0-dev.1</title>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>Lighter 1.1.0-dev.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#02050a;color:#f4f4f5}
