@@ -28,6 +28,29 @@ Lighter; Windows ayarlarını yönetmek, donanım/benchmark sonuçlarını incel
 - Yönetici izni gerektiren işlemler için UAC onayı
 - Uygulama indirme ve bazı içerikler için internet bağlantısı
 
+## Hızlı başlatma (PowerShell)
+
+PowerShell'i açın, aşağıdaki komutu yapıştırın ve Enter'a basın:
+
+```powershell
+irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
+```
+
+Komut, bu depodaki `install.ps1` başlatıcısını indirip çalıştırır. Başlatıcı GitHub'daki `main` dalının kaynak arşivini geçici klasöre indirir, Lighter'ı yönetici izniyle açar ve uygulama kapandıktan sonra geçici kaynak dosyalarını temizler.
+
+> **Güvenlik:** `irm ... | iex` internetten indirilen PowerShell kodunu doğrudan çalıştırır. Komutu yalnızca bu depoya ve kaynağına güveniyorsanız kullanın. İsterseniz önce başlatıcıyı indirip inceleyebilirsiniz.
+
+### Önce indirip inceleyerek çalıştırma
+
+```powershell
+$u = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+$p = Join-Path $env:TEMP 'Lighter-install.ps1'
+Invoke-WebRequest -Uri $u -OutFile $p
+notepad $p
+# İnceledikten sonra:
+& $p
+```
+
 ## Yerel çalıştırma
 
 1. Depoyu ZIP olarak indirin ve tamamen bir klasöre çıkartın.
@@ -36,35 +59,11 @@ Lighter; Windows ayarlarını yönetmek, donanım/benchmark sonuçlarını incel
 
 `Lighter.ps1` ile `logolar` klasörü aynı dizinde kalmalıdır.
 
-## PowerShell üzerinden çalıştırma
-
-Aşağıdaki komut, `install.ps1` başlatıcısını GitHub'dan indirip çalıştırır. Önce `install.ps1` içindeki `$Owner` değerini GitHub kullanıcı adınızla güncelleyin.
-
-```powershell
-irm https://raw.githubusercontent.com/GITHUB_KULLANICI_ADI/Lighter/main/install.ps1 | iex
-```
-
-Başlatıcı, deponun `main` dalındaki kaynak ZIP'ini geçici klasöre indirir; Lighter'ı yönetici izniyle açar ve uygulama kapandıktan sonra indirdiği geçici kaynak klasörünü temizler. Kullanıcı ayarları/işlem kayıtları Lighter'ın kendi yerel veri konumunda kalabilir.
-
-### Daha güvenli, önce inceleyerek çalıştırma
-
-`irm ... | iex` uzaktaki kodu doğrudan çalıştırır. Komutu yalnızca kendi kontrol ettiğiniz ve güvendiğiniz depoda kullanın. Önce başlatıcıyı dosyaya indirip incelemek için:
-
-```powershell
-$u = 'https://raw.githubusercontent.com/GITHUB_KULLANICI_ADI/Lighter/main/install.ps1'
-$p = Join-Path $env:TEMP 'Lighter-install.ps1'
-Invoke-WebRequest -Uri $u -OutFile $p
-notepad $p
-# İnceledikten sonra çalıştırın:
-& $p
-```
-
 ## Güvenlik notları
 
 - Lighter yönetici izni gerektiren işlemleri çalıştırabilir. Her işlem açıklamasını okuyun.
 - Test/benchmark uygulamaları yoğun CPU/GPU yükü oluşturabilir. Üretici limitlerini dikkate alın ve sıcaklık/hata durumlarında testi durdurun.
 - Harici uygulamalar kendi resmî indirme kaynaklarından edinilmelidir.
-- `irm ... | iex` komutu uzaktaki PowerShell kodunu doğrudan çalıştırır. Kaynağı kontrol etmeden çalıştırmayın.
 - Gerçek sistemde kullanmadan önce sanal makinede veya geri yükleme noktası/uygun yedek aldıktan sonra test edin.
 
 ## Proje yapısı
