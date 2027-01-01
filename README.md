@@ -20,9 +20,9 @@
 
 ---
 
-## Lighter'ı hemen dene
+## Kurulum
 
-Kuruluma başlamak için Windows PowerShell'i açıp aşağıdaki komutu çalıştır:
+**Lighter'ı hemen dene.** Windows PowerShell'i açıp aşağıdaki komutu çalıştır: Windows PowerShell'i açıp aşağıdaki komutu çalıştır:
 
 ```powershell
 irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
