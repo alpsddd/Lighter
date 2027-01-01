@@ -110,38 +110,38 @@ The goal is not to change your PC at any cost. It is to help you understand your
 
 ## Screenshots
 
-Take a look at some parts of the interface:
+Take a look at the main sections of Lighter:
 
 <div align="center">
-  <img src="screenshots/analiz.png" alt="Lighter system analysis screen" width="92%">
-  <p><sub>A quick, detailed overview of your system.</sub></p>
+  <img src="screenshots/msedge_Om3THHpJyU.png" alt="Lighter system analysis screen" width="92%">
+  <p><sub><strong>System analysis</strong> · A detailed overview of your hardware and Windows configuration.</sub></p>
 </div>
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/tweak.png" alt="Windows settings and optimization" width="100%">
-      <p><sub><strong>Windows settings</strong></sub></p>
+      <img src="screenshots/msedge_k0l2BWiFvl.png" alt="Windows settings and optimization" width="100%">
+      <p><sub><strong>Windows settings and tweaks</strong></sub></p>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/benchmark.png" alt="Benchmark section" width="100%">
-      <p><sub><strong>Benchmark</strong></sub></p>
+      <img src="screenshots/msedge_UvDvjtxHRC.png" alt="Benchmark section" width="100%">
+      <p><sub><strong>Benchmark</strong> · Testing tools and result analysis.</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/bakım.png" alt="Maintenance tools" width="100%">
+      <img src="screenshots/msedge_L8EKDHpzpt.png" alt="Maintenance tools" width="100%">
       <p><sub><strong>Maintenance</strong></sub></p>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/uygulamalar.png" alt="Application catalog" width="100%">
-      <p><sub><strong>Applications</strong></sub></p>
+      <img src="screenshots/msedge_UL12iKmCVH.png" alt="Application catalog" width="100%">
+      <p><sub><strong>Applications</strong> · Browse and install useful software.</sub></p>
     </td>
   </tr>
 </table>
 
 <div align="center">
-  <img src="screenshots/rehberler.jpg" alt="Lighter guides section" width="86%">
+  <img src="screenshots/msedge_ZYH29RdSlK.jpg" alt="Lighter guides section" width="86%">
   <p><sub><strong>Guides</strong> · Learn about settings and make more informed choices.</sub></p>
 </div>
 
