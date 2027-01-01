@@ -324,8 +324,9 @@ function Get-StartupApprovalPath($location) {
     $kind = if ($loc -match 'WOW6432Node') { 'Run32' } else { 'Run' }
     return "$($hive):\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$kind"
   }
-  if ($loc -match 'Startup') {
-    return 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder'
+  if ($loc -match '^(HKCU|HKLM)\\.*Startup') {
+    $hive = $Matches[1]
+    return "$($hive):\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"
   }
   return $null
 }
