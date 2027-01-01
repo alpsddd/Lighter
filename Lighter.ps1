@@ -475,6 +475,9 @@ function Invoke-Process($req) {
   if (-not $item) { throw 'Başlangıç girdisi listede bulunamadı. Listeyi yenileyip tekrar dene.' }
 
   if ($req.action -in @('startup-disable', 'startup-enable')) {
+    if ('explorer', 'SecurityHealthSystray' -contains $item.exe) {
+      throw 'Bu kritik Windows bileşeninin başlangıç durumu Lighter üzerinden değiştirilemez.'
+    }
     if (-not $item.managed -or -not $item.approvalPath) {
       throw 'Bu başlangıç girdisi Windows tarafından listeleniyor ancak Lighter üzerinden yönetilemiyor.'
     }
