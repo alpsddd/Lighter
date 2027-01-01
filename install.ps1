@@ -1,4 +1,4 @@
-﻿# Lighter GitHub başlatıcısı
+# Lighter GitHub başlatıcısı
 # GitHub'daki Lighter kaynak arşivini geçici klasöre indirir,
 # Lighter.ps1'i yönetici izniyle çalıştırır ve uygulama kapandığında geçici dosyaları siler.
 
