@@ -1355,7 +1355,7 @@ class App extends Component {
     STATS.length=0; d.stats.forEach(x=>STATS.push(x)); this.setState({startup:d.startup,scan:2});
   }
   renderVals(){
-    const v=super.renderVals(), s=this.state, T=(...a)=>this.T(...a);
+    const v=super.renderVals(), s=this.state, T=(...a)=>this.T(...a), li=['tr','en','ru'].indexOf(s.lang);
     document.documentElement.lang=s.lang;
     try{ localStorage.setItem('lighter',JSON.stringify({lang:s.lang,dark:s.dark,open:s.open})); }catch(e){}
     const chosen=()=>{ const out=[]; G.forEach(([,list],gi)=>list.forEach((x,i)=>{ if(s.on[gi+'-'+i]) out.push(x.split('|')[0]); })); return out; };
