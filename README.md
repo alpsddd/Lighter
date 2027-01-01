@@ -149,7 +149,7 @@ Arayüzün birkaç bölümüne göz at:
 
 Geliştirme sürümünü `VERSION` dosyasında takip ediyorum. Yapılan değişikliklerin geçmişi [CHANGELOG.md](CHANGELOG.md) dosyasında tutuluyor. Bir sürüm etiketi (ör. `v1.1.0`) gönderildiğinde GitHub Actions otomatik olarak bir Release oluşturur; adımlar [RELEASE.md](RELEASE.md) dosyasında.
 
-Her push ve pull request için Windows üzerinde PowerShell sözdizimi, arayüzdeki JavaScript kodu ve kritik güvenlik regresyonlarını kontrol eden bir doğrulama iş akışı bulunur. İş akışı test edilen commit'i doğrudan kontrol eder. Bu kontroller gerçek Windows 11 ortamında uçtan uca testin yerini tutmaz.
+Her push ve pull request için Windows üzerinde PowerShell sözdizimi, arayüzdeki gömülü JavaScript kodu ve kritik güvenlik regresyonlarını kontrol eden bir doğrulama iş akışı bulunur. İş akışı ilgili dalın kaynak arşivini indirerek testleri çalıştırır. Bu kontroller gerçek Windows 11 ortamında uçtan uca testin yerini tutmaz.
 
 ## Bilmen gerekenler
 
