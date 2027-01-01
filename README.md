@@ -1,10 +1,48 @@
-﻿# Lighter
+# Lighter
 
-**Windows 11 için Türkçe optimizasyon, donanım analizi ve yardımcı araç merkezi.**
+<div align="center">
+  <img src="screenshots/afiş.png" width="100%" alt="Lighter">
+  <p><strong>Windows 11 için optimizasyon, donanım analizi ve yardımcı araç merkezi.</strong></p>
+  <p>Windows deneyimini yönetmek, sistemini tanımak ve bakım işlemlerini tek bir yerden gerçekleştirmek için PowerShell tabanlı yardımcı araç.</p>
+</div>
 
-Lighter; Windows ayarlarını yönetmek, donanım/benchmark sonuçlarını incelemek, bakım işlemlerini çalıştırmak ve yararlı uygulamalara ulaşmak için geliştirilen PowerShell tabanlı bir araçtır.
+> **Durum:** Geliştirme aşamasında. Farklı Windows 11 sürümlerinde ve donanımlarda test edilmelidir. Sistem ayarlarını değiştirmeden önce yapılan işlemleri okuyun ve önemli verilerinizi yedekleyin.
 
-> **Durum:** Geliştirme aşamasında. Farklı Windows 11 sürümlerinde ve donanımlarda test edilmelidir. Sistem ayarlarını değiştirmeden önce ne yaptığını okuyun ve önemli verilerinizi yedekleyin.
+## Ekran Görüntüleri
+
+<div align="center">
+  <h3>Genel Bakış</h3>
+  <img src="screenshots/analiz.png" width="90%" alt="Lighter sistem analizi">
+</div>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Optimizasyon</strong><br>
+      <img src="screenshots/tweak.png" width="100%" alt="Lighter optimizasyon ekranı">
+    </td>
+    <td width="50%" align="center">
+      <strong>Benchmark</strong><br>
+      <img src="screenshots/benchmark.png" width="100%" alt="Lighter benchmark ekranı">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Bakım</strong><br>
+      <img src="screenshots/bakım.png" width="100%" alt="Lighter bakım ekranı">
+    </td>
+    <td width="50%" align="center">
+      <strong>Uygulamalar</strong><br>
+      <img src="screenshots/uygulamalar.png" width="100%" alt="Lighter uygulamalar ekranı">
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>Rehberler</strong><br>
+      <img src="screenshots/rehberler.jpg" width="80%" alt="Lighter rehberler ekranı">
+    </td>
+  </tr>
+</table>
 
 ## Özellikler
 
@@ -73,6 +111,16 @@ Lighter/
 ├── Lighter.ps1
 ├── Lighter.cmd
 ├── install.ps1
+├── assets/
+│   └── lighter-logo.svg
+├── screenshots/
+│   ├── afiş.png
+│   ├── analiz.png
+│   ├── benchmark.png
+│   ├── bakım.png
+│   ├── rehberler.jpg
+│   ├── tweak.png
+│   └── uygulamalar.png
 ├── logolar/
 ├── DUZELTMELER.md
 └── GPU_BENCHMARK_NOTES.md
