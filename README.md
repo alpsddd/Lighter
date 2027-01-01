@@ -1,43 +1,43 @@
 <div align="center">
   <img src="screenshots/banner.png" alt="Lighter" width="100%">
-  <p><strong>Windows 11'i tanımak, düzenlemek ve kontrol etmek için tek bir yer.</strong></p>
+  <p><strong>One place to understand, customize, and manage Windows 11.</strong></p>
   <p>
-    Lighter; sistem analizi, kişiselleştirilebilir Windows ayarları, bakım araçları ve donanım test rehberlerini sade bir arayüzde bir araya getirir.
+    Lighter brings together system information, configurable Windows settings, maintenance tools, and hardware testing guides in a simple interface.
   </p>
   <p>
-    <a href="#lighterin-yaklasimi">Yaklaşım</a> ·
-    <a href="#neler-sunuyor">Özellikler</a> ·
-    <a href="#ekrandan-gorunumler">Ekran görüntüleri</a> ·
-    <a href="#kurulum">Kurulum</a> ·
-    <a href="#surum-ve-testler">Sürüm ve testler</a>
+    <a href="#the-lighter-approach">Approach</a> ·
+    <a href="#features">Features</a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#installation">Installation</a> ·
+    <a href="#version-and-validation">Version and validation</a>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Sürüm-1.1.0--dev.1-64748b?style=flat-square" alt="Sürüm 1.1.0-dev.1">
+    <img src="https://img.shields.io/badge/Version-1.1.0--dev.1-64748b?style=flat-square" alt="Version 1.1.0-dev.1">
     <img src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11">
     <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell 5.1">
-    <img src="https://img.shields.io/badge/Arayüz-TR%20%7C%20EN%20%7C%20RU-64748b?style=flat-square" alt="Türkçe, İngilizce ve Rusça">
-    <img src="https://img.shields.io/badge/Durum-Geliştiriliyor-f59e0b?style=flat-square" alt="Geliştirme aşamasında">
+    <img src="https://img.shields.io/badge/Languages-TR%20%7C%20EN%20%7C%20RU-64748b?style=flat-square" alt="Turkish, English and Russian">
+    <img src="https://img.shields.io/badge/Status-In%20Development-f59e0b?style=flat-square" alt="In development">
   </p>
 </div>
 
 ---
 
-## Kurulum
+## Installation
 
-**Lighter'ı hemen dene.** Windows PowerShell'i aç ve şu komutu çalıştır:
+**Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
 ```
 
-<sub>Windows 11 · PowerShell 5.1 · Microsoft Edge önerilir</sub>
+<sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
 
-Komut, Lighter'ın başlatıcısını GitHub'dan indirir. Başlatıcı uygulama dosyalarını geçici bir klasörde hazırlar, Lighter'ı yönetici izniyle açar ve uygulama kapandığında bu geçici dosyaları temizler.
+The command downloads Lighter's launcher from GitHub. The launcher stages the application files in a temporary directory, starts Lighter with administrator privileges, and removes the staged files after the application exits.
 
-> **Güvenlik notu:** Bu komut internetten bir PowerShell betiği indirip çalıştırır. Çalıştırmadan önce kaynak kodu incelemek istersen aşağıdaki bölümü açabilirsin.
+> **Security note:** This command downloads and runs a PowerShell script from the internet. You can inspect the source before running it using the steps below.
 
 <details>
-  <summary>Önce kurulum dosyasını incele</summary>
+  <summary>Inspect the installation script first</summary>
 
   ```powershell
   $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
@@ -46,132 +46,132 @@ Komut, Lighter'ın başlatıcısını GitHub'dan indirir. Başlatıcı uygulama 
   Invoke-WebRequest -Uri $url -OutFile $file
   notepad $file
 
-  # İnceledikten sonra çalıştır:
+  # Run it after reviewing:
   & $file
   ```
 </details>
 
 <details>
-  <summary>ZIP ile elle çalıştır</summary>
+  <summary>Run manually from the ZIP archive</summary>
 
-  Depoyu ZIP olarak indirip bir klasöre tamamen çıkart. Ardından `Lighter.cmd` dosyasını çalıştır. `Lighter.ps1` ile `logolar` klasörü aynı dizinde kalmalıdır.
+  Download the repository as a ZIP file and extract it completely to a folder. Then run `Lighter.cmd`. Keep `Lighter.ps1` and the `logolar` folder in the same directory.
 </details>
 
-## Lighter'ın yaklaşımı
+## The Lighter approach
 
-Bir bilgisayarı optimize etmek, önüne onlarca ayar koyup hepsini tek tuşla değiştirmekten ibaret değil. Her sistemin donanımı, kullanım şekli ve ihtiyaçları farklı. Lighter'ı geliştirirken önem verdiğim şey de bu: **ne yaptığını anlayabildiğin, kontrolün sende kaldığı bir araç hazırlamak.**
+Optimizing a PC is not about presenting dozens of switches and changing all of them at once. Every system has different hardware, usage patterns, and requirements. The idea behind Lighter is simple: **give users a tool that explains what it does and keeps them in control.**
 
-Lighter, herkese aynı "mucize FPS" ayarlarını uygulamayı hedeflemiyor. Bunun yerine Windows ayarlarını açıklamalarıyla sunuyor; ihtiyacın olanları kendin seçebiliyor, daha temkinli veya daha kapsamlı ön ayarlarla başlayabiliyorsun. Geri alınması desteklenen değişikliklerde önceki değerler kaydediliyor. Uygulama sırasında geri yükleme noktası oluşturma seçeneği de bulunuyor.
+Lighter does not aim to apply the same "magic FPS" tweaks to every computer. Instead, it presents Windows settings with explanations so you can choose what you actually need. You can start with a conservative or more comprehensive preset, and previous values are saved for supported reversible changes. You can also choose to create a Windows restore point before applying changes.
 
-Kısacası amaç, bilgisayarı ne pahasına olursa olsun değiştirmek değil; sistemini tanımana ve neyi değiştirdiğini bilerek karar vermene yardımcı olmak.
+The goal is not to change your PC at any cost. It is to help you understand your system and make informed decisions about what to change.
 
-## Neler sunuyor?
+## Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>01 · Sistem analizi</h3>
-      <p>İşlemci, ekran kartı, bellek, anakart, BIOS, diskler ve ağ bağlantıları hakkında bilgileri tek ekranda gör. Secure Boot, TPM, sürücü sorunları ve gerekli çalışma bileşenlerini de kontrol et.</p>
+      <h3>01 · System analysis</h3>
+      <p>View CPU, GPU, memory, motherboard, BIOS, storage, and network information in one place. Check Secure Boot, TPM, driver issues, and required runtimes.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>02 · Windows ayarları</h3>
-      <p>Gizlilik, görünüm, oyun, güç ve ağ gibi başlıklardaki seçenekleri tek tek incele. Minimal, Standart ve Gelişmiş ön ayarlarını başlangıç noktası olarak kullan; istemediğin ayarları seçme.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 · Bakım araçları</h3>
-      <p>Geçici dosyaları, Windows Update indirme önbelleğini ve DNS önbelleğini yönet. Disk ve sistem dosyası kontrollerine ulaş; temizlik sonrasında kazanılan alanı takip et.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 · Benchmark rehberleri</h3>
-      <p>CPU, GPU, RAM ve SSD testleri için araçları, adımları ve sonuç alanlarını bir arada bul. Girilen sonuçları yaklaşık referanslarla değerlendir; farklı test koşullarının skorları etkileyebileceğini unutma.</p>
+      <h3>02 · Windows settings</h3>
+      <p>Review privacy, appearance, gaming, power, and network options individually. Use Minimal, Standard, and Advanced presets as starting points, then select only the settings you want.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>05 · Uygulama kataloğu</h3>
-      <p>Oyun, donanım, dosya ve günlük kullanım araçlarını kategoriler halinde keşfet. Desteklenen uygulamaları WinGet üzerinden kur veya güncelle; diğerleri için indirme sayfasına yönlendiril.</p>
+      <h3>03 · Maintenance tools</h3>
+      <p>Manage temporary files, the Windows Update download cache, and the DNS cache. Access disk and system-file checks, and review the space recovered after cleanup.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>06 · Başlangıç ve rehberler</h3>
-      <p>Windows ile açılan uygulamaları ve başlangıç etkisini incele. Desteklenen başlangıç kayıtlarını etkinleştir veya devre dışı bırak; çalışan işlemleri durdurma ve EcoQoS seçeneklerini de kullan. Yazılı ve videolu anlatımlarla ayarları öğren.</p>
+      <h3>04 · Benchmark guides</h3>
+      <p>Find tools, steps, and result fields for CPU, GPU, RAM, and SSD testing. Compare entered results with approximate references, while keeping in mind that different test conditions can affect scores.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 · Application catalog</h3>
+      <p>Browse software for gaming, hardware monitoring, file management, and everyday use. Install or update supported applications through WinGet; other applications open their download pages.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 · Startup and guides</h3>
+      <p>Review applications that launch with Windows and their startup impact. Enable or disable supported startup entries, manage running processes, and use EcoQoS options. Learn about settings through written and video guides.</p>
     </td>
   </tr>
 </table>
 
-### Lighter'ı farklı kılan birkaç ayrıntı
+### A few details that make Lighter different
 
-- **Önce bilgi, sonra değişiklik:** Sistem analizi salt okunur çalışır; bilgisayarında ayar değiştirmez.
-- **Tahmin yerine Windows verisi:** Başlangıç etkisi, mümkün olduğunda Windows'un kendi başlangıç ölçümlerinden alınır. Veri yoksa uydurma bir etki değeri gösterilmez.
-- **Geri alma düşünülerek tasarlandı:** Geri alınabilen kayıt defteri ve servis değişikliklerinde önceki durum saklanır. Geri alınamayan işlemler ayrıca işaretlenir ve onay ister.
-- **Benchmark konusunda dürüst yaklaşım:** Lighter test yükünü kendi başına çalıştırmaz. Test araçlarını ve ölçüm adımlarını düzenler; sonuçları aynı koşullarda karşılaştırmana yardımcı olur.
-- **Yerel kayıtlar:** Değişiklik ve hata kayıtları bilgisayardaki Lighter klasöründe tutulur.
+- **Understand first, change second:** System analysis is read-only and does not modify your PC.
+- **Windows data instead of guesses:** Startup impact is taken from Windows startup measurements when available. Lighter does not invent an impact rating when data is unavailable.
+- **Designed with rollback in mind:** Previous states are saved for supported registry and service changes. Irreversible operations are marked separately and require confirmation.
+- **Honest about benchmarks:** Lighter does not run benchmark workloads itself. It organizes test tools and measurement steps to help you compare results under consistent conditions.
+- **Local logs:** Change and error logs are stored in Lighter's local application folder.
 
-## Ekrandan görünümler
+## Screenshots
 
-Arayüzün birkaç bölümüne göz at:
+Take a look at some parts of the interface:
 
 <div align="center">
-  <img src="screenshots/analiz.png" alt="Lighter sistem analizi ekranı" width="92%">
-  <p><sub>Sistemin hakkında hızlı ve ayrıntılı bir görünüm.</sub></p>
+  <img src="screenshots/analiz.png" alt="Lighter system analysis screen" width="92%">
+  <p><sub>A quick, detailed overview of your system.</sub></p>
 </div>
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/tweak.png" alt="Windows ayarları ve optimizasyon" width="100%">
-      <p><sub><strong>Windows ayarları</strong></sub></p>
+      <img src="screenshots/tweak.png" alt="Windows settings and optimization" width="100%">
+      <p><sub><strong>Windows settings</strong></sub></p>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/benchmark.png" alt="Benchmark bölümü" width="100%">
+      <img src="screenshots/benchmark.png" alt="Benchmark section" width="100%">
       <p><sub><strong>Benchmark</strong></sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/bakım.png" alt="Bakım araçları" width="100%">
-      <p><sub><strong>Bakım</strong></sub></p>
+      <img src="screenshots/bakım.png" alt="Maintenance tools" width="100%">
+      <p><sub><strong>Maintenance</strong></sub></p>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="screenshots/uygulamalar.png" alt="Uygulama kataloğu" width="100%">
-      <p><sub><strong>Uygulamalar</strong></sub></p>
+      <img src="screenshots/uygulamalar.png" alt="Application catalog" width="100%">
+      <p><sub><strong>Applications</strong></sub></p>
     </td>
   </tr>
 </table>
 
 <div align="center">
-  <img src="screenshots/rehberler.jpg" alt="Lighter rehberler bölümü" width="86%">
-  <p><sub><strong>Rehberler</strong> · Ayarları öğrenmek ve daha bilinçli kullanmak için.</sub></p>
+  <img src="screenshots/rehberler.jpg" alt="Lighter guides section" width="86%">
+  <p><sub><strong>Guides</strong> · Learn about settings and make more informed choices.</sub></p>
 </div>
 
-## Sürüm ve testler
+## Version and validation
 
-Geliştirme sürümünü `VERSION` dosyasında takip ediyorum. Yapılan değişikliklerin geçmişi [CHANGELOG.md](CHANGELOG.md) dosyasında tutuluyor. Bir sürüm etiketi (ör. `v1.1.0`) gönderildiğinde GitHub Actions otomatik olarak bir Release oluşturur; adımlar [RELEASE.md](RELEASE.md) dosyasında.
+The development version is tracked in the `VERSION` file. Changes are documented in [CHANGELOG.md](CHANGELOG.md). When a version tag (for example, `v1.1.0`) is pushed, GitHub Actions automatically creates a Release. See [RELEASE.md](RELEASE.md) for the release process.
 
-Her push ve pull request için Windows üzerinde PowerShell sözdizimi, arayüzdeki gömülü JavaScript kodu ve kritik güvenlik regresyonlarını kontrol eden bir doğrulama iş akışı bulunur. İş akışı ilgili dalın kaynak arşivini indirerek testleri çalıştırır. Bu kontroller gerçek Windows 11 ortamında uçtan uca testin yerini tutmaz.
+Every push and pull request runs a validation workflow on Windows. It checks PowerShell syntax, the embedded JavaScript interface code, and critical safety regressions. The workflow downloads the source archive for the exact commit being tested. These checks do not replace end-to-end testing on a real Windows 11 installation.
 
-## Bilmen gerekenler
+## Important notes
 
-Lighter hâlâ geliştirme aşamasında; farklı Windows sürümlerinde ve donanımlarda test edilmesi gerekiyor. Bazı ayarlar belirli Windows özelliklerini devre dışı bırakabilir veya kullanım alışkanlığını etkileyebilir. Açıklamasını okumadan ayar uygulama. Uygulama paketi kaldırma seçenekleri mevcut kullanıcı profillerini ve yeni kullanıcılar için ayrılan paketleri etkileyebilir; onay penceresini dikkatle incele.
+Lighter is still in development and needs testing across different Windows versions and hardware configurations. Some settings may disable Windows features or change expected behaviour. Read each description before applying a setting. Application-removal options can affect existing user profiles and packages provisioned for new users, so review the confirmation prompt carefully.
 
-Geri Dönüşüm Kutusu'nu boşaltmak gibi bazı bakım işlemleri kalıcıdır. Benchmark ve stres testleri donanıma yoğun yük bindirebilir; sıcaklıkları takip et ve sorun fark edersen testi durdur. İlk değişikliklerden önce geri yükleme noktası veya uygun bir yedek oluşturmanı öneririm.
+Some maintenance operations are permanent, such as emptying the Recycle Bin. Benchmark and stress-testing tools can place a heavy load on hardware; monitor temperatures and stop a test if you notice a problem. Creating a restore point or an appropriate backup before making changes is recommended.
 
-## Katkı ve geri bildirim
+## Contributing and feedback
 
-Lighter üzerinde çalışmaya devam ediyorum; önerilere ve hata bildirimlerine açığım. Bir sorunla karşılaşırsan Windows sürümünü, gördüğün hata mesajını ve sorunu nasıl tekrarlayabildiğini paylaşman yeterli.
+Lighter is an ongoing project, and feedback is welcome. When reporting a problem, include your Windows version, the exact error message, and the steps needed to reproduce it.
 
-Paylaşmadan önce kullanıcı adı, cihaz seri numarası ve kişisel dosya yolları gibi özel bilgileri temizlemeyi unutma. Üçüncü taraf marka varlıkları için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına göz atabilirsin.
+Before sharing logs or screenshots, remove private information such as your username, device serial number, and personal file paths. For third-party brand assets, see [ASSET-LICENSING.md](ASSET-LICENSING.md).
 
-## Lisans
+## License
 
-Lighter'ın kaynak kodu [MIT License](LICENSE) ile yayımlanır. Kullanabilir, değiştirebilir ve dağıtabilirsin; lisans ve telif hakkı bildirimini koruman yeterli. Yazılım herhangi bir garanti olmadan sunulur.
+Lighter's source code is released under the [MIT License](LICENSE). You may use, modify, and distribute it as long as you retain the copyright and license notices. The software is provided without warranty.
 
-`logolar/` klasöründeki üçüncü taraf marka ve uygulama görselleri bu lisansın otomatik olarak kapsamına girmez. Ayrıntılar için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına bak.
+Third-party brand and application images in the `logolar/` folder are not automatically covered by this license. See [ASSET-LICENSING.md](ASSET-LICENSING.md) for details.
 
 ---
 
 <div align="center">
   <p><strong>Lighter</strong></p>
-  <sub>Windows 11 için geliştirilen bağımsız bir yardımcı araç.</sub>
+  <sub>An independent utility for Windows 11.</sub>
 </div>
