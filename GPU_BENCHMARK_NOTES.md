@@ -6,3 +6,5 @@
 - FurMark süresi/puanı yalnızca aynı GPU modeli, sürüm, mod, çözünürlük ve ayarlarla karşılaştırılmalıdır. 3DMark sonuçları da yalnızca aynı benchmark testi ve koşullarıyla kıyaslanmalıdır.
 - **Superposition** GPU benchmark akışından ve uygulama kataloğundan çıkarılmıştır.
 - 3DMark Demo, Lighter içinden otomatik kurulmaz; uygulama kataloğundan seçilirse resmî Steam Demo sayfası açılır.
+
+- GPU model selection includes Intel Arc A-series/B-series discrete GPUs and Intel integrated graphics families (UHD Graphics, Iris Xe and Arc Graphics). Integrated GPU entries are model selectors; FurMark/3DMark availability and comparable performance depend on the exact device and supported test.
