@@ -106,7 +106,7 @@ if ($source -match "const STD = .*?(Disk temizleme|Geçici dosyaları sil|Store 
 if ($source -notmatch "const IRR = \[[^\r\n]*'Disk temizleme'") {
     throw 'Disk Temizleme geri alınamaz işlemler uyarısında işaretlenmeli.'
 }
-if (-not $source.Contains("Get-AppxPackage -AllUsers -Name $n") -or
+if (-not $source.Contains('Get-AppxPackage -AllUsers -Name $n') -or
     -not $source.Contains("Get-AppxProvisionedPackage -Online")) {
     throw 'Uygulama kaldırma akışı tüm kullanıcı ve yeni profil paketlerini doğrulamalı.'
 }
