@@ -202,20 +202,83 @@ X "Store arama önerileri" {
   if (-not (Test-Path $storeDb)) { throw "Önce Microsoft Store’u bir kez açıp kapat, sonra tekrar dene" }
   Run icacls.exe "`"$storeDb`" /deny *S-1-1-0:(F)"
 } { if (Test-Path $storeDb) { Run icacls.exe "`"$storeDb`" /remove:d *S-1-1-0" } }
+function Get-ServiceStartupState($name) {
+  $service = Get-CimInstance -ClassName Win32_Service -Filter "Name='$name'" -ErrorAction SilentlyContinue
+  if (-not $service) { return $null }
+  $servicePath = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
+  $serviceKey = Get-Item -LiteralPath $servicePath -ErrorAction SilentlyContinue
+  $delayedPresent = $serviceKey -and ($serviceKey.GetValueNames() -contains 'DelayedAutostart')
+  $delayedValue = if ($delayedPresent) { [int]$serviceKey.GetValue('DelayedAutostart') } else { 0 }
+  @{
+    mode = [string]$service.StartMode
+    delayedPresent = [bool]$delayedPresent
+    delayedValue = $delayedValue
+  }
+}
+function Set-ServiceStartupState($name, $state) {
+  if ($null -eq $state) { throw "Servis başlangıç yedeği bulunamadı: $name" }
+  $mode = if ($state -is [string]) { [string]$state } else { [string]$state.mode }
+  $startupType = switch ($mode) {
+    { $_ -in @('Auto', 'Automatic') } { 'Automatic'; break }
+    'Manual' { 'Manual'; break }
+    'Disabled' { 'Disabled'; break }
+    default { throw "Servis başlangıç türü tanınmıyor ($name): $mode" }
+  }
+  Set-Service -Name $name -StartupType $startupType -ErrorAction Stop
+  if ($state -isnot [string]) {
+    $servicePath = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
+    if ([bool]$state.delayedPresent) {
+      New-ItemProperty -LiteralPath $servicePath -Name DelayedAutostart -Value ([int]$state.delayedValue) -PropertyType DWord -Force | Out-Null
+    } else {
+      Remove-ItemProperty -LiteralPath $servicePath -Name DelayedAutostart -ErrorAction SilentlyContinue
+    }
+  }
+}
+function Save-RegTree($path) {
+  $file = Join-Path $dir 'classic-right-click.reg'
+  if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
+  $exists = Test-Path -LiteralPath $path
+  if ($exists) {
+    $nativePath = $path.Replace('HKCU:\', 'HKEY_CURRENT_USER\')
+    Run reg.exe ('export "{0}" "{1}" /y' -f $nativePath, $file)
+  }
+  @{ exists = [bool]$exists; file = $file }
+}
+function Restore-RegTree($path, $state) {
+  if ($null -eq $state) { throw 'Klasik sağ tık ayarının önceki durum yedeği bulunamadı.' }
+  if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+  if ([bool]$state.exists) {
+    if (-not $state.file -or -not (Test-Path -LiteralPath $state.file)) {
+      throw 'Klasik sağ tık ayarının kayıt defteri yedek dosyası bulunamadı; geri yükleme tamamlanamadı.'
+    }
+    Run reg.exe ('import "{0}"' -f $state.file)
+  }
+  if ($state.file -and (Test-Path -LiteralPath $state.file)) { Remove-Item -LiteralPath $state.file -Force }
+}
 function Set-Tweak($t) {
   if ($t.svc) {
     foreach ($n in $t.svc) {
       $service = Get-Service -Name $n -ErrorAction SilentlyContinue
       if ($service) {
-        Keep "svc|$n" ([string]$service.StartType)
+        $startupState = Get-ServiceStartupState $n
+        if ($null -eq $startupState) { throw "Servis başlangıç durumu okunamadı: $n" }
+        Keep "svc|$n" $startupState
         Keep "run|$n" ([bool]($service.Status -eq 'Running'))
-        Set-Service -Name $n -StartupType $t.mode
+        Set-Service -Name $n -StartupType $t.mode -ErrorAction Stop
+        if ($t.mode -ne 'Automatic') {
+          Remove-ItemProperty -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\$n" -Name DelayedAutostart -ErrorAction SilentlyContinue
+        }
         if ($t.mode -eq 'Disabled') { Stop-Service -Name $n -Force -ErrorAction SilentlyContinue }
       }
     }
     return
   }
-  if ($t.on) { if ($t.save) { Keep "state|$($t.name)" (& $t.save) }; & $t.on; return }
+  if ($t.on) {
+    $key = "state|$($t.name)"
+    if ($t.save -and -not $backup.ContainsKey($key)) { Keep $key (& $t.save) }
+    & $t.on
+    return
+  }
   foreach ($r in $t.reg) {
     $path = $r[0]; $name = $r[1]; $item = Get-Item $path -ErrorAction SilentlyContinue
     if ($item -and ($item.GetValueNames() -contains $name)) { Keep "$path|$name" @{ had = $true; value = $item.GetValue($name); kind = "$($item.GetValueKind($name))" } } else { Keep "$path|$name" @{ had = $false } }
@@ -226,27 +289,43 @@ function Set-Tweak($t) {
 }
 function Undo-Tweak($t) {
   if ($t.svc) {
+    $missing = @()
     foreach ($n in $t.svc) {
+      if (-not (Get-Service -Name $n -ErrorAction SilentlyContinue)) { continue }
       $startKey = "svc|$n"; $runKey = "run|$n"
-      if ($backup.ContainsKey($startKey)) {
-        Set-Service -Name $n -StartupType ([string]$backup[$startKey])
-        if ($backup.ContainsKey($runKey) -and [bool]$backup[$runKey]) {
-          Start-Service -Name $n -ErrorAction SilentlyContinue
-        } elseif ($backup.ContainsKey($runKey)) {
-          Stop-Service -Name $n -Force -ErrorAction SilentlyContinue
-        }
-        $backup.Remove($startKey); $backup.Remove($runKey); Save-Backup
+      if (-not $backup.ContainsKey($startKey) -or -not $backup.ContainsKey($runKey)) {
+        $missing += $n
+        continue
       }
+      Set-ServiceStartupState $n $backup[$startKey]
+      if ([bool]$backup[$runKey]) {
+        Start-Service -Name $n -ErrorAction SilentlyContinue
+      } else {
+        Stop-Service -Name $n -Force -ErrorAction SilentlyContinue
+      }
+      $backup.Remove($startKey); $backup.Remove($runKey); Save-Backup
     }
+    if ($missing.Count) { throw "Servislerin önceki durumu için yedek bulunamadı: $($missing -join ', ')" }
     return
   }
-  if ($t.ContainsKey('on')) { if (-not $t.off) { throw 'bu işlem geri alınamaz' }; $k = "state|$($t.name)"; & $t.off $backup[$k]; if ($backup.ContainsKey($k)) { $backup.Remove($k); Save-Backup }; return }
+  if ($t.ContainsKey('on')) {
+    if (-not $t.off) { throw 'bu işlem geri alınamaz' }
+    $k = "state|$($t.name)"
+    if ($t.save -and -not $backup.ContainsKey($k)) { throw 'Bu ayarın önceki durum yedeği bulunamadı; güvenli geri alma yapılamadı.' }
+    $state = if ($backup.ContainsKey($k)) { $backup[$k] } else { $null }
+    & $t.off $state
+    if ($backup.ContainsKey($k)) { $backup.Remove($k); Save-Backup }
+    return
+  }
+  $missing = @()
   foreach ($r in $t.reg) {
-    $k = "$($r[0])|$($r[1])"; if (-not $backup.ContainsKey($k)) { continue }
+    $k = "$($r[0])|$($r[1])"
+    if (-not $backup.ContainsKey($k)) { $missing += $r[1]; continue }
     $b = $backup[$k]
     if ($b.had) { New-ItemProperty $r[0] -Name $r[1] -Value $b.value -PropertyType $b.kind -Force | Out-Null } else { Remove-ItemProperty $r[0] -Name $r[1] -ErrorAction SilentlyContinue }
     $backup.Remove($k); Save-Backup
   }
+  if ($missing.Count) { throw "Geri alınacak kayıt defteri yedeği bulunamadı: $($missing -join ', ')" }
 }
 function Invoke-Tweaks($req, $undo) {
   $note = ''
