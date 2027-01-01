@@ -381,17 +381,110 @@ $Site = @{
   'Peace Equalizer' = 'https://sourceforge.net/projects/peace-equalizer-apo-extension/files/latest/download'
   'Internet Download Manager' = 'https://www.internetdownloadmanager.com/download.html'
 }
+function Start-UserPowerShell($scriptText) {
+  # WinGet must run as the interactive desktop user, not from Lighter's elevated token.
+  $sessionId = (Get-Process -Id $PID).SessionId
+  $explorer = Get-CimInstance -ClassName Win32_Process -Filter "Name = 'explorer.exe'" -ErrorAction Stop |
+    Where-Object { $_.SessionId -eq $sessionId } | Select-Object -First 1
+  if (-not $explorer) { throw 'Masaüstü kullanıcısı bulunamadı; WinGet yönetici penceresinden başlatılmadı.' }
+
+  $owner = Invoke-CimMethod -InputObject $explorer -MethodName GetOwner -ErrorAction Stop
+  if ($owner.ReturnValue -ne 0 -or -not $owner.User) { throw 'Masaüstü kullanıcısı belirlenemedi; WinGet güvenli şekilde başlatılamadı.' }
+  $accountName = if ($owner.Domain) { "$($owner.Domain)\$($owner.User)" } else { [string]$owner.User }
+  $desktopSid = (New-Object System.Security.Principal.NTAccount($accountName)).Translate([Security.Principal.SecurityIdentifier]).Value
+  $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  if ($desktopSid -ne $currentSid) {
+    throw 'Windows oturumu farklı bir yönetici hesabıyla çalışıyor. WinGet işlemi için Lighter ile aynı kullanıcı hesabını kullanarak yeniden aç.'
+  }
+
+  $target = Join-Path $PSHOME 'powershell.exe'
+  if (-not (Test-Path -LiteralPath $target)) { throw 'Windows PowerShell çalıştırılabilir dosyası bulunamadı.' }
+  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($scriptText))
+  $link = Join-Path $dir ("lighter-user-" + [guid]::NewGuid().ToString('N') + '.lnk')
+  $shell = $null; $shortcut = $null
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($link)
+    $shortcut.TargetPath = $target
+    $shortcut.Arguments = "-NoExit -NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+    $shortcut.WorkingDirectory = $env:USERPROFILE
+    $shortcut.Save()
+
+    # Explorer opens the shortcut with the normal desktop user's token.
+    Start-Process explorer.exe -ArgumentList ('"' + $link + '"') -ErrorAction Stop
+    Start-Sleep -Seconds 3
+  }
+  finally {
+    if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue }
+    if ($shortcut) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shortcut) }
+    if ($shell) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+  }
+}
+
 function Invoke-Apps($req) {
   $verb = if ($req.verb -eq 'upgrade') { 'upgrade' } else { 'install' }
-  $cmds = @(); $manual = @()
+  $apps = @(); $manual = @(); $adminCmds = @()
   foreach ($n in $req.names) {
-    if ($W.ContainsKey($n)) { $cmds += "winget $verb --id $($W[$n]) -e --accept-source-agreements --accept-package-agreements" }
-    elseif ($n -eq '.NET Framework 3.5') { $cmds += 'dism /Online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart' }
+    if ($W.ContainsKey($n)) { $apps += @{ name = [string]$n; id = [string]$W[$n]; verb = $verb } }
+    elseif ($n -eq '.NET Framework 3.5') { $adminCmds += 'dism.exe /Online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart' }
     else { $manual += $n }
   }
-  if ($cmds) { Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($cmds -join '; ')" }
-  if ($verb -eq 'install') { foreach ($n in $manual) { $url = if ($Site.ContainsKey($n)) { $Site[$n] } else { 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$n official download") }; Start-Process explorer.exe "`"$url`"" } }
-  "Açılan pencereden ilerlemeyi izleyebilirsin: $($cmds.Count) işlem.`n" + $(if ($manual) { "winget ile yönetilemeyenler (elle indir/güncelle): $($manual -join ', ')" })
+
+  if ($apps) {
+    $json = ConvertTo-Json -InputObject @($apps) -Depth 4 -Compress
+    $jsonB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($json))
+    $userScript = @"
+`$ErrorActionPreference = 'Continue'
+`$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (`$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  Write-Host 'HATA: WinGet yönetici yetkisiyle başlatıldığı için işlem durduruldu.' -ForegroundColor Red
+  Read-Host 'Kapatmak için Enter'
+  exit 1
+}
+`$items = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('$jsonB64')) | ConvertFrom-Json
+`$winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+if (-not `$winget) {
+  Write-Host 'WinGet bulunamadı. Microsoft App Installer kurulumunu kontrol et.' -ForegroundColor Red
+  Read-Host 'Kapatmak için Enter'
+  exit 1
+}
+foreach (`$item in `$items) {
+  Write-Host ''
+  Write-Host "=== `$(`$item.name) (`$(`$item.id)) ===" -ForegroundColor Cyan
+  `$listOutput = & `$winget.Source list --id `$item.id -e --accept-source-agreements 2>&1 | Out-String
+  `$listExit = `$LASTEXITCODE
+  `$installed = `$listExit -eq 0 -and `$listOutput.IndexOf([string]`$item.id, [StringComparison]::OrdinalIgnoreCase) -ge 0
+  `$action = if (`$item.verb -eq 'upgrade' -and `$installed) { 'upgrade' } else { 'install' }
+  if (`$item.verb -eq 'upgrade' -and -not `$installed) {
+    Write-Host 'Kurulu değil; yükleme başlatılıyor.' -ForegroundColor Yellow
+  } elseif (`$action -eq 'upgrade') {
+    Write-Host 'Kurulu paket bulundu; güncelleme denetleniyor.' -ForegroundColor Green
+  } else {
+    Write-Host 'Kurulum başlatılıyor.' -ForegroundColor Green
+  }
+  & `$winget.Source `$action --id `$item.id -e --accept-source-agreements --accept-package-agreements
+  if (`$LASTEXITCODE -ne 0) {
+    Write-Warning "`$(`$item.name) işlemi hata koduyla bitti: `$LASTEXITCODE"
+  }
+}
+Write-Host ''
+Write-Host 'WinGet işlemleri tamamlandı. Bu pencereyi kapatabilirsin.' -ForegroundColor Cyan
+Read-Host 'Kapatmak için Enter'
+"@
+    $userScript = $userScript.Replace('`', [string][char]96)
+    Start-UserPowerShell $userScript
+  }
+
+  if ($adminCmds) { Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($adminCmds -join '; ')" }
+  foreach ($n in $manual) {
+    $url = if ($Site.ContainsKey($n)) { $Site[$n] } else { 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$n official download") }
+    Start-Process explorer.exe -ArgumentList ('"' + $url + '"')
+  }
+
+  $total = $apps.Count + $adminCmds.Count + $manual.Count
+  $summary = "Toplam $total işlem başlatıldı. WinGet normal kullanıcı yetkisiyle çalışır; Güncelle seçeneğinde kurulu olmayan uygulamalar da yüklenir."
+  if ($manual) { $summary += [Environment]::NewLine + "WinGet kataloğunda olmayanlar için indirme sayfası açıldı: $($manual -join ', ')" }
+  $summary
 }
 # Windows'un kendi açılış ölçümü (Görev Yöneticisi eşikleri: CPU süresi ve disk okuması)
 function Get-BootImpact {
