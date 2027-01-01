@@ -165,7 +165,9 @@ Paylaşmadan önce kullanıcı adı, cihaz seri numarası ve kişisel dosya yoll
 
 ## Lisans
 
-Lighter kaynak kodu için henüz bir açık kaynak lisansı seçilmedi. Depodaki kodun herkese açık olması, kopyalama veya yeniden dağıtım izni verildiği anlamına gelmez. Lisans durumu ve seçim notu için [LICENSE-STATUS.md](LICENSE-STATUS.md) dosyasına bakabilirsin.
+Lighter'ın kaynak kodu [MIT License](LICENSE) ile yayımlanır. Kullanabilir, değiştirebilir ve dağıtabilirsin; lisans ve telif hakkı bildirimini koruman yeterli. Yazılım herhangi bir garanti olmadan sunulur.
+
+`logolar/` klasöründeki üçüncü taraf marka ve uygulama görselleri bu lisansın otomatik olarak kapsamına girmez. Ayrıntılar için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına bak.
 
 ---
 
