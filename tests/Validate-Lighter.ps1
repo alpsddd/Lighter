@@ -1,0 +1,75 @@
+$ErrorActionPreference = 'Stop'
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$sourceFiles = @('Lighter.ps1', 'install.ps1')
+
+foreach ($relativePath in $sourceFiles) {
+    $path = Join-Path $repoRoot $relativePath
+    if (-not (Test-Path -LiteralPath $path)) {
+        throw "Gerekli dosya bulunamadı: $relativePath"
+    }
+
+    $tokens = $null
+    $parseErrors = $null
+    [System.Management.Automation.Language.Parser]::ParseFile(
+        $path,
+        [ref]$tokens,
+        [ref]$parseErrors
+    ) | Out-Null
+
+    if ($parseErrors.Count -gt 0) {
+        $parseErrors | ForEach-Object { Write-Error $_.Message }
+        throw "PowerShell sözdizimi hatası: $relativePath"
+    }
+    Write-Host "PowerShell OK: $relativePath" -ForegroundColor Green
+}
+
+$mainPath = Join-Path $repoRoot 'Lighter.ps1'
+$source = Get-Content -LiteralPath $mainPath -Raw -Encoding UTF8
+$scriptBlocks = [regex]::Matches($source, '(?is)<script>(.*?)</script>')
+if ($scriptBlocks.Count -ne 1) {
+    throw "Lighter.ps1 içinde tek bir JavaScript script bloğu bekleniyordu; bulunan: $($scriptBlocks.Count)"
+}
+
+$node = Get-Command node -ErrorAction SilentlyContinue
+if (-not $node) {
+    throw 'Node.js bulunamadı; gömülü JavaScript kontrolü çalıştırılamadı.'
+}
+
+$jsPath = Join-Path $env:TEMP ("lighter-ui-" + [guid]::NewGuid().ToString('N') + '.js')
+try {
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($jsPath, $scriptBlocks[0].Groups[1].Value, $utf8NoBom)
+    & $node.Source --check $jsPath
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Gömülü JavaScript sözdizimi kontrolü başarısız.'
+    }
+    Write-Host 'JavaScript OK: Lighter.ps1 içindeki arayüz kodu' -ForegroundColor Green
+}
+finally {
+    Remove-Item -LiteralPath $jsPath -Force -ErrorAction SilentlyContinue
+}
+
+$version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw -Encoding UTF8).Trim()
+$expectedVersionLine = '$script:LighterVersion = ''' + $version + ''''
+if (-not $source.Contains($expectedVersionLine)) {
+    throw "VERSION ($version) ile Lighter.ps1 sürümü eşleşmiyor."
+}
+
+$requiredMarkers = @(
+    'function Get-StartupApprovalPath',
+    'function Get-StartupEnabled',
+    'startup-disable',
+    'startup-enable',
+    'StartupApproved',
+    'Geri alınamaz',
+    'function Invoke-Care'
+)
+foreach ($marker in $requiredMarkers) {
+    if (-not $source.Contains($marker)) {
+        throw "Beklenen özellik işareti bulunamadı: $marker"
+    }
+}
+
+Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
+Write-Host 'Tüm statik doğrulamalar tamamlandı.' -ForegroundColor Green
