@@ -1105,7 +1105,15 @@ class App extends Component {
     try{ localStorage.setItem('lighter',JSON.stringify({lang:s.lang,dark:s.dark,open:s.open})); }catch(e){}
     const chosen=()=>{ const out=[]; G.forEach(([,list],gi)=>list.forEach((x,i)=>{ if(s.on[gi+'-'+i]) out.push(x.split('|')[0]); })); return out; };
     const ask=(cmd,text,body)=>()=>this.say('Lighter',text,()=>this.run(cmd,body));
-    const tweaks=(cmd,word)=>()=>{ const names=chosen(); if(names.length) ask(cmd,names.length+' '+word+'\n\n'+names.join('\n'),{names,restore:s.rp})(); };
+    const tweaks=(cmd,word)=>()=>{
+      const names=chosen();
+      if(!names.length) return;
+      const irreversible=cmd==='apply'?names.filter(name=>IRR.includes(name)):[];
+      const warning=irreversible.length
+        ? T('\n\n⚠ DİKKAT: Bu seçimde geri alınamayan işlemler var. Geri yükleme noktası silinen dosyaları veya kaldırılan uygulamaları geri getirmez:\n','\n\n⚠ WARNING: This selection contains actions that cannot be undone. A restore point does not recover deleted files or removed apps:\n','\n\n⚠ ВНИМАНИЕ: в выборе есть необратимые действия. Точка восстановления не вернёт удалённые файлы или приложения:\n')+irreversible.join('\n')
+        : '';
+      ask(cmd,names.length+' '+word+'\n\n'+names.join('\n')+warning,{names,restore:s.rp})();
+    };
     v.doApply=tweaks('apply',T('ayar uygulanacak:','settings will be applied:','настроек будет применено:'));
     v.doUndo=tweaks('undo',T('ayar geri alınacak:','settings will be undone:','настроек будет отменено:'));
     const apps=Object.keys(s.ap).filter(k=>s.ap[k]);
