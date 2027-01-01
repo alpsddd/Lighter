@@ -175,5 +175,16 @@ if (-not $source.Contains('Remove-Item -LiteralPath $PSCommandPath')) {
 
 Write-Host 'PowerShell OK: Dinamik WinGet yardımcı betiği' -ForegroundColor Green
 
+
+if (-not $source.Contains('const VID_TITLES =')) {
+    throw 'Video guide titles must have language-specific translations.'
+}
+if (-not $source.Contains('VID_TITLES[VID[s.vid][0]]')) {
+    throw 'The selected video title must follow the current interface language.'
+}
+if (-not $source.Contains('INFO_LABELS[s.lang]')) {
+    throw 'Video guide section headings must follow the current interface language.'
+}
+
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
 Write-Host 'Tüm statik doğrulamalar tamamlandı.' -ForegroundColor Green
