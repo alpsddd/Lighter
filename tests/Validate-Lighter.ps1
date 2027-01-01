@@ -110,7 +110,7 @@ if (-not $source.Contains('Get-AppxPackage -AllUsers -Name $n') -or
     -not $source.Contains("Get-AppxProvisionedPackage -Online")) {
     throw 'Uygulama kaldırma akışı tüm kullanıcı ve yeni profil paketlerini doğrulamalı.'
 }
-if (-not $source.Contains("if ($restoreWarnings)")) {
+if (-not $source.Contains('if ($restoreWarnings)')) {
     throw 'Geri yükleme noktası uyarısı ayar uygulanmadan önce ele alınmalı.'
 }
 
