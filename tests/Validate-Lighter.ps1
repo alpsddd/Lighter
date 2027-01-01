@@ -101,7 +101,7 @@ if ($source -match "const MIN = '[^']*Geçici dosyaları sil") {
     throw 'Geçici dosya temizliği Minimal ön ayarından çıkarılmalı.'
 }
 if ($source -match "const STD = .*?(Disk temizleme|Geçici dosyaları sil|Store arama önerileri)") {
-    throw 'Disk/Temp temizliği ve kaldırılan Store tweak'i Standart ön ayarda bulunmamalı.'
+    throw "Disk/Temp temizliği ve kaldırılan Store tweak'i Standart ön ayarda bulunmamalı."
 }
 if ($source -notmatch "const IRR = \[[^\r\n]*'Disk temizleme'") {
     throw 'Disk Temizleme geri alınamaz işlemler uyarısında işaretlenmeli.'
