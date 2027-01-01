@@ -149,11 +149,11 @@ Arayüzün birkaç bölümüne göz at:
 
 Geliştirme sürümünü `VERSION` dosyasında takip ediyorum. Yapılan değişikliklerin geçmişi [CHANGELOG.md](CHANGELOG.md) dosyasında tutuluyor. Bir sürüm etiketi (ör. `v1.1.0`) gönderildiğinde GitHub Actions otomatik olarak bir Release oluşturur; adımlar [RELEASE.md](RELEASE.md) dosyasında.
 
-Her push ve pull request için Windows üzerinde PowerShell sözdizimi ve arayüzdeki JavaScript kodunu kontrol eden bir doğrulama iş akışı bulunur. Bu kontroller gerçek donanımda uçtan uca testin yerini tutmaz.
+Her push ve pull request için Windows üzerinde PowerShell sözdizimi, arayüzdeki JavaScript kodu ve kritik güvenlik regresyonlarını kontrol eden bir doğrulama iş akışı bulunur. İş akışı test edilen commit'i doğrudan kontrol eder. Bu kontroller gerçek Windows 11 ortamında uçtan uca testin yerini tutmaz.
 
 ## Bilmen gerekenler
 
-Lighter hâlâ geliştirme aşamasında; farklı Windows sürümlerinde ve donanımlarda test edilmesi gerekiyor. Bazı ayarlar belirli Windows özelliklerini devre dışı bırakabilir veya kullanım alışkanlığını etkileyebilir. Açıklamasını okumadan ayar uygulama.
+Lighter hâlâ geliştirme aşamasında; farklı Windows sürümlerinde ve donanımlarda test edilmesi gerekiyor. Bazı ayarlar belirli Windows özelliklerini devre dışı bırakabilir veya kullanım alışkanlığını etkileyebilir. Açıklamasını okumadan ayar uygulama. Uygulama paketi kaldırma seçenekleri mevcut kullanıcı profillerini ve yeni kullanıcılar için ayrılan paketleri etkileyebilir; onay penceresini dikkatle incele.
 
 Geri Dönüşüm Kutusu'nu boşaltmak gibi bazı bakım işlemleri kalıcıdır. Benchmark ve stres testleri donanıma yoğun yük bindirebilir; sıcaklıkları takip et ve sorun fark edersen testi durdur. İlk değişikliklerden önce geri yükleme noktası veya uygun bir yedek oluşturmanı öneririm.
 
