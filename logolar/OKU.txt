@@ -1,0 +1,119 @@
+﻿LOGO KLASORU
+Bir programin logosunu kesin gostermek icin resmi bu klasore, asagidaki adla koy (png, ico, jpg, svg veya webp).
+Ornek: Brave.png
+Sonra Lighter penceresinde sayfayi yenilemen ya da programi yeniden acman yeterli.
+
+Brave
+Edge
+Zen Browser
+Vivaldi
+Firefox
+Helium
+LibreWolf
+Steam
+Epic Games Launcher
+Battle.net
+EA App
+Ubisoft Connect
+CurseForge
+Modrinth
+HWiNFO
+HWMonitor
+CPU-Z
+GPU-Z
+CrystalDiskMark
+CrystalDiskInfo
+MSI Afterburner
+NVIDIA App
+AMD Software Adrenalin
+Ryzen Master
+Display Driver Uninstaller
+OpenRGB
+NVCleanstall
+Cinebench R23
+ZenTimings
+Process Lasso
+FurMark
+Prime95
+AIDA64
+CapFrameX
+NVIDIA G-SYNC Tweaks
+SCS Killer
+UltraPlus Manager
+NVIDIA Profile Inspector
+PureType
+MacType
+WizTree
+Everything
+Files
+Explorer++
+Revo Uninstaller
+Bulk Crap Uninstaller
+Google Drive
+Dropbox
+qBittorrent
+WinRAR
+7-Zip
+Internet Download Manager
+FxSound
+Equalizer APO
+Peace Equalizer
+Voicemeeter
+Audacity
+AIMP
+FFmpeg
+mpv
+VLC
+ShareX
+HDRShot
+GIMP
+OBS Studio
+WhatsApp Desktop
+Discord
+Telegram
+TeamSpeak 3
+Zoom
+TeamViewer
+AnyDesk
+Blender
+Claude Desktop
+Claude Code
+Codex
+Git
+Git Extensions
+GitHub Desktop
+Notepad++
+VS Code
+Visual Studio 2022
+Python
+NodeJS
+NodeJS LTS
+Ollama
+LM Studio
+PowerToys
+.NET Desktop Runtime 10
+.NET Desktop Runtime
+.NET Runtime
+.NET SDK
+.NET Framework 3.5
+ASP.NET Core Runtime
+Visual C++ Redistributable
+Edge WebView2 Runtime
+Windows SDK
+Windows App SDK Runtime
+DirectX End-User Runtime
+Autoruns
+Wireshark
+NetLimiter
+Advanced IP Scanner
+Angry IP Scanner
+Cloudflare WARP
+Proton VPN
+Windhawk
+Twinkle Tray
+EarTrumpet
+AutoHotkey
+StartAllBack
+Start11
+TranslucentTB
+Rainmeter

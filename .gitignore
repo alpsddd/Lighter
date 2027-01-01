@@ -1,0 +1,10 @@
+# Local logs / diagnostics
+*.log
+lighter-hata.txt
+# Temporary packages
+*.zip
+*.7z
+*.tmp
+# User-local backups / profiles (if ever created in the project directory)
+yedek.json
+*.local.json
