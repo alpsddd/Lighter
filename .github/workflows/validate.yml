@@ -39,3 +39,15 @@ jobs:
           $testScript = Join-Path $sourceRoot.FullName 'tests/Validate-Lighter.ps1'
           if (-not (Test-Path -LiteralPath $testScript)) { throw 'Doğrulama betiği arşivde bulunamadı.' }
           & $testScript
+          if ($LASTEXITCODE -ne 0) { throw 'Lighter validation failed.' }
+          $packagePath = Join-Path $env:GITHUB_WORKSPACE 'Lighter.zip'
+          Compress-Archive -Path (Join-Path $sourceRoot.FullName '*') -DestinationPath $packagePath -Force -CompressionLevel Optimal
+          if (-not (Test-Path -LiteralPath $packagePath) -or (Get-Item -LiteralPath $packagePath).Length -lt 100KB) { throw 'Lighter ZIP package was not created correctly.' }
+
+      - name: Upload ZIP package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lighter-source
+          path: Lighter.zip
+          if-no-files-found: error
+          retention-days: 7
