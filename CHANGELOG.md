@@ -14,6 +14,7 @@ Lighter'daki önemli değişiklikler burada tutulur.
 - Git tag'i gönderildiğinde GitHub Release oluşturan iş akışı eklendi.
 
 ### Düzeltilenler
+- Disk Temizleme işlemi kullanıcı kategori seçimiyle açılır; Standart ön ayara dahil değildir ve geri alınamaz işlem olarak uyarı gösterir.
 - Geçici dosya temizliği, hem tweak hem Bakım Merkezi için ortak kurala bağlandı: yalnızca Windows ve uygulama Temp klasörlerindeki 1 günden eski dosyalar hedeflenir; kullanımda olanlar atlanır. Temizlik artık Minimal/Standart ön ayarlarına dahil değil.
 - Disk Temizleme artık otomatik ve sessiz modda çalıştırılmaz; Windows'un kategori seçimi ekranı açılır.
 - Servis başlangıç türü ve gecikmeli başlatma bilgisi doğru kaydedilir; geri alma eski çalışma durumunu da geri yüklemeye çalışır.
