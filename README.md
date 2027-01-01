@@ -1,107 +1,163 @@
-# Lighter
-
 <div align="center">
   <img src="screenshots/banner.png" alt="Lighter" width="100%">
-  <p><em>Windows 11 için küçük ama işlevli bir yardımcı araç.</em></p>
+  <p><strong>Windows 11'i tanımak, düzenlemek ve kontrol etmek için tek bir yer.</strong></p>
   <p>
-    <a href="#neler-var">Neler var?</a> ·
-    <a href="#ekrandan-görünümler">Ekran görüntüleri</a> ·
+    Lighter; sistem analizi, kişiselleştirilebilir Windows ayarları, bakım araçları ve donanım test rehberlerini sade bir arayüzde bir araya getirir.
+  </p>
+  <p>
+    <a href="#lighterin-yaklasimi">Yaklaşım</a> ·
+    <a href="#neler-sunuyor">Özellikler</a> ·
+    <a href="#ekrandan-gorunumler">Ekran görüntüleri</a> ·
     <a href="#kurulum">Kurulum</a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11">
+    <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell 5.1">
+    <img src="https://img.shields.io/badge/Arayüz-TR%20%7C%20EN%20%7C%20RU-64748b?style=flat-square" alt="Türkçe, İngilizce ve Rusça">
+    <img src="https://img.shields.io/badge/Durum-Geliştiriliyor-f59e0b?style=flat-square" alt="Geliştirme aşamasında">
   </p>
 </div>
 
-Lighter; Windows 11 ayarlarını düzenlemek, donanımını tanımak ve günlük bakım işlerini tek bir yerde toplamak için geliştirdiğim PowerShell tabanlı bir araç. Amacı, farklı yardımcı programlar arasında dolaşmadan ihtiyaç duyulan temel araçlara ve bilgilere kolayca ulaşabilmek.
+---
 
-> **Not:** Lighter hâlâ geliştirme aşamasında. Her sistem yapılandırması farklı olabilir; bir ayarı değiştirmeden önce açıklamasını okumak ve önemli verileri yedeklemek iyi bir fikirdir.
+## Lighter'ın yaklaşımı
+
+Bir bilgisayarı optimize etmek, önüne onlarca ayar koyup hepsini tek tuşla değiştirmekten ibaret değil. Her sistemin donanımı, kullanım şekli ve ihtiyaçları farklı. Lighter'ı geliştirirken önem verdiğim şey de bu: **ne yaptığını anlayabildiğin, kontrolün sende kaldığı bir araç hazırlamak.**
+
+Lighter, herkese aynı "mucize FPS" ayarlarını uygulamayı hedeflemiyor. Bunun yerine Windows ayarlarını açıklamalarıyla sunuyor; ihtiyacın olanları kendin seçebiliyor, daha temkinli veya daha kapsamlı ön ayarlarla başlayabiliyorsun. Geri alınması desteklenen değişikliklerde önceki değerler kaydediliyor. Uygulama sırasında geri yükleme noktası oluşturma seçeneği de bulunuyor.
+
+Kısacası amaç, bilgisayarı ne pahasına olursa olsun değiştirmek değil; sistemini tanımana ve neyi değiştirdiğini bilerek karar vermene yardımcı olmak.
+
+## Neler sunuyor?
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 · Sistem analizi</h3>
+      <p>İşlemci, ekran kartı, bellek, anakart, BIOS, diskler ve ağ bağlantıları hakkında bilgileri tek ekranda gör. Secure Boot, TPM, sürücü sorunları ve gerekli çalışma bileşenlerini de kontrol et.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 · Windows ayarları</h3>
+      <p>Gizlilik, görünüm, oyun, güç ve ağ gibi başlıklardaki seçenekleri tek tek incele. Minimal, Standart ve Gelişmiş ön ayarlarını başlangıç noktası olarak kullan; istemediğin ayarları seçme.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 · Bakım araçları</h3>
+      <p>Geçici dosyaları, Windows Update indirme önbelleğini ve DNS önbelleğini yönet. Disk ve sistem dosyası kontrollerine ulaş; temizlik sonrasında kazanılan alanı takip et.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 · Benchmark rehberleri</h3>
+      <p>CPU, GPU, RAM ve SSD testleri için araçları, adımları ve sonuç alanlarını bir arada bul. Girilen sonuçları yaklaşık referanslarla değerlendir; farklı test koşullarının skorları etkileyebileceğini unutma.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 · Uygulama kataloğu</h3>
+      <p>Oyun, donanım, dosya ve günlük kullanım araçlarını kategoriler halinde keşfet. Desteklenen uygulamaları WinGet üzerinden kur veya güncelle; diğerleri için indirme sayfasına yönlendiril.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 · Başlangıç ve rehberler</h3>
+      <p>Windows ile açılan uygulamaları ve mevcut başlangıç etkisi verilerini incele. Yazılı ve videolu anlatımlarla ayarların ne işe yaradığını öğren.</p>
+    </td>
+  </tr>
+</table>
+
+### Lighter'ı farklı kılan birkaç ayrıntı
+
+- **Önce bilgi, sonra değişiklik:** Sistem analizi salt okunur çalışır; bilgisayarında ayar değiştirmez.
+- **Tahmin yerine Windows verisi:** Başlangıç etkisi, mümkün olduğunda Windows'un kendi başlangıç ölçümlerinden alınır. Veri yoksa uydurma bir etki değeri gösterilmez.
+- **Geri alma düşünülerek tasarlandı:** Geri alınabilen kayıt defteri ve servis değişikliklerinde önceki durum saklanır. Geri alınamayan temizlik işlemleri bundan ayrı tutulur.
+- **Benchmark konusunda dürüst yaklaşım:** Lighter test yükünü kendi başına çalıştırmaz. Test araçlarını ve ölçüm adımlarını düzenler; sonuçları aynı koşullarda karşılaştırmana yardımcı olur.
+- **Yerel kayıtlar:** Değişiklik ve hata kayıtları bilgisayardaki Lighter klasöründe tutulur.
 
 ## Ekrandan görünümler
 
-Arayüzün farklı bölümlerinden birkaç görüntü:
+Arayüzün birkaç bölümüne göz at:
 
 <div align="center">
-  <img src="screenshots/analiz.png" alt="Sistem analizi" width="88%">
-  <p><sub>Sistem analizi</sub></p>
+  <img src="screenshots/analiz.png" alt="Lighter sistem analizi ekranı" width="92%">
+  <p><sub>Sistemin hakkında hızlı ve ayrıntılı bir görünüm.</sub></p>
 </div>
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="screenshots/tweak.png" alt="Windows optimizasyon ayarları" width="100%">
-      <sub>Optimizasyon</sub>
+    <td width="50%" align="center" valign="top">
+      <img src="screenshots/tweak.png" alt="Windows ayarları ve optimizasyon" width="100%">
+      <p><sub><strong>Windows ayarları</strong></sub></p>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="screenshots/benchmark.png" alt="Benchmark bölümü" width="100%">
-      <sub>Benchmark</sub>
+      <p><sub><strong>Benchmark</strong></sub></p>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="screenshots/bakım.png" alt="Bakım araçları" width="100%">
-      <sub>Bakım</sub>
+      <p><sub><strong>Bakım</strong></sub></p>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <img src="screenshots/uygulamalar.png" alt="Uygulama kataloğu" width="100%">
-      <sub>Uygulamalar</sub>
+      <p><sub><strong>Uygulamalar</strong></sub></p>
     </td>
   </tr>
 </table>
 
 <div align="center">
-  <img src="screenshots/rehberler.jpg" alt="Yardım ve rehberler" width="82%">
-  <p><sub>Rehberler</sub></p>
+  <img src="screenshots/rehberler.jpg" alt="Lighter rehberler bölümü" width="86%">
+  <p><sub><strong>Rehberler</strong> · Ayarları öğrenmek ve daha bilinçli kullanmak için.</sub></p>
 </div>
-
-## Neler var?
-
-- **Optimizasyon:** Windows ayarlarını ve çeşitli tweak seçeneklerini tek yerden yönetme.
-- **Sistem analizi:** Donanım ve sistem bilgilerine hızlıca göz atma.
-- **Benchmark:** CPU, GPU, RAM ve SSD testleri için rehberler ve sonuç alanları. FurMark ve 3DMark Demo gibi harici araçlara yönlendirme.
-- **Bakım:** Windows bakım işlemlerine ve başlangıç uygulamalarına erişim.
-- **Uygulamalar ve rehberler:** Yararlı uygulamaları, video ve yazılı anlatımları bir arada bulma.
-
-Arayüz Türkçe, İngilizce ve Rusça dillerini; açık ve koyu görünümü destekler. Yapılan bazı değişiklikler için yerel kayıt ve geri alma bilgileri de tutulur.
 
 ## Kurulum
 
-**Gerekenler:** Windows 11, Windows PowerShell 5.1 ve uygulama penceresi için Microsoft Edge. Bazı işlemler yönetici izni ister; uygulama indirme ve çevrimiçi içerikler için internet bağlantısı gerekir.
+Lighter şu anda **Windows 11** için geliştiriliyor. Çalıştırmak için Windows PowerShell 5.1 gerekir. Uygulama penceresi Microsoft Edge kullanır; bazı işlemler yönetici izni ister. Uygulama kataloğu ve çevrimiçi içerikler için internet bağlantısı gerekir.
 
-PowerShell'i açıp şu komutu çalıştır:
+En hızlı başlatma yöntemi PowerShell'i açıp şu komutu çalıştırmak:
 
 ```powershell
 irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
 ```
 
-Komut, GitHub'daki başlatıcıyı indirip çalıştırır. Başlatıcı kaynak dosyalarını geçici klasöre alır, Lighter'ı yönetici izniyle açar ve uygulama kapandığında geçici dosyaları temizler.
+Başlatıcı, Lighter kaynaklarını geçici bir klasöre indirir, uygulamayı açar ve Lighter kapandığında bu geçici dosyaları temizler.
 
-### Önce incelemek istersen
+<details>
+  <summary>Komutu çalıştırmadan önce incelemek ister misin?</summary>
 
-İnternetten indirilen bir PowerShell betiğini doğrudan çalıştırmak yerine önce dosyayı indirip Not Defteri'nde inceleyebilirsin:
+  İnternetten indirilen bir PowerShell betiğini doğrudan çalıştırmak yerine önce indirip okuyabilirsin:
 
-```powershell
-$url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
-$file = Join-Path $env:TEMP 'Lighter-install.ps1'
+  ```powershell
+  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+  $file = Join-Path $env:TEMP 'Lighter-install.ps1'
 
-Invoke-WebRequest -Uri $url -OutFile $file
-notepad $file
+  Invoke-WebRequest -Uri $url -OutFile $file
+  notepad $file
 
-# İnceledikten sonra çalıştır:
-& $file
-```
+  # İnceledikten sonra çalıştır:
+  & $file
+  ```
+</details>
 
-### Kaynak koddan çalıştırma
+<details>
+  <summary>ZIP ile elle çalıştırma</summary>
 
-Depoyu ZIP olarak indirip tamamen çıkart. Ardından `Lighter.cmd` dosyasını çalıştır. `Lighter.ps1` ile `logolar` klasörünün aynı dizinde kalması gerekir.
+  Depoyu ZIP olarak indirip bir klasöre tamamen çıkart. Ardından `Lighter.cmd` dosyasını çalıştır. `Lighter.ps1` ile `logolar` klasörü aynı dizinde kalmalıdır.
+</details>
 
-## Küçük bir güvenlik hatırlatması
+## Bilmen gerekenler
 
-Lighter bazı sistem ayarlarını değiştirebilir ve yönetici izni gerektiren işlemler sunar. Ne yaptığını bilmediğin bir ayarı etkinleştirme; özellikle bakım ve benchmark işlemlerinde açıklamaları oku. Yoğun testler sırasında sıcaklıkları takip et ve sorun fark edersen testi durdur. İlk kullanım öncesinde geri yükleme noktası veya uygun bir yedek oluşturmanı öneririm.
+Lighter hâlâ geliştirme aşamasında; farklı Windows sürümlerinde ve donanımlarda test edilmesi gerekiyor. Bazı ayarlar belirli Windows özelliklerini devre dışı bırakabilir veya kullanım alışkanlığını etkileyebilir. Açıklamasını okumadan ayar uygulama.
+
+Geri Dönüşüm Kutusu'nu boşaltmak gibi bazı bakım işlemleri kalıcıdır. Benchmark ve stres testleri donanıma yoğun yük bindirebilir; sıcaklıkları takip et ve sorun fark edersen testi durdur. İlk değişikliklerden önce geri yükleme noktası veya uygun bir yedek oluşturmanı öneririm.
 
 ## Katkı ve geri bildirim
 
-Bir hata ile karşılaşırsan Windows sürümünü, hata mesajını ve sorunu tekrar oluşturma adımlarını paylaşman yeterli. Kullanıcı adı, seri numarası veya kişisel dosya yolları gibi bilgileri göndermeden önce gizlemeyi unutma.
+Lighter üzerinde çalışmaya devam ediyorum; önerilere ve hata bildirimlerine açığım. Bir sorunla karşılaşırsan Windows sürümünü, gördüğün hata mesajını ve sorunu nasıl tekrarlayabildiğini paylaşman yeterli.
+
+Paylaşmadan önce kullanıcı adı, cihaz seri numarası ve kişisel dosya yolları gibi özel bilgileri temizlemeyi unutma. Logo ve üçüncü taraf marka varlıklarıyla ilgili notlar için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına da göz atabilirsin.
 
 ---
 
 <div align="center">
-  <sub>Lighter · Windows 11 için geliştiriliyor.</sub>
+  <p><strong>Lighter</strong></p>
+  <sub>Windows 11 için geliştirilen bağımsız bir yardımcı araç.</sub>
 </div>
