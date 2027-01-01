@@ -8,9 +8,11 @@
     <a href="#lighterin-yaklasimi">Yaklaşım</a> ·
     <a href="#neler-sunuyor">Özellikler</a> ·
     <a href="#ekrandan-gorunumler">Ekran görüntüleri</a> ·
-    <a href="#kurulum">Kurulum</a>
+    <a href="#kurulum">Kurulum</a> ·
+    <a href="#surum-ve-testler">Sürüm ve testler</a>
   </p>
   <p>
+    <img src="https://img.shields.io/badge/Sürüm-1.1.0--dev.1-64748b?style=flat-square" alt="Sürüm 1.1.0-dev.1">
     <img src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11">
     <img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell 5.1">
     <img src="https://img.shields.io/badge/Arayüz-TR%20%7C%20EN%20%7C%20RU-64748b?style=flat-square" alt="Türkçe, İngilizce ve Rusça">
@@ -93,7 +95,7 @@ Kısacası amaç, bilgisayarı ne pahasına olursa olsun değiştirmek değil; s
     </td>
     <td width="50%" valign="top">
       <h3>06 · Başlangıç ve rehberler</h3>
-      <p>Windows ile açılan uygulamaları ve mevcut başlangıç etkisi verilerini incele. Yazılı ve videolu anlatımlarla ayarların ne işe yaradığını öğren.</p>
+      <p>Windows ile açılan uygulamaları ve başlangıç etkisini incele. Desteklenen başlangıç kayıtlarını etkinleştir veya devre dışı bırak; çalışan işlemleri durdurma ve EcoQoS seçeneklerini de kullan. Yazılı ve videolu anlatımlarla ayarları öğren.</p>
     </td>
   </tr>
 </table>
@@ -102,7 +104,7 @@ Kısacası amaç, bilgisayarı ne pahasına olursa olsun değiştirmek değil; s
 
 - **Önce bilgi, sonra değişiklik:** Sistem analizi salt okunur çalışır; bilgisayarında ayar değiştirmez.
 - **Tahmin yerine Windows verisi:** Başlangıç etkisi, mümkün olduğunda Windows'un kendi başlangıç ölçümlerinden alınır. Veri yoksa uydurma bir etki değeri gösterilmez.
-- **Geri alma düşünülerek tasarlandı:** Geri alınabilen kayıt defteri ve servis değişikliklerinde önceki durum saklanır. Geri alınamayan temizlik işlemleri bundan ayrı tutulur.
+- **Geri alma düşünülerek tasarlandı:** Geri alınabilen kayıt defteri ve servis değişikliklerinde önceki durum saklanır. Geri alınamayan işlemler ayrıca işaretlenir ve onay ister.
 - **Benchmark konusunda dürüst yaklaşım:** Lighter test yükünü kendi başına çalıştırmaz. Test araçlarını ve ölçüm adımlarını düzenler; sonuçları aynı koşullarda karşılaştırmana yardımcı olur.
 - **Yerel kayıtlar:** Değişiklik ve hata kayıtları bilgisayardaki Lighter klasöründe tutulur.
 
@@ -143,6 +145,12 @@ Arayüzün birkaç bölümüne göz at:
   <p><sub><strong>Rehberler</strong> · Ayarları öğrenmek ve daha bilinçli kullanmak için.</sub></p>
 </div>
 
+## Sürüm ve testler
+
+Geliştirme sürümünü `VERSION` dosyasında takip ediyorum. Yapılan değişikliklerin geçmişi [CHANGELOG.md](CHANGELOG.md) dosyasında tutuluyor. Bir sürüm etiketi (ör. `v1.1.0`) gönderildiğinde GitHub Actions otomatik olarak bir Release oluşturur; adımlar [RELEASE.md](RELEASE.md) dosyasında.
+
+Her push ve pull request için Windows üzerinde PowerShell sözdizimi ve arayüzdeki JavaScript kodunu kontrol eden bir doğrulama iş akışı bulunur. Bu kontroller gerçek donanımda uçtan uca testin yerini tutmaz.
+
 ## Bilmen gerekenler
 
 Lighter hâlâ geliştirme aşamasında; farklı Windows sürümlerinde ve donanımlarda test edilmesi gerekiyor. Bazı ayarlar belirli Windows özelliklerini devre dışı bırakabilir veya kullanım alışkanlığını etkileyebilir. Açıklamasını okumadan ayar uygulama.
@@ -153,7 +161,11 @@ Geri Dönüşüm Kutusu'nu boşaltmak gibi bazı bakım işlemleri kalıcıdır.
 
 Lighter üzerinde çalışmaya devam ediyorum; önerilere ve hata bildirimlerine açığım. Bir sorunla karşılaşırsan Windows sürümünü, gördüğün hata mesajını ve sorunu nasıl tekrarlayabildiğini paylaşman yeterli.
 
-Paylaşmadan önce kullanıcı adı, cihaz seri numarası ve kişisel dosya yolları gibi özel bilgileri temizlemeyi unutma. Logo ve üçüncü taraf marka varlıklarıyla ilgili notlar için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına da göz atabilirsin.
+Paylaşmadan önce kullanıcı adı, cihaz seri numarası ve kişisel dosya yolları gibi özel bilgileri temizlemeyi unutma. Üçüncü taraf marka varlıkları için [ASSET-LICENSING.md](ASSET-LICENSING.md) dosyasına göz atabilirsin.
+
+## Lisans
+
+Lighter kaynak kodu için henüz bir açık kaynak lisansı seçilmedi. Depodaki kodun herkese açık olması, kopyalama veya yeniden dağıtım izni verildiği anlamına gelmez. Lisans durumu ve seçim notu için [LICENSE-STATUS.md](LICENSE-STATUS.md) dosyasına bakabilirsin.
 
 ---
 
