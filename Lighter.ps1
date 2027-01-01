@@ -334,7 +334,7 @@ function Get-StartupEnabled($approvalPath, $name) {
   $key = Get-Item -LiteralPath $approvalPath -ErrorAction SilentlyContinue
   if ($key -and ($key.GetValueNames() -contains $name)) {
     $bytes = $key.GetValue($name)
-    if ($bytes -is [byte[]] -and $bytes.Length -gt 0) { return ($bytes[0] -ne 0x02) }
+    if ($bytes -is [byte[]] -and $bytes.Length -gt 0) { return (($bytes[0] % 2) -eq 0) }
   }
   return $true
 }
@@ -487,10 +487,15 @@ function Invoke-Process($req) {
     $oldBytes = $null
     if ($approvalKey.GetValueNames() -contains $item.name) { $oldBytes = $approvalKey.GetValue($item.name) }
     $bytes = New-Object byte[] 12
-    if ($oldBytes -is [byte[]] -and $oldBytes.Length -gt 0) {
-      [Array]::Copy($oldBytes, $bytes, [Math]::Min($oldBytes.Length, $bytes.Length))
+    if ($req.action -eq 'startup-disable') {
+      # StartupApproved: tek değer devre dışı, kalan 8 bayt devre dışı bırakılma zamanıdır.
+      $bytes[0] = [byte]3
+      $fileTime = [BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc())
+      [Array]::Copy($fileTime, 0, $bytes, 4, 8)
+    } else {
+      # 02 = etkin. Etkin durumda kalan baytlar sıfırlanır.
+      $bytes[0] = [byte]2
     }
-    $bytes[0] = if ($req.action -eq 'startup-disable') { [byte]2 } else { [byte]3 }
     New-ItemProperty -LiteralPath $item.approvalPath -Name $item.name -Value $bytes -PropertyType Binary -Force | Out-Null
     $stateText = if ($req.action -eq 'startup-disable') { 'devre dışı bırakıldı' } else { 'yeniden etkinleştirildi' }
     Log "Başlangıç kaydı $stateText : $($item.name) [$($item.location)]"
