@@ -1,4 +1,5 @@
-﻿# Lighter 1.0 - Windows 11 optimizasyon aracı
+﻿# Lighter 1.1.0-dev.1 - Windows 11 optimizasyon aracı
+$script:LighterVersion = '1.1.0-dev.1'
 $ErrorActionPreference = 'Stop'
 # Hata olursa pencere kapanmaz; hata ekranda kalır ve dosyaya yazılır
 trap {
@@ -316,13 +317,94 @@ function Get-BootImpact {
     if (-not $map.ContainsKey($k) -or $v -gt $map[$k]) { $map[$k] = $v } } } catch { } }
   $map
 }
+function Get-StartupApprovalPath($location) {
+  $loc = ([string]$location).Replace('/', '\').Replace(':', '')
+  if ($loc -match '^(HKCU|HKLM)\\.*\\Run$') {
+    $hive = $Matches[1]
+    $kind = if ($loc -match 'WOW6432Node') { 'Run32' } else { 'Run' }
+    return "$($hive):\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$kind"
+  }
+  if ($loc -match 'Startup') {
+    return 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder'
+  }
+  return $null
+}
+function Get-StartupEnabled($approvalPath, $name) {
+  if (-not $approvalPath) { return $true }
+  $key = Get-Item -LiteralPath $approvalPath -ErrorAction SilentlyContinue
+  if ($key -and ($key.GetValueNames() -contains $name)) {
+    $bytes = $key.GetValue($name)
+    if ($bytes -is [byte[]] -and $bytes.Length -gt 0) { return ($bytes[0] -ne 0x02) }
+  }
+  return $true
+}
 function Get-Startup {
-  $procs = Get-Process; $boot = Get-BootImpact
-  Get-CimInstance Win32_StartupCommand | ForEach-Object {
-    $exe = if ($_.Command -match '([^\\"]+)\.exe') { $Matches[1] } else { $_.Name }
-    $run = @($procs | Where-Object Name -eq $exe)
-    @{ name = $_.Name; impact = $(if ($boot.ContainsKey($exe)) { $boot[$exe] } else { -1 }); exe = $exe; publisher = "$(($run | Select-Object -First 1).Company)"; running = [bool]$run; ram = [int](($run | Measure-Object WorkingSet64 -Sum).Sum / 1MB) }
-  } | Sort-Object { $_.ram } -Descending
+  $procs = Get-Process
+  $boot = Get-BootImpact
+  $items = @()
+  $runLocations = @(
+    @{ path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; location = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKCU:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; location = 'HKCU\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; location = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; location = 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' }
+  )
+  foreach ($source in $runLocations) {
+    $key = Get-Item -LiteralPath $source.path -ErrorAction SilentlyContinue
+    if (-not $key) { continue }
+    foreach ($valueName in $key.GetValueNames()) {
+      $command = [string]$key.GetValue($valueName, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+      $exePath = ''
+      if ($command -match '^\s*"([^"]+\.exe)"') { $exePath = $Matches[1] }
+      elseif ($command -match '^\s*(.+?\.exe)(?:\s|$)') { $exePath = $Matches[1].Trim('"') }
+      $exe = if ($exePath) { [IO.Path]::GetFileNameWithoutExtension($exePath) } else { '' }
+      $running = if ($exe) { @(Get-Process -Name $exe -ErrorAction SilentlyContinue) } else { @() }
+      $publisher = if ($running.Count) { [string]$running[0].Company } elseif ($exePath -and (Test-Path -LiteralPath $exePath)) {
+        try { [string](Get-Item -LiteralPath $exePath).VersionInfo.CompanyName } catch { '' }
+      } else { '' }
+      $approvalPath = Get-StartupApprovalPath $source.location
+      $items += [pscustomobject]@{
+        id = "$($source.location)|$valueName"
+        name = $valueName
+        location = $source.location
+        command = $command
+        exe = $exe
+        publisher = $publisher
+        running = [bool]$running
+        ram = [int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+        impact = $(if ($exe -and $boot.ContainsKey($exe)) { $boot[$exe] } else { -1 })
+        managed = [bool]$approvalPath
+        enabled = Get-StartupEnabled $approvalPath $valueName
+        approvalPath = $approvalPath
+      }
+    }
+  }
+  foreach ($entry in @(Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue)) {
+    $name = [string]$entry.Name
+    $location = [string]$entry.Location
+    $command = [string]$entry.Command
+    if (@($items | Where-Object { $_.name -eq $name -and $_.command -eq $command }).Count -gt 0) { continue }
+    $exePath = ''
+    if ($command -match '^\s*"([^"]+\.exe)"') { $exePath = $Matches[1] }
+    elseif ($command -match '^\s*(.+?\.exe)(?:\s|$)') { $exePath = $Matches[1].Trim('"') }
+    $exe = if ($exePath) { [IO.Path]::GetFileNameWithoutExtension($exePath) } else { '' }
+    $running = if ($exe) { @(Get-Process -Name $exe -ErrorAction SilentlyContinue) } else { @() }
+    $approvalPath = Get-StartupApprovalPath $location
+    $items += [pscustomobject]@{
+      id = "$location|$name"
+      name = $name
+      location = $location
+      command = $command
+      exe = $exe
+      publisher = "$(($running | Select-Object -First 1).Company)"
+      running = [bool]$running
+      ram = [int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+      impact = $(if ($exe -and $boot.ContainsKey($exe)) { $boot[$exe] } else { -1 })
+      managed = [bool]$approvalPath
+      enabled = Get-StartupEnabled $approvalPath $name
+      approvalPath = $approvalPath
+    }
+  }
+  $items | Sort-Object { $_.ram } -Descending
 }
 function Card($title, $rows) { @{ title = $title; rows = @($rows | ForEach-Object { , @($_.k, $_.v) }) } }
 function Row($k, $v) { @{ k = $k; v = "$v" } }
@@ -386,9 +468,37 @@ function Set-EcoQos($proc) {
   }
 }
 function Invoke-Process($req) {
-  $item = Get-Startup | Where-Object { $_.name -eq $req.name } | Select-Object -First 1
-  if (-not $item) { throw 'Uygulama listede yok' }
+  $item = Get-Startup | Where-Object {
+    if ($req.id) { $_.id -eq $req.id }
+    else { $_.name -eq $req.name -and (-not $req.location -or $_.location -eq $req.location) }
+  } | Select-Object -First 1
+  if (-not $item) { throw 'Başlangıç girdisi listede bulunamadı. Listeyi yenileyip tekrar dene.' }
+
+  if ($req.action -in @('startup-disable', 'startup-enable')) {
+    if (-not $item.managed -or -not $item.approvalPath) {
+      throw 'Bu başlangıç girdisi Windows tarafından listeleniyor ancak Lighter üzerinden yönetilemiyor.'
+    }
+    if ($req.action -eq 'startup-disable' -and -not $item.enabled) { return "$($item.name) başlangıçta zaten devre dışı." }
+    if ($req.action -eq 'startup-enable' -and $item.enabled) { return "$($item.name) başlangıçta zaten etkin." }
+    if (-not (Test-Path -LiteralPath $item.approvalPath)) {
+      New-Item -Path $item.approvalPath -Force | Out-Null
+    }
+    $approvalKey = Get-Item -LiteralPath $item.approvalPath -ErrorAction Stop
+    $oldBytes = $null
+    if ($approvalKey.GetValueNames() -contains $item.name) { $oldBytes = $approvalKey.GetValue($item.name) }
+    $bytes = New-Object byte[] 12
+    if ($oldBytes -is [byte[]] -and $oldBytes.Length -gt 0) {
+      [Array]::Copy($oldBytes, $bytes, [Math]::Min($oldBytes.Length, $bytes.Length))
+    }
+    $bytes[0] = if ($req.action -eq 'startup-disable') { [byte]2 } else { [byte]3 }
+    New-ItemProperty -LiteralPath $item.approvalPath -Name $item.name -Value $bytes -PropertyType Binary -Force | Out-Null
+    $stateText = if ($req.action -eq 'startup-disable') { 'devre dışı bırakıldı' } else { 'yeniden etkinleştirildi' }
+    Log "Başlangıç kaydı $stateText : $($item.name) [$($item.location)]"
+    return "$($item.name) başlangıç kaydı $stateText. Değişiklik bir sonraki oturum açılışında geçerli olur."
+  }
+
   if ('explorer', 'SecurityHealthSystray' -contains $item.exe) { throw 'Bu sistem bileşeni durdurulamaz' }
+  if (-not $item.exe) { throw 'Bu kayıt için çalışan işlem eşleştirilemedi.' }
   if ($req.action -eq 'stop') {
     $running = @(Get-Process -Name $item.exe -ErrorAction SilentlyContinue)
     if (-not $running) { return "$($item.name) şu anda çalışmıyor." }
