@@ -26,12 +26,12 @@ jobs:
         shell: powershell
         env:
           SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:TEMP 'lighter-source.zip'
           $extract = Join-Path $env:TEMP 'lighter-source'
-          $url = "https://codeload.github.com/$env:SOURCE_REPOSITORY/zip/refs/heads/$env:SOURCE_REF"
+          $url = "https://codeload.github.com/$env:SOURCE_REPOSITORY/zip/$env:SOURCE_REF"
           Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
           Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
           $sourceRoot = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
