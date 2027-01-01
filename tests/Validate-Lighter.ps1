@@ -114,5 +114,22 @@ if (-not $source.Contains("if ($restoreWarnings)")) {
     throw 'Geri yükleme noktası uyarısı ayar uygulanmadan önce ele alınmalı.'
 }
 
+
+if (-not $source.Contains('function Start-UserPowerShell')) {
+    throw 'WinGet işlemleri normal kullanıcı oturumunda başlatılmalı.'
+}
+if (-not $source.Contains('Start-Process explorer.exe -ArgumentList')) {
+    throw 'WinGet için Explorer üzerinden normal kullanıcı kısayolu açılmalı.'
+}
+if (-not $source.Contains('list --id $item.id -e --accept-source-agreements')) {
+    throw 'Uygulama kurulu durumu WinGet listesiyle denetlenmeli.'
+}
+if (-not $source.Contains('$action = if ($item.verb -eq ''upgrade'' -and $installed) { ''upgrade'' } else { ''install'' }')) {
+    throw 'Güncelleme seçeneği kurulu olmayan uygulamaları yüklemeye yönlendirmeli.'
+}
+if (-not $source.Contains('elseif ($n -eq ''.NET Framework 3.5'')')) {
+    throw '.NET Framework 3.5 kurulumu yönetici yetkisiyle çalışmalı.'
+}
+
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
 Write-Host 'Tüm statik doğrulamalar tamamlandı.' -ForegroundColor Green
