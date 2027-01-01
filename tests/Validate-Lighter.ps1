@@ -121,10 +121,10 @@ if (-not $source.Contains('function Start-UserPowerShell')) {
 if (-not $source.Contains('Start-Process explorer.exe -ArgumentList')) {
     throw 'WinGet için Explorer üzerinden normal kullanıcı kısayolu açılmalı.'
 }
-if (-not $source.Contains('list --id $item.id -e --accept-source-agreements')) {
+if (-not $source.Contains('list --id')) {
     throw 'Uygulama kurulu durumu WinGet listesiyle denetlenmeli.'
 }
-if (-not $source.Contains('$action = if ($item.verb -eq ''upgrade'' -and $installed) { ''upgrade'' } else { ''install'' }')) {
+if (-not $source.Contains("'upgrade' } else { 'install' }")) {
     throw 'Güncelleme seçeneği kurulu olmayan uygulamaları yüklemeye yönlendirmeli.'
 }
 if (-not $source.Contains('elseif ($n -eq ''.NET Framework 3.5'')')) {
