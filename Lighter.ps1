@@ -399,14 +399,18 @@ function Start-UserPowerShell($scriptText) {
 
   $target = Join-Path $PSHOME 'powershell.exe'
   if (-not (Test-Path -LiteralPath $target)) { throw 'Windows PowerShell çalıştırılabilir dosyası bulunamadı.' }
-  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($scriptText))
+  $scriptPath = Join-Path $env:TEMP ("Lighter-WinGet-" + [guid]::NewGuid().ToString('N') + '.ps1')
   $link = Join-Path $dir ("lighter-user-" + [guid]::NewGuid().ToString('N') + '.lnk')
   $shell = $null; $shortcut = $null
   try {
+    # Launch a real script file so its contents need no nested shell escaping.
+    $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+    [System.IO.File]::WriteAllText($scriptPath, $scriptText, $utf8Bom)
+
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($link)
     $shortcut.TargetPath = $target
-    $shortcut.Arguments = "-NoExit -NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+    $shortcut.Arguments = "-NoExit -NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`""
     $shortcut.WorkingDirectory = $env:USERPROFILE
     $shortcut.Save()
 
@@ -414,13 +418,16 @@ function Start-UserPowerShell($scriptText) {
     Start-Process explorer.exe -ArgumentList ('"' + $link + '"') -ErrorAction Stop
     Start-Sleep -Seconds 3
   }
+  catch {
+    Remove-Item -LiteralPath $scriptPath -Force -ErrorAction SilentlyContinue
+    throw
+  }
   finally {
     if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue }
     if ($shortcut) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shortcut) }
     if ($shell) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
   }
 }
-
 function Invoke-Apps($req) {
   $verb = if ($req.verb -eq 'upgrade') { 'upgrade' } else { 'install' }
   $apps = @(); $manual = @(); $adminCmds = @()
@@ -470,6 +477,7 @@ foreach ($item in $items) {
 Write-Host ''
 Write-Host 'WinGet işlemleri tamamlandı. Bu pencereyi kapatabilirsin.' -ForegroundColor Cyan
 Read-Host 'Kapatmak için Enter'
+Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
 '@
     $userScript = $userScript.Replace('__LIGHTER_JSON_B64__', $jsonB64)
     Start-UserPowerShell $userScript
