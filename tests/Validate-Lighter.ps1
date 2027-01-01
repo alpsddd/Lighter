@@ -131,5 +131,32 @@ if (-not $source.Contains('elseif ($n -eq ''.NET Framework 3.5'')')) {
     throw '.NET Framework 3.5 kurulumu yönetici yetkisiyle çalışmalı.'
 }
 
+
+$dynamicScriptMatch = [regex]::Match(
+    $source,
+    '(?s)\$userScript\s*=\s*@''\r?\n(?<body>.*?)\r?\n''@'
+)
+if (-not $dynamicScriptMatch.Success) {
+    throw 'WinGet yardımcı betiğinin tek tırnaklı here-string şablonu bulunamadı.'
+}
+if (-not $source.Contains("__LIGHTER_JSON_B64__")) {
+    throw 'WinGet yardımcı betiğinde JSON yükü yer tutucusu bulunamadı.'
+}
+$samplePayload = ConvertTo-Json -InputObject @(@{ name = 'Prime95'; id = 'mersenne.prime95'; verb = 'install' }) -Compress
+$samplePayloadB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($samplePayload))
+$dynamicScript = $dynamicScriptMatch.Groups['body'].Value.Replace('__LIGHTER_JSON_B64__', $samplePayloadB64)
+$dynamicTokens = $null
+$dynamicParseErrors = $null
+[System.Management.Automation.Language.Parser]::ParseInput(
+    $dynamicScript,
+    [ref]$dynamicTokens,
+    [ref]$dynamicParseErrors
+) | Out-Null
+if ($dynamicParseErrors.Count -gt 0) {
+    $dynamicParseErrors | ForEach-Object { Write-Error $_.Message }
+    throw 'WinGet yardımcı betiğinin dinamik PowerShell metni ayrıştırılamadı.'
+}
+Write-Host 'PowerShell OK: Dinamik WinGet yardımcı betiği' -ForegroundColor Green
+
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
 Write-Host 'Tüm statik doğrulamalar tamamlandı.' -ForegroundColor Green
