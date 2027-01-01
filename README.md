@@ -20,6 +20,41 @@
 
 ---
 
+## Lighter'ı hemen dene
+
+Kuruluma başlamak için Windows PowerShell'i açıp aşağıdaki komutu çalıştır:
+
+```powershell
+irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
+```
+
+<sub>Windows 11 · PowerShell 5.1 · Microsoft Edge önerilir</sub>
+
+Komut, Lighter'ın başlatıcısını GitHub'dan indirir. Başlatıcı uygulama dosyalarını geçici bir klasörde hazırlar, Lighter'ı yönetici izniyle açar ve uygulama kapandığında bu geçici dosyaları temizler.
+
+> **Güvenlik notu:** Bu komut internetten bir PowerShell betiği indirip çalıştırır. Çalıştırmadan önce kaynak kodu incelemek istersen aşağıdaki bölümü açabilirsin.
+
+<details>
+  <summary>Önce kurulum dosyasını incele</summary>
+
+  ```powershell
+  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+  $file = Join-Path $env:TEMP 'Lighter-install.ps1'
+
+  Invoke-WebRequest -Uri $url -OutFile $file
+  notepad $file
+
+  # İnceledikten sonra çalıştır:
+  & $file
+  ```
+</details>
+
+<details>
+  <summary>ZIP ile elle çalıştır</summary>
+
+  Depoyu ZIP olarak indirip bir klasöre tamamen çıkart. Ardından `Lighter.cmd` dosyasını çalıştır. `Lighter.ps1` ile `logolar` klasörü aynı dizinde kalmalıdır.
+</details>
+
 ## Lighter'ın yaklaşımı
 
 Bir bilgisayarı optimize etmek, önüne onlarca ayar koyup hepsini tek tuşla değiştirmekten ibaret değil. Her sistemin donanımı, kullanım şekli ve ihtiyaçları farklı. Lighter'ı geliştirirken önem verdiğim şey de bu: **ne yaptığını anlayabildiğin, kontrolün sende kaldığı bir araç hazırlamak.**
@@ -107,41 +142,6 @@ Arayüzün birkaç bölümüne göz at:
   <img src="screenshots/rehberler.jpg" alt="Lighter rehberler bölümü" width="86%">
   <p><sub><strong>Rehberler</strong> · Ayarları öğrenmek ve daha bilinçli kullanmak için.</sub></p>
 </div>
-
-## Kurulum
-
-Lighter şu anda **Windows 11** için geliştiriliyor. Çalıştırmak için Windows PowerShell 5.1 gerekir. Uygulama penceresi Microsoft Edge kullanır; bazı işlemler yönetici izni ister. Uygulama kataloğu ve çevrimiçi içerikler için internet bağlantısı gerekir.
-
-En hızlı başlatma yöntemi PowerShell'i açıp şu komutu çalıştırmak:
-
-```powershell
-irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
-```
-
-Başlatıcı, Lighter kaynaklarını geçici bir klasöre indirir, uygulamayı açar ve Lighter kapandığında bu geçici dosyaları temizler.
-
-<details>
-  <summary>Komutu çalıştırmadan önce incelemek ister misin?</summary>
-
-  İnternetten indirilen bir PowerShell betiğini doğrudan çalıştırmak yerine önce indirip okuyabilirsin:
-
-  ```powershell
-  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
-  $file = Join-Path $env:TEMP 'Lighter-install.ps1'
-
-  Invoke-WebRequest -Uri $url -OutFile $file
-  notepad $file
-
-  # İnceledikten sonra çalıştır:
-  & $file
-  ```
-</details>
-
-<details>
-  <summary>ZIP ile elle çalıştırma</summary>
-
-  Depoyu ZIP olarak indirip bir klasöre tamamen çıkart. Ardından `Lighter.cmd` dosyasını çalıştır. `Lighter.ps1` ile `logolar` klasörü aynı dizinde kalmalıdır.
-</details>
 
 ## Bilmen gerekenler
 
