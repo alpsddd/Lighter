@@ -433,44 +433,45 @@ function Invoke-Apps($req) {
   if ($apps) {
     $json = ConvertTo-Json -InputObject @($apps) -Depth 4 -Compress
     $jsonB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($json))
-    $userScript = @"
-`$ErrorActionPreference = 'Continue'
-`$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-if (`$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $userScript = @'
+$ErrorActionPreference = 'Continue'
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
   Write-Host 'HATA: WinGet yönetici yetkisiyle başlatıldığı için işlem durduruldu.' -ForegroundColor Red
   Read-Host 'Kapatmak için Enter'
   exit 1
 }
-`$items = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('$jsonB64')) | ConvertFrom-Json
-`$winget = Get-Command winget.exe -ErrorAction SilentlyContinue
-if (-not `$winget) {
+$items = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('__LIGHTER_JSON_B64__')) | ConvertFrom-Json
+$winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+if (-not $winget) {
   Write-Host 'WinGet bulunamadı. Microsoft App Installer kurulumunu kontrol et.' -ForegroundColor Red
   Read-Host 'Kapatmak için Enter'
   exit 1
 }
-foreach (`$item in `$items) {
+foreach ($item in $items) {
   Write-Host ''
-  Write-Host "=== `$(`$item.name) (`$(`$item.id)) ===" -ForegroundColor Cyan
-  `$listOutput = & `$winget.Source list --id `$item.id -e --accept-source-agreements 2>&1 | Out-String
-  `$listExit = `$LASTEXITCODE
-  `$installed = `$listExit -eq 0 -and `$listOutput.IndexOf([string]`$item.id, [StringComparison]::OrdinalIgnoreCase) -ge 0
-  `$action = if (`$item.verb -eq 'upgrade' -and `$installed) { 'upgrade' } else { 'install' }
-  if (`$item.verb -eq 'upgrade' -and -not `$installed) {
+  Write-Host "=== $($item.name) ($($item.id)) ===" -ForegroundColor Cyan
+  $listOutput = & $winget.Source list --id $item.id -e --accept-source-agreements 2>&1 | Out-String
+  $listExit = $LASTEXITCODE
+  $installed = $listExit -eq 0 -and $listOutput.IndexOf([string]$item.id, [StringComparison]::OrdinalIgnoreCase) -ge 0
+  $action = if ($item.verb -eq 'upgrade' -and $installed) { 'upgrade' } else { 'install' }
+  if ($item.verb -eq 'upgrade' -and -not $installed) {
     Write-Host 'Kurulu değil; yükleme başlatılıyor.' -ForegroundColor Yellow
-  } elseif (`$action -eq 'upgrade') {
+  } elseif ($action -eq 'upgrade') {
     Write-Host 'Kurulu paket bulundu; güncelleme denetleniyor.' -ForegroundColor Green
   } else {
     Write-Host 'Kurulum başlatılıyor.' -ForegroundColor Green
   }
-  & `$winget.Source `$action --id `$item.id -e --accept-source-agreements --accept-package-agreements
-  if (`$LASTEXITCODE -ne 0) {
-    Write-Warning "`$(`$item.name) işlemi hata koduyla bitti: `$LASTEXITCODE"
+  & $winget.Source $action --id $item.id -e --accept-source-agreements --accept-package-agreements
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "$($item.name) işlemi hata koduyla bitti: $LASTEXITCODE"
   }
 }
 Write-Host ''
 Write-Host 'WinGet işlemleri tamamlandı. Bu pencereyi kapatabilirsin.' -ForegroundColor Cyan
 Read-Host 'Kapatmak için Enter'
-"@
+'@
+    $userScript = $userScript.Replace('__LIGHTER_JSON_B64__', $jsonB64)
     Start-UserPowerShell $userScript
   }
 
