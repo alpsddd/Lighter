@@ -19,6 +19,10 @@ jobs:
     steps:
       - name: Check out the commit under test
         uses: actions/checkout@v4
+        with:
+          # On pushes, fetch the branch ref rather than the synthesized event SHA.
+          # Pull requests still validate the exact head commit.
+          ref: ${{ github.event.pull_request.head.sha || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
