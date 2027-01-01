@@ -186,5 +186,19 @@ if (-not $source.Contains('INFO_LABELS[s.lang]')) {
     throw 'Video guide section headings must follow the current interface language.'
 }
 
+
+if (-not $source.Contains("state = { lang:'en'")) {
+    throw 'The interface must default to English.'
+}
+if (-not $source.Contains("lighter-language-default") -or -not $source.Contains("prefs.lang='en'")) {
+    throw 'Existing installations must migrate to English once while keeping later language choices.'
+}
+if (-not $source.Contains('function showRenderError(error)') -or -not $source.Contains("window.addEventListener('error'")) {
+    throw 'A visible startup error panel must prevent silent blank-screen failures.'
+}
+if (-not $source.Contains('document.documentElement.lang=s.lang')) {
+    throw 'The document language must follow the selected interface language.'
+}
+
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
 Write-Host 'Tüm statik doğrulamalar tamamlandı.' -ForegroundColor Green
