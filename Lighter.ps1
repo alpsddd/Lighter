@@ -1226,8 +1226,8 @@ return { theme:s.dark?'dark':'light', langIcon:F[s.lang], themeIcon:s.dark?moon:
 themes:[true,false].map(d => ({name:d?u[5]:u[4], icon:d?moon:sun, ...sel(d===s.dark), pick:() => this.setState({dark:d, menu:''})})),
 isOpt:s.page==='opt', isGuide:s.page==='guide', goOpt:() => go({page:'opt'}), goGuide:() => go({page:'guide'}),
 optBg:sel(s.page==='opt').bg, optFg:sel(s.page==='opt').fg, gBg:sel(s.page==='guide').bg, gFg:sel(s.page==='guide').fg, gName:['Rehberler','Guides','Руководства'][li],
-videos:VID.map(([id,title,ch],i) => ({name:title||'Video '+(i+1)+' · başlık bekleniyor', ch:ch||'YouTube', hue:'hsl('+(200+i*17)+' 55% 30%)', bd:s.vid===i?'var(--ac)':'var(--line)', pick:() => this.setState({vid:s.vid===i?null:i})})),
-vOpen:s.vid!=null, vName:s.vid!=null ? VID[s.vid][1]||'Video '+(s.vid+1) : '', vUrl:s.vid!=null ? 'https://www.youtube.com/watch?v='+VID[s.vid][0] : '',
+videos:VID.map(([id,title,ch],i) => ({name:(VID_TITLES[id]||[])[li]||title||T('Video '+(i+1)+' · başlık bekleniyor','Video '+(i+1)+' · title pending','Видео '+(i+1)+' · название скоро появится'), ch:ch||'YouTube', hue:'hsl('+(200+i*17)+' 55% 30%)', bd:s.vid===i?'var(--ac)':'var(--line)', pick:() => this.setState({vid:s.vid===i?null:i})})),
+vOpen:s.vid!=null, vName:s.vid!=null ? (VID_TITLES[VID[s.vid][0]]||[])[li]||VID[s.vid][1]||T('Video '+(s.vid+1),'Video '+(s.vid+1),'Видео '+(s.vid+1)) : '', vUrl:s.vid!=null ? 'https://www.youtube.com/watch?v='+VID[s.vid][0] : '',
 vSum:s.vid!=null ? (VID[s.vid][3].length ? VID[s.vid][3] : ['Bu videonun özeti henüz eklenmedi.']) : [],
 written:['Yazılı rehberler','Written guides','Текстовые гайды'][li],
 vT:['Videoyu izle','Watch video','Смотреть видео'][li], vNo:['Video bağlantısı eklenecek','Video link to be added','Видео будет добавлено'][li],
@@ -1334,15 +1334,15 @@ class App extends Component {
     v.doInstall=pkg('install'); v.update=pkg('upgrade'); v.umsg='';
     v.appGroups.forEach(g=>g.shown.forEach(r=>{ const h=DOM[r.t]; r.icon='/logo/'+encodeURIComponent(r.t); r.alt=h?['https://www.google.com/s2/favicons?sz=64&domain='+h,'https://icons.duckduckgo.com/ip3/'+h+'.ico','https://'+h+'/favicon.ico'].join('|'):''; }));
     v.videos.forEach((x,i)=>x.img='https://i.ytimg.com/vi/'+VID[i][0]+'/mqdefault.jpg');
-    v.videos.forEach((x,i)=>{ const y=(s.ch||{})[VID[i][0]]||{}; x.ch=y.author||VID[i][2]||''; x.name=VID[i][1]||y.title||'Video '+(i+1); });
+    v.videos.forEach((x,i)=>{ const y=(s.ch||{})[VID[i][0]]||{}; x.ch=y.author||VID[i][2]||''; x.name=(VID_TITLES[VID[i][0]]||[])[li]||VID[i][1]||y.title||T('Video '+(i+1)+' · başlık bekleniyor','Video '+(i+1)+' · title pending','Видео '+(i+1)+' · название скоро появится'); });
     const CATS=[T('Tümü','All','Все'),T('Ekran','Display','Экран'),T('Ekran kartı','Graphics','Видеокарта'),T('Oyun','Gaming','Игры'),T('Donanım','Hardware','Железо')];
     const OF=CAT, gc=s.gcat||0;
     v.gchips=CATS.map((name,i)=>({name, bg:i===gc?'var(--ac)':'transparent', fg:i===gc?'var(--on)':'var(--fg)', pick:()=>this.setState({gcat:i})}));
     v.vids=v.videos.map((x,i)=>({...x, cat:CATS[OF[i]], k:OF[i]})).filter(x=>!gc||x.k===gc);
-    v.gSub=v.vids.length+' video';
+    v.gSub=v.vids.length+(s.lang==='en'?(v.vids.length===1?' video':' videos'):s.lang==='ru'?' видео':' video');
     v.wg=v.guides.map((g,i)=>({...g, n:i+1, sign:g.open?'−':'+', bd:g.open?'var(--ac)':'var(--line)'}));
-    const cur=s.vid!=null?v.videos[s.vid]:null, inf=(cur&&INFO[VID[s.vid][0]])||['Bu videonun açıklaması henüz hazırlanmadı. Aşağıdaki bağlantıdan izleyebilirsin.',[],''];
-    if(cur){ v.vName=cur.name; } v.vIntro=inf[0]; v.vParts=inf[1].map((p,i)=>({n:i+1,h:p[0],t:p[1]})); v.vHas=inf[1].length>0; v.vNote=inf[2]; v.vHasNote=!!inf[2];
+    const cur=s.vid!=null?v.videos[s.vid]:null, inf=(cur&&INFO[VID[s.vid][0]])||[T('Bu videonun açıklaması henüz hazırlanmadı. Aşağıdaki bağlantıdan izleyebilirsin.','A description has not been added yet. You can watch the video using the link below.','Описание пока не добавлено. Видео можно посмотреть по ссылке ниже.'),[],''];
+    if(cur){ v.vName=cur.name; } v.vIntro=inf[0]; v.vParts=inf[1].map((p,i)=>({n:i+1,h:(INFO_LABELS[s.lang]||{})[p[0]]||p[0],t:p[1]})); v.vHas=inf[1].length>0; v.vNote=inf[2]; v.vHasNote=!!inf[2];
     v.idle=s.scan!==1&&s.scan!==2; v.againT=T('Yeniden analiz et','Analyse again','Повторить анализ');
     v.heroT=T('Bilgisayarının donanımını, disk sağlığını ve eksiklerini tek seferde incele. Analiz hiçbir şeyi değiştirmez.','Check your hardware, disk health and missing items in one go. The analysis changes nothing.','Проверьте железо, здоровье дисков и чего не хватает. Анализ ничего не меняет.');
     v.tiles=[[T('Donanım','Hardware','Железо'),T('İşlemci, ekran kartı, RAM, anakart','CPU, GPU, RAM, motherboard','CPU, GPU, RAM, плата')],[T('Diskler','Disks','Диски'),T('Sağlık durumu ve boş alan','Health and free space','Здоровье и место')],[T('Başlangıç','Startup','Автозагрузка'),T('Açılışta çalışan uygulamalar','Apps that start with Windows','Программы автозапуска')],[T('Runtime ve sürücüler','Runtimes and drivers','Среды и драйверы'),T('Kurulu bileşen sürümleri ve eksik sürücüler','Installed component versions and missing drivers','Версии компонентов и отсутствующие драйверы')]].map(([h,t],i)=>({h,t,d:(i*0.3)+'s'}));
@@ -1393,6 +1393,32 @@ class App extends Component {
 }
 VID.push(['G6NajL0Np1U','Bozuk ya da soluk NVAPI HDR nasıl düzeltilir?','',[]],['UeDyXWxlO7I','RHI: DLSS, RenoDX HDR ve OptiScaler tek uygulamada','',[]],['Q62GdKl4T3Q','CS2 gecikme ayarları testi: G-Sync, V-Sync, Reflex','',[]],['R34OIW8pf_g','Eski RTX kartlarda DLSS 5','',[]],['RwhXRchczPg','','',[]]);
 // [kısaca, [[alt başlık, açıklama]], uyarı notu]
+const VID_TITLES = {
+'Sb5excrfbHk':['Monitörünün renklerini bozan ayar',"A Windows setting that can change your monitor's colours",'Настройка Windows, меняющая цвета монитора'],
+'2ei1STveLYc':['Her PC oyuncusunun duyması gereken 12 ipucu','12 tips every PC gamer should know','12 советов, которые стоит знать каждому ПК-геймеру'],
+'5mWMP96UdGU':['G-Sync, FreeSync ve V-Sync: düşük gecikme için doğru ayar','G-SYNC, FreeSync and V-Sync: the right settings for low latency','G-SYNC, FreeSync и V-Sync: правильные настройки для низкой задержки'],
+'Lu6X6lhSU_U':['CS2 FPS artırma rehberi','How to increase FPS in CS2','Как повысить FPS в CS2'],
+'bI0WaBPpGzc':['Oyun için en hızlı USB portu','Finding the fastest USB port for gaming','Какой USB-порт лучше для игр'],
+'lRrVmrAfro4':['CS2 için klavye ayarları rehberi','CS2 keyboard settings guide','Руководство по настройке клавиатуры для CS2'],
+'cbvdf8PPwJo':['NVIDIA Denetim Masası ve G-Sync ayar rehberi','NVIDIA Control Panel and G-SYNC setup guide','Настройка панели управления NVIDIA и G-SYNC'],
+'j08cAZGMhTM':['NVIDIA App nasıl ayarlanmalı?','How to configure the NVIDIA App','Как настроить NVIDIA App'],
+'r87cOPfXIyA':['AMD Software (Adrenalin) için en iyi ayarlar','Best settings for AMD Software: Adrenalin','Лучшие настройки AMD Software: Adrenalin'],
+'mOSHbCGyJ9c':['DLSS 4.5: yenilikler, K / M / L ön ayarları ve açma rehberi',"DLSS 4.5: what's new, K / M / L presets, and how to enable it",'DLSS 4.5: нововведения, пресеты K / M / L и настройка'],
+'G6NajL0Np1U':['Bozuk ya da soluk NVAPI HDR nasıl düzeltilir?','How to fix broken or washed-out NVAPI HDR','Как исправить некорректный или блеклый NVAPI HDR'],
+'UeDyXWxlO7I':['RHI: DLSS, RenoDX HDR ve OptiScaler tek uygulamada','RHI: DLSS, RenoDX HDR and OptiScaler in one app','RHI: DLSS, RenoDX HDR и OptiScaler в одном приложении'],
+'Q62GdKl4T3Q':['CS2 gecikme ayarları testi: G-Sync, V-Sync, Reflex','CS2 latency settings test: G-SYNC, V-Sync and Reflex','Тест настроек задержки CS2: G-SYNC, V-Sync и Reflex'],
+'R34OIW8pf_g':['Eski RTX kartlarda DLSS 5','DLSS 5 on older RTX cards','DLSS 5 на старых видеокартах RTX'],
+'RwhXRchczPg':['Video başlığı bekleniyor','Video title pending','Название видео скоро появится']
+};
+const INFO_LABELS = {
+en:{
+'Sorun ne?':"What's the issue?",'Nerede?':'Where to find it','Nasıl anlarsın?':'How to check','İçerik':'Content','Dil':'Language','Sık yapılan hata':'Common mistake','Gizli tuzak':'Hidden catch','Yöntem 1':'Method 1','Yöntem 2':'Method 2','En düşük gecikme':'Lowest latency','Kapsam':'Coverage','Son bölüm':'Final section','Test yöntemi':'Test method','Karşılaştırma':'Comparison','Ek konular':'Additional topics','Temel':'Basics','Hareket':'Movement','Manyetik klavyeler':'Magnetic keyboards','Yoklama hızı':'Polling rate','Bağlantı':'Connection','Ekran':'Display','3D ayarları':'3D settings','FPS sınırı':'FPS limit','Rekabetçi oyunlar':'Competitive games','Ekran ayarları':'Display settings','Grafik ayarları':'Graphics settings','NVIDIA katmanı':'NVIDIA overlay','RTX HDR':'RTX HDR','Renk':'Colour','FSR':'FSR','Kapalı tut':'Keep disabled','Duruma göre':'Depending on the situation','Araçlar':'Tools','Yenilik':'What’s new','K / M / L':'K / M / L','Açma':'How to enable','Kontrol':'Verification','Ne zaman?':'When to use it','Tek tıkla kurulum':'One-click installation','RenoDX HDR':'RenoDX HDR','DLSS ve OptiScaler':'DLSS and OptiScaler','Kare üretimi':'Frame generation','İndirme':'Download','Resmi durum':'Official status','Eski kartlar':'Older cards','Performans':'Performance','Test edilenler':'Tested settings','Amaç':'Purpose'
+},
+ru:{
+'Sorun ne?':'В чём проблема?','Nerede?':'Где найти','Nasıl anlarsın?':'Как проверить','İçerik':'Содержание','Dil':'Язык','Sık yapılan hata':'Частая ошибка','Gizli tuzak':'Скрытый нюанс','Yöntem 1':'Способ 1','Yöntem 2':'Способ 2','En düşük gecikme':'Минимальная задержка','Kapsam':'Обзор','Son bölüm':'Последний раздел','Test yöntemi':'Метод тестирования','Karşılaştırma':'Сравнение','Ek konular':'Дополнительные темы','Temel':'Основы','Hareket':'Движение','Manyetik klavyeler':'Магнитные клавиатуры','Yoklama hızı':'Частота опроса','Bağlantı':'Подключение','Ekran':'Дисплей','3D ayarları':'Настройки 3D','FPS sınırı':'Ограничение FPS','Rekabetçi oyunlar':'Соревновательные игры','Ekran ayarları':'Настройки дисплея','Grafik ayarları':'Настройки графики','NVIDIA katmanı':'Оверлей NVIDIA','RTX HDR':'RTX HDR','Renk':'Цвет','FSR':'FSR','Kapalı tut':'Отключить','Duruma göre':'По ситуации','Araçlar':'Инструменты','Yenilik':'Новое','K / M / L':'K / M / L','Açma':'Как включить','Kontrol':'Проверка','Ne zaman?':'Когда использовать','Tek tıkla kurulum':'Установка в один клик','RenoDX HDR':'RenoDX HDR','DLSS ve OptiScaler':'DLSS и OptiScaler','Kare üretimi':'Генерация кадров','İndirme':'Загрузка','Resmi durum':'Официальный статус','Eski kartlar':'Старые видеокарты','Performans':'Производительность','Test edilenler':'Что тестируется','Amaç':'Цель'
+}
+};
+
 const INFO={
 Sb5excrfbHk:['Windows’un renk yönetimi özelliği, monitörünün renklerini sen fark etmeden değiştirebiliyor.',[['Sorun ne?','“Uygulamalar için rengi otomatik yönet” açıkken renkler beklediğinden farklı görünebilir.'],['Nerede?','Ayarlar → Sistem → Ekran bölümündeki renk ayarlarına bak.'],['Nasıl anlarsın?','Özelliği kapatıp açarak tanıdık bir görselde renkleri karşılaştır.']],'Renk hassas iş yapıyorsan değiştirmeden önce mevcut ayarını not al.'],
 '2ei1STveLYc':['PC’de oyun oynayan herkese yönelik 12 ipucu.',[['İçerik','On iki maddenin ayrıntılı dökümü henüz eklenmedi; videoyu izleyerek görebilirsin.'],['Dil','Türkçe altyazı mevcut.']],''],
