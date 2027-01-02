@@ -1,4 +1,4 @@
-Import-Module (Join-Path $PSScriptRoot 'Storage.psm1') -ErrorAction Stop
+﻿Import-Module (Join-Path $PSScriptRoot 'Storage.psm1') -ErrorAction Stop
 
 function New-LighterFinding {
   param([string]$Severity,[string]$Category,[string]$Title,[string]$Evidence,[string]$Recommendation)
