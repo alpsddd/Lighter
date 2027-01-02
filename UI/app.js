@@ -435,7 +435,7 @@ class App extends Component {
   async loadDoctor(){
     this.setState({doctorBusy:true});
     try{ const d=await api('doctor'); this.setState({doctorData:d,doctorBusy:false}); }
-    catch(e){ this.setState({doctorBusy:false}); this.say(this.T('Doctor taraması başarısız','Doctor scan failed','Сбой проверки Doctor'),String(e.message||e)); }
+    catch(e){ this.setState({doctorBusy:false}); this.say(this.T('Kontrol tamamlanamadı','The check could not be completed','Не удалось завершить проверку'),String(e.message||e)); }
   }
   async loadHistory(){
     try{ const d=await api('history'); this.setState({changeHistory:d.entries||[]}); }
@@ -558,7 +558,7 @@ class App extends Component {
     v.firewallProfiles=(nd.FirewallProfiles||[]).map(x=>({name:x.Name,status:x.Enabled?T('Açık','Enabled','Включён'):T('Kapalı','Disabled','Отключён'),enabled:!!x.Enabled,inbound:x.DefaultInboundAction,outbound:x.DefaultOutboundAction}));
     v.networkScannedAt=nd.ScannedAt?new Date(nd.ScannedAt).toLocaleString(s.lang):'—';
 
-    // Dedicated read-only Doctor diagnostics page.
+    // Dedicated read-only system check page.
     const dd=s.doctorData||{}, ds=dd.Summary||{}, dsys=dd.System||{};
     v.isDoctor=s.page==='doctor'; v.docBg=v.isDoctor?'var(--ac)':'transparent'; v.docFg=v.isDoctor?'var(--on)':'var(--fg)';
     v.docName=T('Onarım','Repair','Восстановление'); v.goDoctor=()=>{this.setState({page:'doctor',q:'',n:s.n+1});this.loadDoctor();};
@@ -572,8 +572,8 @@ class App extends Component {
     v.doctorStats=[{k:T('Kritik','Critical','Критические'),v:ds.Critical||0,c:'#e5484d'},{k:T('Uyarı','Warnings','Предупреждения'),v:ds.Warning||0,c:'var(--warn)'},{k:T('Bilgi','Info','Информация'),v:ds.Info||0,c:'var(--hd)'},{k:T('Sürücü sorunu','Driver issues','Проблемы драйверов'),v:ds.Drivers||0,c:'var(--mut)'}];
     const severityText=x=>x==='critical'?T('Kritik','Critical','Критично'):x==='warning'?T('Uyarı','Warning','Предупреждение'):x==='success'?T('Temiz','Clear','Нет проблем'):T('Bilgi','Info','Информация');
     const severityColor=x=>x==='critical'?'#e5484d':x==='warning'?'var(--warn)':x==='success'?'#16a34a':'var(--hd)';
-    v.docActionTitle=T('Ne yapmalısın?','What to do','Что делать');
-    v.docMeaningTitle=T('Bu ne anlama geliyor?','What this means','Что это значит');
+    v.docActionTitle=T('Nasıl çözebilirsin?','How to fix it','Как это исправить?');
+    v.docMeaningTitle=T('Ne olmuş olabilir?','What may have caused this?','Что могло стать причиной?');
     v.docRawDetailsTitle=T('Teknik ayrıntılar','Technical details','Технические сведения');
     v.docMoreTitle=T('Ek sistem bilgileri','More system details','Дополнительные сведения о системе');
     const doctorSummaryAttention=Number(ds.Critical||0)+Number(ds.Warning||0);
@@ -591,7 +591,7 @@ class App extends Component {
       if(title==='No notable findings'){
         displayTitle=T('Önemli bir sorun bulunmadı','No major issue found','Серьёзных проблем не найдено');
         explanation=T('Kontrol edilebilen alanlarda şu anda müdahale gerektiren belirgin bir sorun görünmüyor.','No clear issue requiring attention was found in the checks that were available.','В доступных проверках не обнаружено явных проблем, требующих внимания.');
-        action=T('Özel bir işlem yapmana gerek yok. Bir sorun yaşarsan Doctor taramasını yeniden çalıştır.','No action is needed. Run Doctor again if you notice a problem.','Ничего делать не нужно. Запустите проверку ещё раз, если заметите проблему.');
+        action=T('Özel bir işlem yapmana gerek yok. Bir sorun yaşarsan yeniden kontrol et.','No action is needed. Run the check again if you notice a problem.','Ничего делать не нужно. Повторите проверку, если заметите проблему.');
       } else if(title==='Low free space'){
         displayTitle=T('Diskte boş alan az','Low disk space','Мало свободного места на диске');
         explanation=T('Windows diskinde boş alan azalıyor. Bu durum güncellemeleri, büyük uygulamaları ve geçici dosyaları etkileyebilir.','The drive is running low on free space. This can affect updates, large apps and temporary files.','На диске мало свободного места. Это может мешать обновлениям и работе приложений.');
