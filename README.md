@@ -27,7 +27,7 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
+irm https://lighter-9me.pages.dev/install.ps1 | iex
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
@@ -40,7 +40,7 @@ The command downloads Lighter's launcher from GitHub. The launcher stages the ap
   <summary>Inspect the installation script first</summary>
 
   ```powershell
-  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+  $url = 'https://lighter-9me.pages.dev/install.ps1'
   $file = Join-Path $env:TEMP 'Lighter-install.ps1'
 
   Invoke-WebRequest -Uri $url -OutFile $file
