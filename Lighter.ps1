@@ -455,8 +455,469 @@ function Start-UserPowerShell($scriptText) {
 function Invoke-Apps($req) {
   $verb = if ($req.verb -eq 'upgrade') { 'upgrade' } else { 'install' }
   $apps = @(); $manual = @(); $adminCmds = @()
-  foreach ($n in $req.names) {
-    if ($W.ContainsKey($n)) { $apps += @{ name = [string]$n; id = [string]$W[$n]; verb = $verb } }
+  foreach ($item in @($req.items)) {
+    if (-not $item) { continue }
+    $itemName = [string]$item.name
+    $itemId = [string]$item.id
+    $itemVerb = [string]$item.verb
+    if ($itemVerb -notin @('install','upgrade','uninstall')) { throw "Geçersiz paket işlemi: $itemVerb" }
+    if ($itemId -notmatch '^[A-Za-z0-9][A-Za-z0-9._+:-]{1,}
+
+  if ($apps) {
+    $json = ConvertTo-Json -InputObject @($apps) -Depth 4 -Compress
+    $jsonB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($json))
+    $userScript = @'
+$ErrorActionPreference = 'Continue'
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  Write-Host 'HATA: WinGet yönetici yetkisiyle başlatıldığı için işlem durduruldu.' -ForegroundColor Red
+  Read-Host 'Kapatmak için Enter'
+  exit 1
+}
+$items = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('__LIGHTER_JSON_B64__')) | ConvertFrom-Json
+$winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+if (-not $winget) {
+  Write-Host 'WinGet bulunamadı. Microsoft App Installer kurulumunu kontrol et.' -ForegroundColor Red
+  Read-Host 'Kapatmak için Enter'
+  exit 1
+}
+foreach ($item in $items) {
+  Write-Host ''
+  Write-Host "=== $($item.name) ($($item.id)) ===" -ForegroundColor Cyan
+  $listOutput = & $winget.Source list --id $item.id -e --accept-source-agreements 2>&1 | Out-String
+  $listExit = $LASTEXITCODE
+  $installed = $listExit -eq 0 -and $listOutput.IndexOf([string]$item.id, [StringComparison]::OrdinalIgnoreCase) -ge 0
+  $action = if ($item.verb -eq 'upgrade' -and $installed) { 'upgrade' } else { 'install' }
+  if ($item.verb -eq 'uninstall') {
+    if (-not $installed) {
+      Write-Host 'Paket kurulu görünmüyor; kaldırma atlandı.' -ForegroundColor Yellow
+      continue
+    }
+    $action = 'uninstall'
+    Write-Host 'Kaldırma başlatılıyor.' -ForegroundColor Yellow
+  } elseif ($item.verb -eq 'upgrade' -and -not $installed -and $item.strict) {
+    Write-Host 'Paket kurulu değil; güncelleme atlandı.' -ForegroundColor Yellow
+    continue
+  } elseif ($item.verb -eq 'upgrade' -and -not $installed) {
+    Write-Host 'Kurulu değil; yükleme başlatılıyor.' -ForegroundColor Yellow
+  } elseif ($action -eq 'upgrade') {
+    Write-Host 'Kurulu paket bulundu; güncelleme denetleniyor.' -ForegroundColor Green
+  } else {
+    Write-Host 'Kurulum başlatılıyor.' -ForegroundColor Green
+  }
+  if ($action -eq 'uninstall') {
+    & $winget.Source $action --id $item.id -e --accept-source-agreements --disable-interactivity
+  } else {
+    & $winget.Source $action --id $item.id -e --accept-source-agreements --accept-package-agreements --disable-interactivity
+  }
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "$($item.name) işlemi hata koduyla bitti: $LASTEXITCODE"
+  }
+}
+Write-Host ''
+Write-Host 'WinGet işlemleri tamamlandı. Bu pencereyi kapatabilirsin.' -ForegroundColor Cyan
+Read-Host 'Kapatmak için Enter'
+Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+'@
+    $userScript = $userScript.Replace('__LIGHTER_JSON_B64__', $jsonB64)
+    Start-UserPowerShell $userScript
+  }
+
+  if ($adminCmds) { Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($adminCmds -join '; ')" }
+  foreach ($n in $manual) {
+    $url = if ($Site.ContainsKey($n)) { $Site[$n] } else { 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$n official download") }
+    Start-Process explorer.exe -ArgumentList ('"' + $url + '"')
+  }
+
+  $total = $apps.Count + $adminCmds.Count + $manual.Count
+  $summary = "Toplam $total işlem başlatıldı. WinGet işlemleri normal kullanıcı yetkisiyle çalışır; güncelleme sekmesinde yalnızca kurulu ve güncelleme bulunan paketler işlenir."
+  if ($manual) { $summary += [Environment]::NewLine + "WinGet kataloğunda olmayanlar için indirme sayfası açıldı: $($manual -join ', ')" }
+  $summary
+}
+# Windows'un kendi açılış ölçümü (Görev Yöneticisi eşikleri: CPU süresi ve disk okuması)
+function Get-BootImpact {
+  $map = @{}; $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  $f = Get-ChildItem "$env:windir\System32\wdi\LogFiles\StartupInfo\$($sid)_StartupInfo*.xml" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+  if ($f) { try { ([xml](Get-Content $f.FullName -Raw)).SelectNodes('//Process') | ForEach-Object {
+    $k = [IO.Path]::GetFileNameWithoutExtension($_.Name); $cpu = [double]$_.CpuUsage.'#text' / 1000; $disk = [double]$_.DiskUsage.'#text'
+    $v = if ($cpu -gt 1000 -or $disk -gt 3MB) { 2 } elseif ($cpu -gt 300 -or $disk -gt 300KB) { 1 } else { 0 }
+    if (-not $map.ContainsKey($k) -or $v -gt $map[$k]) { $map[$k] = $v } } } catch { } }
+  $map
+}
+function Get-StartupApprovalPath($location) {
+  $loc = ([string]$location).Replace('/', '\').Replace(':', '')
+  if ($loc -match '^(HKCU|HKLM)\\.*\\Run$') {
+    $hive = $Matches[1]
+    $kind = if ($loc -match 'WOW6432Node') { 'Run32' } else { 'Run' }
+    return "$($hive):\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$kind"
+  }
+  if ($loc -match '^(HKCU|HKLM)\\.*Startup') {
+    $hive = $Matches[1]
+    return "$($hive):\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"
+  }
+  return $null
+}
+function Get-StartupEnabled($approvalPath, $name) {
+  if (-not $approvalPath) { return $true }
+  $key = Get-Item -LiteralPath $approvalPath -ErrorAction SilentlyContinue
+  if ($key -and ($key.GetValueNames() -contains $name)) {
+    $bytes = $key.GetValue($name)
+    if ($bytes -is [byte[]] -and $bytes.Length -gt 0) { return (($bytes[0] % 2) -eq 0) }
+  }
+  return $true
+}
+function Get-Startup {
+  $procs = Get-Process
+  $boot = Get-BootImpact
+  $items = @()
+  $runLocations = @(
+    @{ path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; location = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKCU:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; location = 'HKCU\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; location = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' },
+    @{ path = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; location = 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' }
+  )
+  foreach ($source in $runLocations) {
+    $key = Get-Item -LiteralPath $source.path -ErrorAction SilentlyContinue
+    if (-not $key) { continue }
+    foreach ($valueName in $key.GetValueNames()) {
+      $command = [string]$key.GetValue($valueName, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+      $exePath = ''
+      if ($command -match '^\s*"([^"]+\.exe)"') { $exePath = $Matches[1] }
+      elseif ($command -match '^\s*(.+?\.exe)(?:\s|$)') { $exePath = $Matches[1].Trim('"') }
+      $exe = if ($exePath) { [IO.Path]::GetFileNameWithoutExtension($exePath) } else { '' }
+      $running = if ($exe) { @(Get-Process -Name $exe -ErrorAction SilentlyContinue) } else { @() }
+      $publisher = if ($running.Count) { [string]$running[0].Company } elseif ($exePath -and (Test-Path -LiteralPath $exePath)) {
+        try { [string](Get-Item -LiteralPath $exePath).VersionInfo.CompanyName } catch { '' }
+      } else { '' }
+      $approvalPath = Get-StartupApprovalPath $source.location
+      $items += [pscustomobject]@{
+        id = "$($source.location)|$valueName"
+        name = $valueName
+        location = $source.location
+        command = $command
+        exe = $exe
+        publisher = $publisher
+        running = [bool]$running
+        ram = [int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+        impact = $(if ($exe -and $boot.ContainsKey($exe)) { $boot[$exe] } else { -1 })
+        managed = [bool]$approvalPath
+        enabled = Get-StartupEnabled $approvalPath $valueName
+        approvalPath = $approvalPath
+      }
+    }
+  }
+  foreach ($entry in @(Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue)) {
+    $name = [string]$entry.Name
+    $location = [string]$entry.Location
+    $command = [string]$entry.Command
+    if (@($items | Where-Object { $_.name -eq $name -and $_.command -eq $command }).Count -gt 0) { continue }
+    $exePath = ''
+    if ($command -match '^\s*"([^"]+\.exe)"') { $exePath = $Matches[1] }
+    elseif ($command -match '^\s*(.+?\.exe)(?:\s|$)') { $exePath = $Matches[1].Trim('"') }
+    $exe = if ($exePath) { [IO.Path]::GetFileNameWithoutExtension($exePath) } else { '' }
+    $running = if ($exe) { @(Get-Process -Name $exe -ErrorAction SilentlyContinue) } else { @() }
+    $approvalPath = Get-StartupApprovalPath $location
+    $items += [pscustomobject]@{
+      id = "$location|$name"
+      name = $name
+      location = $location
+      command = $command
+      exe = $exe
+      publisher = "$(($running | Select-Object -First 1).Company)"
+      running = [bool]$running
+      ram = [int](($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
+      impact = $(if ($exe -and $boot.ContainsKey($exe)) { $boot[$exe] } else { -1 })
+      managed = [bool]$approvalPath
+      enabled = Get-StartupEnabled $approvalPath $name
+      approvalPath = $approvalPath
+    }
+  }
+  $items | Sort-Object { $_.ram } -Descending
+}
+function Card($title, $rows) { @{ title = $title; rows = @($rows | ForEach-Object { , @($_.k, $_.v) }) } }
+function Row($k, $v) { @{ k = $k; v = "$v" } }
+function Get-System {
+  $os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = @(Get-CimInstance Win32_Processor)[0]
+  $mb = Get-CimInstance Win32_BaseBoard; $bios = Get-CimInstance Win32_BIOS; $gpus = @(Get-CimInstance Win32_VideoController); $mem = @(Get-CimInstance Win32_PhysicalMemory)
+  $vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
+  $diskHealth = @(Get-LighterDiskHealth)
+  $disks = foreach ($d in $diskHealth) {
+    Row "$($d.FriendlyName) · $($d.HealthStatus) · $($d.SizeGB) GB" $d.OperationalStatus
+    Row 'Sıcaklık|Temperature|Температура' $(if ($null -ne $d.TemperatureC) { "$($d.TemperatureC) °C" } else { 'Veri sunulmuyor|Not reported|Нет данных' })
+    Row 'Aşınma|Wear|Износ' $(if ($null -ne $d.WearPercent) { "$($d.WearPercent)%" } else { 'Veri sunulmuyor|Not reported|Нет данных' })
+    if ($null -ne $d.PowerOnHours) { Row 'Çalışma süresi|Power-on hours|Часы работы' $d.PowerOnHours }
+    if ($null -ne $d.ReadErrorsTotal) { Row 'Toplam okuma hatası|Total read errors|Всего ошибок чтения' $d.ReadErrorsTotal }
+    if ($null -ne $d.WriteErrorsTotal) { Row 'Toplam yazma hatası|Total write errors|Всего ошибок записи' $d.WriteErrorsTotal }
+  }
+  if (-not $diskHealth.Count) { $disks = @(Row 'Durum|Status|Состояние' 'Fiziksel disk bilgisi alınamadı|Physical disk information unavailable|Нет данных о физических дисках') }
+  $free = foreach ($d in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3') { Row "$($d.DeviceID) boş|$($d.DeviceID) free|$($d.DeviceID) свободно" "$([int]($d.FreeSpace / 1GB)) GB" }
+  $net = foreach ($n in Get-NetAdapter -Physical | Where-Object Status -eq 'Up') { Row $n.Name $n.LinkSpeed }
+  $sb = try { if (Confirm-SecureBootUEFI) { 'On' } else { 'Off' } } catch { '-' }
+  $tpm = try { (Get-Tpm).TpmPresent } catch { '-' }
+  $bad = @(Get-CimInstance Win32_PnPEntity | Where-Object ConfigManagerErrorCode -ne 0)
+  $missing = @(foreach ($d in $bad | Select-Object -First 5) { Row 'Sürücü sorunu|Driver problem|Проблема драйвера' $d.Name })
+  $vcChecks = @(
+    @{ Name = 'Visual C++ 2015–2022 (v14) x64'; Path = 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' },
+    @{ Name = 'Visual C++ 2015–2022 (v14) x86'; Path = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\x86' }
+  )
+  foreach ($vc in $vcChecks) {
+    $installed = $false
+    try { $installed = (Get-ItemProperty -Path $vc.Path -Name Installed -ErrorAction Stop).Installed -eq 1 } catch { }
+    if (-not $installed) { $missing += (Row $vc.Name 'Kurulu görünmüyor|Not detected|Не обнаружен') }
+  }
+  $pf86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+  $desktopRoots = @((Join-Path $env:ProgramFiles 'dotnet\shared\Microsoft.WindowsDesktop.App'))
+  if ($pf86) { $desktopRoots += (Join-Path $pf86 'dotnet\shared\Microsoft.WindowsDesktop.App') }
+  $desktopVersions = @(
+    foreach ($root in $desktopRoots) {
+      if (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } }
+    }
+  ) | Sort-Object -Unique
+  if ($desktopVersions.Count) { $missing += (Row '.NET Desktop Runtime sürümleri|.NET Desktop Runtime versions|Версии .NET Desktop Runtime' ($desktopVersions -join ', ')) }
+  else { $missing += (Row '.NET Desktop Runtime' 'Kurulu görünmüyor|Not detected|Не обнаружен') }
+  if (-not $missing) { $missing = @(Row 'Durum|Status|Состояние' 'Eksik görünmüyor|Nothing missing found|Всё на месте') }
+  $doctor = Get-LighterDoctor
+  $doctorRows = foreach ($finding in @($doctor.Findings)) {
+    $findingTitle = ($finding.Title -split '\|')[0]
+    $recommendation = ($finding.Recommendation -split '\|')[0]
+    Row "$findingTitle · $($finding.Severity)" "$($finding.Evidence) — $recommendation"
+  }
+  $gpuRows = foreach ($g in $gpus) { Row $g.Name $g.DriverVersion }
+  $v = $gpus | Where-Object CurrentHorizontalResolution | Select-Object -First 1
+  @{ cards = @(
+      (Card 'İşlemci|Processor|Процессор' @((Row 'Model' $cpu.Name), (Row 'Çekirdek / iş parçacığı|Cores / threads|Ядра / потоки' "$($cpu.NumberOfCores) / $($cpu.NumberOfLogicalProcessors)"), (Row 'Hız|Clock|Частота' "$($cpu.MaxClockSpeed) MHz"))),
+      (Card 'Ekran kartı ve sürücü|Graphics and driver|Видеокарта и драйвер' $gpuRows),
+      (Card 'Bellek|Memory|Память' @((Row 'Toplam|Total|Всего' "$([math]::Round($cs.TotalPhysicalMemory / 1GB)) GB"), (Row 'Hız|Speed|Частота' "$($mem[0].ConfiguredClockSpeed) MT/s"), (Row 'Modül|Sticks|Модули' $mem.Count))),
+      (Card 'Anakart ve BIOS|Motherboard and BIOS|Плата и BIOS' @((Row 'Anakart|Motherboard|Плата' "$($mb.Manufacturer) $($mb.Product)"), (Row 'BIOS' $bios.SMBIOSBIOSVersion), (Row 'BIOS tarihi|BIOS date|Дата BIOS' $bios.ReleaseDate.ToString('dd.MM.yyyy')))),
+      (Card 'Windows' @((Row 'Sürüm|Edition|Выпуск' $os.Caption), (Row 'Derleme|Build|Сборка' $os.BuildNumber), (Row 'Açık kalma|Uptime|Время работы' ("{0} h {1} min" -f [math]::Floor(((Get-Date) - $os.LastBootUpTime).TotalHours), ((Get-Date) - $os.LastBootUpTime).Minutes)))),
+      (Card 'Güvenlik|Security|Безопасность' @((Row 'Secure Boot' $sb), (Row 'TPM' $tpm))),
+      (Card 'Disk sağlığı|Disk health|Здоровье дисков' (@($disks) + @($free))),
+      (Card 'Ağ ve ekran|Network and display|Сеть и экран' (@($net) + @((Row 'Ekran|Display|Экран' "$($v.CurrentHorizontalResolution)×$($v.CurrentVerticalResolution) · $($v.CurrentRefreshRate) Hz")))),
+      (Card 'Runtime ve sürücü durumu|Runtime and driver status|Состояние сред и драйверов' $missing),
+      (Card 'Lighter Doctor' $doctorRows))
+    stats = @(@(
+      (Row 'CPU kullanımı|CPU usage|Загрузка CPU' "$($cpu.LoadPercentage)%"),
+      (Row 'RAM kullanımı|RAM usage|Загрузка RAM' "$([int](100 - 100 * $os.FreePhysicalMemory / $os.TotalVisibleMemorySize))%"),
+      (Row 'C: doluluk|C: used|Занято на C:' "$([int](100 - 100 * $vol.FreeSpace / $vol.Size))%")) | ForEach-Object { , @($_.k, $_.v) })
+    startup = @(Get-Startup) }
+}
+Add-Type -Namespace Lighter -Name Qos -MemberDefinition '[StructLayout(LayoutKind.Sequential)] public struct State { public uint Version, ControlMask, StateMask; } [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetProcessInformation(IntPtr h, int cls, ref State s, int size);'
+function Set-EcoQos($proc) {
+  # EcoQoS is a power-throttling hint, not a process-priority setting.
+  $q = New-Object Lighter.Qos+State
+  $q.Version = 1; $q.ControlMask = 1; $q.StateMask = 1
+  if (-not [Lighter.Qos]::SetProcessInformation($proc.Handle, 4, [ref]$q, 12)) {
+    $code = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+    throw "EcoQoS uygulanamadı (Windows hata kodu: $code)"
+  }
+}
+function Invoke-Process($req) {
+  $item = Get-Startup | Where-Object {
+    if ($req.id) { $_.id -eq $req.id }
+    else { $_.name -eq $req.name -and (-not $req.location -or $_.location -eq $req.location) }
+  } | Select-Object -First 1
+  if (-not $item) { throw 'Başlangıç girdisi listede bulunamadı. Listeyi yenileyip tekrar dene.' }
+
+  if ($req.action -in @('startup-disable', 'startup-enable')) {
+    if ('explorer', 'SecurityHealthSystray' -contains $item.exe) {
+      throw 'Bu kritik Windows bileşeninin başlangıç durumu Lighter üzerinden değiştirilemez.'
+    }
+    if (-not $item.managed -or -not $item.approvalPath) {
+      throw 'Bu başlangıç girdisi Windows tarafından listeleniyor ancak Lighter üzerinden yönetilemiyor.'
+    }
+    if ($req.action -eq 'startup-disable' -and -not $item.enabled) { return "$($item.name) başlangıçta zaten devre dışı." }
+    if ($req.action -eq 'startup-enable' -and $item.enabled) { return "$($item.name) başlangıçta zaten etkin." }
+    if (-not (Test-Path -LiteralPath $item.approvalPath)) {
+      New-Item -Path $item.approvalPath -Force | Out-Null
+    }
+    $approvalKey = Get-Item -LiteralPath $item.approvalPath -ErrorAction Stop
+    $oldBytes = $null
+    if ($approvalKey.GetValueNames() -contains $item.name) { $oldBytes = $approvalKey.GetValue($item.name) }
+    $bytes = New-Object byte[] 12
+    if ($req.action -eq 'startup-disable') {
+      # StartupApproved: tek değer devre dışı, kalan 8 bayt devre dışı bırakılma zamanıdır.
+      $bytes[0] = [byte]3
+      $fileTime = [BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc())
+      [Array]::Copy($fileTime, 0, $bytes, 4, 8)
+    } else {
+      # 02 = etkin. Etkin durumda kalan baytlar sıfırlanır.
+      $bytes[0] = [byte]2
+    }
+    New-ItemProperty -LiteralPath $item.approvalPath -Name $item.name -Value $bytes -PropertyType Binary -Force | Out-Null
+    $stateText = if ($req.action -eq 'startup-disable') { 'devre dışı bırakıldı' } else { 'yeniden etkinleştirildi' }
+    Log "Başlangıç kaydı $stateText : $($item.name) [$($item.location)]"
+    return "$($item.name) başlangıç kaydı $stateText. Değişiklik bir sonraki oturum açılışında geçerli olur."
+  }
+
+  if ('explorer', 'SecurityHealthSystray' -contains $item.exe) { throw 'Bu sistem bileşeni durdurulamaz' }
+  if (-not $item.exe) { throw 'Bu kayıt için çalışan işlem eşleştirilemedi.' }
+  if ($req.action -eq 'stop') {
+    $running = @(Get-Process -Name $item.exe -ErrorAction SilentlyContinue)
+    if (-not $running) { return "$($item.name) şu anda çalışmıyor." }
+    $running | Stop-Process -ErrorAction Stop
+    return "$($item.name) işlemi durduruldu. Bu işlem başlangıç kaydını devre dışı bırakmaz."
+  }
+  $running = @(Get-Process -Name $item.exe -ErrorAction SilentlyContinue)
+  if (-not $running) { throw 'Uygulama şu anda çalışmıyor; EcoQoS yalnızca çalışan işlem için uygulanabilir.' }
+  $running | ForEach-Object { Set-EcoQos $_ }
+  "$($item.name) işlemlerine EcoQoS güç tasarrufu ipucu uygulandı. Uygulama yeniden başlatıldığında tekrar uygulanması gerekir."
+}
+
+# Video kanal adları YouTube oEmbed bilgisinden okunur
+function Get-Channels($ids) {
+  $map = @{}
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  foreach ($id in $ids) {
+    if ($id -notmatch '^[A-Za-z0-9_-]{11}$') { continue }
+    try { $r = Invoke-WebRequest "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D$id" -TimeoutSec 4 -UseBasicParsing; $map[$id] = ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json) | ForEach-Object { @{ author = $_.author_name; title = $_.title } } } catch { Log "Kanal adı alınamadı $id $_" }
+  }
+  $map
+}
+
+# Bakım merkezi: yalnızca Temp, güncelleme önbelleği ve geri dönüşüm kutusu; kişisel klasörlere dokunulmaz
+function Get-TempFiles {
+  $limit = (Get-Date).AddDays(-1)
+  $roots = @($env:TEMP, (Join-Path $env:windir 'Temp')) | Where-Object { $_ } | Select-Object -Unique
+  foreach ($p in $roots) {
+    if (Test-Path -LiteralPath $p) {
+      Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -lt $limit }
+    }
+  }
+}
+function Clear-TempFiles {
+  [long]$freed = 0
+  $removed = 0
+  $skipped = 0
+  foreach ($file in @(Get-TempFiles)) {
+    try {
+      $length = [long]$file.Length
+      Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop
+      $freed += $length
+      $removed++
+    } catch { $skipped++ }
+  }
+  [pscustomobject]@{ Freed = $freed; Removed = $removed; Skipped = $skipped }
+}
+function Get-Sum($items) { [long](($items | Measure-Object Length -Sum).Sum) }
+function Get-WuFiles { Get-ChildItem "$env:windir\SoftwareDistribution\Download" -Recurse -File -Force -ErrorAction SilentlyContinue }
+function Get-BinSize { $sum = 0; try { foreach ($i in (New-Object -ComObject Shell.Application).NameSpace(10).Items()) { $sum += $i.ExtendedProperty('Size') } } catch { }; [long]$sum }
+function Get-Cleaned { $f = Join-Path $dir 'temizlenen.txt'; if (Test-Path $f) { [long](Get-Content $f) } else { [long]0 } }
+function Get-Care {
+  $vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
+  @{ temp = Get-Sum (Get-TempFiles); wu = Get-Sum (Get-WuFiles); bin = Get-BinSize; free = [long]$vol.FreeSpace; total = [long]$vol.Size; cleaned = Get-Cleaned }
+}
+function Invoke-Care($ids) {
+  $done = @(); $freed = [long]0
+  $long = @{ sfc = 'sfc /scannow'; dism = 'DISM /Online /Cleanup-Image /RestoreHealth'; disk = "Repair-Volume -DriveLetter $("$env:SystemDrive"[0]) -Scan"; store = 'DISM /Online /Cleanup-Image /AnalyzeComponentStore' }
+  $run = @()
+  foreach ($id in $ids) {
+    try {
+      if ($id -eq 'temp') { $result = Clear-TempFiles; $freed += [long]$result.Freed; $done += "Geçici dosyalar temizlendi: $($result.Removed) dosya. Atlanan: $($result.Skipped) dosya." }
+      elseif ($id -eq 'dns') { Clear-DnsClientCache; $done += 'DNS önbelleği temizlendi.' }
+      elseif ($id -eq 'bin') { $len = Get-BinSize; Clear-RecycleBin -Force -ErrorAction SilentlyContinue; $freed += $len - (Get-BinSize); $done += 'Geri dönüşüm kutusu boşaltıldı.' }
+      elseif ($id -eq 'wu') {
+        $before = Get-Sum (Get-WuFiles)
+        Clear-WindowsUpdateCache
+        $freed += [math]::Max([long]0, ($before - (Get-Sum (Get-WuFiles))))
+        $done += 'Güncelleme önbelleği temizlendi; Windows Update servisinin önceki çalışma durumu korundu.'
+      }
+      elseif ($long.ContainsKey($id)) { $run += $long[$id]; $done += "$id ayrı pencerede çalışıyor." }
+    } catch { $done += "$id yapılamadı: $($_.Exception.Message)"; Log "HATA bakım $id $_" }
+  }
+  if ($run) { Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($run -join '; ')" }
+  if ($freed -gt 0) { Set-Content (Join-Path $dir 'temizlenen.txt') ((Get-Cleaned) + $freed) }
+  Log "Bakım: $($ids -join ',')"
+  ($done -join "`n") + "`n`nBoşaltılan alan: $([math]::Round($freed / 1MB, 1)) MB"
+}
+
+$uiPath = Join-Path $PSScriptRoot 'UI\index.html'
+if (-not (Test-Path -LiteralPath $uiPath)) { throw 'Lighter UI dosyası bulunamadı: UI\index.html' }
+$html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8 = if ($PSScriptRoot) { Join-Path $PSScriptRoot 'logolar' }
+$token = [guid]::NewGuid().ToString('N'); $hostName = '127.0.0.1:47831'
+$web = New-Object Net.HttpListener; $web.Prefixes.Add("http://$hostName/")
+try { $web.Start() } catch { Write-Warning "Lighter zaten açık olabilir: $_"; Start-Sleep 5; return }
+$url = "http://$hostName/#$token"
+$edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+if (Test-Path $edge) {
+  # Kısayol explorer ile açılır; böylece tarayıcı yönetici haklarıyla çalışmaz
+  $lnk = Join-Path $dir 'ac.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+  $s.TargetPath = $edge; $s.Arguments = "--app=$url --window-size=1120,760"; $s.Save()
+  Start-Process explorer.exe "`"$lnk`""; Start-Sleep 4; Remove-Item $lnk -ErrorAction SilentlyContinue
+} else { Write-Host "Tarayıcıda aç: $url" }
+Write-Host 'Lighter çalışıyor. Bu pencereyi kapatırsan program durur.'
+$pending = $web.GetContextAsync()
+$lastHeartbeat = Get-Date
+$closing = $false
+while ($true) {
+  if (-not $pending.Wait(5000)) {
+    if ($closing -or ((Get-Date) - $lastHeartbeat).TotalSeconds -gt 90) { break }
+    continue
+  }
+  $ctxt = $pending.Result; $rq = $ctxt.Request; $rs = $ctxt.Response; $status = 200; $type = 'application/json'
+  try {
+    if ($rq.UserHostName -ne $hostName) { $status = 403; $out = 'yasak' }
+    elseif ($rq.HttpMethod -eq 'GET' -and $rq.Url.AbsolutePath -eq '/') { $out = $html; $type = 'text/html' }
+    elseif ($rq.HttpMethod -eq 'GET' -and $rq.Url.AbsolutePath -in @('/ui/app.js', '/ui/style.css')) {
+      $assetName = if ($rq.Url.AbsolutePath -eq '/ui/app.js') { 'app.js' } else { 'style.css' }
+      $assetPath = Join-Path (Join-Path $PSScriptRoot 'UI') $assetName
+      if (Test-Path -LiteralPath $assetPath -PathType Leaf) {
+        $asset = [IO.File]::ReadAllBytes($assetPath)
+        $rs.ContentType = if ($assetName -eq 'app.js') { 'application/javascript; charset=utf-8' } else { 'text/css; charset=utf-8' }
+        $rs.OutputStream.Write($asset, 0, $asset.Length)
+      } else { $rs.StatusCode = 404 }
+      $rs.Close(); $pending = $web.GetContextAsync(); continue
+    }
+    elseif ($rq.HttpMethod -eq 'GET' -and $rq.Url.AbsolutePath.StartsWith('/logo/')) {
+      # logolar klasöründeki dosyalar; yalnızca klasörde listelenen ada eşleşen sunulur
+      $want = [uri]::UnescapeDataString($rq.Url.AbsolutePath.Substring(6))
+      $file = if ($logoDir -and (Test-Path $logoDir)) { Get-ChildItem $logoDir -File | Where-Object { $_.BaseName -eq $want -and $_.Extension -in '.png', '.jpg', '.jpeg', '.ico', '.svg', '.webp' } | Select-Object -First 1 }
+      if ($file) {
+        $img = [IO.File]::ReadAllBytes($file.FullName)
+        $rs.ContentType = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.ico' = 'image/x-icon'; '.svg' = 'image/svg+xml'; '.webp' = 'image/webp' }[$file.Extension.ToLower()]
+        $rs.OutputStream.Write($img, 0, $img.Length)
+      } else { $rs.StatusCode = 404 }
+      $rs.Close(); $pending = $web.GetContextAsync(); continue
+    }
+    elseif ($rq.HttpMethod -ne 'POST' -or $rq.Headers['X-Token'] -cne $token) { $status = 403; $out = 'yasak' }
+    else {
+      $req = (New-Object IO.StreamReader($rq.InputStream, [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
+      $res = switch ($rq.Url.AbsolutePath) {
+        '/api/ping' { $lastHeartbeat = Get-Date; @{} }
+        '/api/bye' { $closing = $true; @{} }
+        '/api/scan' { Get-Care }
+        '/api/maint' { @{ message = Invoke-Care $req.ids } }
+        '/api/channels' { Get-Channels $req.ids }
+        '/api/system' { Get-System }
+        '/api/network' { Get-LighterNetworkDiagnostics }
+        '/api/apps-state' { Get-LighterAppInventory }
+        '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
+        '/api/tweak-metadata' {
+          $metadataPath = Join-Path (Join-Path $PSScriptRoot 'Data') 'tweak-metadata.json'
+          if (-not (Test-Path -LiteralPath $metadataPath -PathType Leaf)) { throw 'Tweak metadata dosyası bulunamadı.' }
+          Get-Content -LiteralPath $metadataPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        }
+        '/api/apply' { @{ message = Invoke-Tweaks $req $false } }
+        '/api/undo' { @{ message = Invoke-Tweaks $req $true } }
+        '/api/apps' { @{ message = Invoke-Apps $req } }
+        '/api/process' { @{ message = Invoke-Process $req } }
+        default { throw 'bilinmeyen istek' }
+      }
+      $out = $res | ConvertTo-Json -Depth 8 -Compress
+    }
+  } catch { $status = 500; $out = $_.Exception.Message; Log "HATA $_" }
+  try { $bytes = [Text.Encoding]::UTF8.GetBytes([string]$out); $rs.StatusCode = $status; $rs.ContentType = "$type; charset=utf-8"; $rs.OutputStream.Write($bytes, 0, $bytes.Length); $rs.Close() } catch { }
+  if ($closing) { break }
+  $pending = $web.GetContextAsync()
+}
+try { $web.Stop() } catch { }
+try { $web.Close() } catch { }
+[Environment]::Exit(0)
+) { throw "Geçersiz WinGet paket kimliği: $itemId" }
+    $apps += @{ name = $itemName; id = $itemId; verb = $itemVerb; strict = $true }
+  }
+  foreach ($n in @($req.names)) {
+    if ($W.ContainsKey($n)) { $apps += @{ name = [string]$n; id = [string]$W[$n]; verb = $verb; strict = $false } }
     elseif ($n -eq '.NET Framework 3.5') { $adminCmds += 'dism.exe /Online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart' }
     else { $manual += $n }
   }
