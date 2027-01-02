@@ -817,7 +817,8 @@ function Invoke-Care($ids) {
 
 $uiPath = Join-Path $PSScriptRoot 'UI\index.html'
 if (-not (Test-Path -LiteralPath $uiPath)) { throw 'Lighter UI dosyası bulunamadı: UI\index.html' }
-$html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8 = if ($PSScriptRoot) { Join-Path $PSScriptRoot 'logolar' }
+$html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8
+$logoDir = Join-Path $PSScriptRoot 'logolar'
 $token = [guid]::NewGuid().ToString('N'); $hostName = '127.0.0.1:47831'
 $web = New-Object Net.HttpListener; $web.Prefixes.Add("http://$hostName/")
 try { $web.Start() } catch { Write-Warning "Lighter zaten açık olabilir: $_"; Start-Sleep 5; return }
@@ -1132,7 +1133,8 @@ function Invoke-Care($ids) {
 
 $uiPath = Join-Path $PSScriptRoot 'UI\index.html'
 if (-not (Test-Path -LiteralPath $uiPath)) { throw 'Lighter UI dosyası bulunamadı: UI\index.html' }
-$html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8 = if ($PSScriptRoot) { Join-Path $PSScriptRoot 'logolar' }
+$html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8
+$logoDir = Join-Path $PSScriptRoot 'logolar'
 $token = [guid]::NewGuid().ToString('N'); $hostName = '127.0.0.1:47831'
 $web = New-Object Net.HttpListener; $web.Prefixes.Add("http://$hostName/")
 try { $web.Start() } catch { Write-Warning "Lighter zaten açık olabilir: $_"; Start-Sleep 5; return }
