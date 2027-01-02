@@ -27,27 +27,47 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-irm https://lighter-9me.pages.dev/install.ps1 | iex
+$installerUrl = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+$installerPath = Join-Path $env:TEMP 'Lighter-install.ps1'
+
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath -UseBasicParsing
+
+    if (-not (Test-Path -LiteralPath $installerPath) -or (Get-Item -LiteralPath $installerPath).Length -lt 1KB) {
+        throw 'The Lighter installer could not be downloaded correctly.'
+    }
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installerPath
+    if ($LASTEXITCODE -ne 0) {
+        throw 'The Lighter installer returned an error.'
+    }
+}
+finally {
+    Remove-Item -LiteralPath $installerPath -Force -ErrorAction SilentlyContinue
+}
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
 
-The command downloads Lighter's launcher from GitHub. The launcher stages the application files in a temporary directory, starts Lighter with administrator privileges, and removes the staged files after the application exits.
+This downloads the installer script from GitHub as a local file, then runs it in a separate Windows PowerShell process. The installer downloads the application archive, starts Lighter with administrator privileges, and removes the staged application files after Lighter exits.
 
-> **Security note:** This command downloads and runs a PowerShell script from the internet. You can inspect the source before running it using the steps below.
+> **Security note:** This process downloads a PowerShell script from GitHub and runs it. The script is saved locally first, so you can inspect it before running it.
 
 <details>
   <summary>Inspect the installation script first</summary>
 
   ```powershell
-  $url = 'https://lighter-9me.pages.dev/install.ps1'
+  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
   $file = Join-Path $env:TEMP 'Lighter-install.ps1'
 
-  Invoke-WebRequest -Uri $url -OutFile $file
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
   notepad $file
 
   # Run it after reviewing:
-  & $file
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file
+  Remove-Item -LiteralPath $file -Force
   ```
 </details>
 
@@ -71,7 +91,7 @@ The goal is not to change your PC at any cost. It is to help you understand your
   <tr>
     <td width="50%" valign="top">
       <h3>01 · System analysis</h3>
-      <p>View CPU, GPU, memory, motherboard, BIOS, and network information. Review disk health counters when exposed by Windows storage drivers, and use Lighter Doctor to inspect device errors, selected Windows event records, and storage warnings.</p>
+      <p>View CPU, GPU, memory, motherboard, BIOS, and network information. Review disk health counters when exposed by Windows storage drivers, </p>
     </td>
     <td width="50%" valign="top">
       <h3>02 · Windows settings</h3>
@@ -121,7 +141,7 @@ The application keeps its existing PowerShell 5.1 runtime and web-based interfac
 - `Data/tweak-metadata.json` contains the explanation metadata shown for Windows tweaks.
 - `tests/` contains static validation and deterministic checks for selected module behavior.
 
-Lighter Doctor and network checks are on-demand and read-only. Lighter does not run its own benchmark workload or keep a background hardware-monitoring process running.
+Repair and network checks are on-demand and read-only. Lighter does not run its own benchmark workload or keep a background hardware-monitoring process running.
 
 ## Screenshots
 
