@@ -52,6 +52,9 @@ foreach ($path in @($uiPath, $htmlPath, $cssPath)) {
 }
 if ([string]::IsNullOrWhiteSpace($css)) { throw 'UI/style.css boş olamaz.' }
 if (-not $html.Contains('<script src="/ui/app.js"></script>')) { throw 'HTML ayrı UI/app.js dosyasını yüklemeli.' }
+if (-not $html.Contains('data-if="{{isDoctor}}"') -or -not $html.Contains('data-if="{{historyOpen}}"')) { throw 'Doctor sayfası ve değişiklik geçmişi çekmecesi arayüze bağlanmalı.' }
+if (-not $html.Contains('data-alt="{{r.alt}}"') -or ([regex]::Matches($html,'src="{{r.icon}}"').Count -lt 3)) { throw 'Kurulu/güncelleme uygulamaları logo kaynağı ve yedek baş harf göstermeli.' }
+if ($html -match '\{\{!') { throw 'UI template koşulları özel ifadeler içermemeli; açık boolean alanlar kullanın.' }
 if (-not $html.Contains('href="/ui/style.css"')) { throw 'HTML ayrı UI/style.css dosyasını yüklemeli.' }
 if ($source -match '(?is)<script>.*?</script>') { throw 'JavaScript Lighter.ps1 içine yeniden gömülmemeli.' }
 
@@ -98,9 +101,11 @@ $requiredMainMarkers = @(
     'function Invoke-Apps',
     'Get-LighterSystemAnalysis',
     'Get-LighterNetworkDiagnostics',
+    'Get-LighterDoctor',
     'Get-LighterAppInventory',
     'Get-LighterChangeHistory',
     '/api/network',
+    '/api/doctor',
     '/api/apps-state',
     '/api/tweak-metadata',
     '/api/history'
@@ -129,7 +134,12 @@ $requiredUiMarkers = @(
     'appTabUpdatesText',
     'loadAppInventory',
     'loadNetwork',
+    'loadDoctor',
     'loadHistory',
+    'resolveAppLogoDomain',
+    'doctorTitle',
+    'historyOpen',
+    'toggleHistory',
     'tweakMetadata',
     'historyTitle',
     'networkTitle'
@@ -239,8 +249,8 @@ $networkModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Network.psm
 $appModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Applications.psm1') -Raw -Encoding UTF8
 $historyModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/ChangeHistory.psm1') -Raw -Encoding UTF8
 if (-not $storageModule.Contains('Get-StorageReliabilityCounter')) { throw 'Disk sağlık modülü Windows reliability sayaçlarını kullanmalı.' }
-if (-not $doctorModule.Contains('Get-WinEvent') -or -not $doctorModule.Contains('Get-LighterDiskHealth')) { throw 'Lighter Doctor olay kayıtlarını ve disk sağlığını incelemeli.' }
-if (-not $networkModule.Contains('PacketLossPercent') -or -not $networkModule.Contains('JitterMs') -or -not $networkModule.Contains('Get-DnsClientServerAddress')) {
+if (-not $doctorModule.Contains('Get-WinEvent') -or -not $doctorModule.Contains('Get-LighterDiskHealth') -or -not $doctorModule.Contains('Get-MpComputerStatus') -or -not $doctorModule.Contains('DriverIssues') -or -not $doctorModule.Contains('LookbackDays=7')) { throw 'Lighter Doctor olay kayıtlarını, sürücüleri, diskleri ve güvenlik durumunu yedi günlük aralıkta incelemeli.' }
+if (-not $networkModule.Contains('PacketLossPercent') -or -not $networkModule.Contains('JitterMs') -or -not $networkModule.Contains('Get-DnsClientServerAddress') -or -not $networkModule.Contains('Test-LighterTcpConnection') -or -not $networkModule.Contains('ConnectivityTests') -or -not $networkModule.Contains('FirewallProfiles')) {
     throw 'Ağ modülünde ping kaybı, jitter ve DNS/bağdaştırıcı bilgileri bulunmalı.'
 }
 if (-not $appModule.Contains("'list','--upgrade-available'")) { throw 'WinGet güncelleme envanteri desteklenmeli.' }
