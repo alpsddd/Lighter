@@ -9,13 +9,19 @@ $sourceFiles = @(
     'Core/SystemAnalysis.psm1',
     'Core/Network.psm1',
     'Core/Applications.psm1',
-    'Core/ChangeHistory.psm1'
+    'Core/ChangeHistory.psm1',
+    'tests/Validate-Lighter.ps1'
 )
 
 foreach ($relativePath in $sourceFiles) {
     $path = Join-Path $repoRoot $relativePath
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         throw "Gerekli dosya bulunamadı: $relativePath"
+    }
+
+    $sourceText = [System.IO.File]::ReadAllText($path)
+    if ($sourceText.IndexOf([char]0x2018) -ge 0 -or $sourceText.IndexOf([char]0x2019) -ge 0) {
+        throw "PowerShell dosyalarında tipografik tek tırnak kullanılamaz: $relativePath"
     }
 
     $tokens = $null
@@ -155,7 +161,7 @@ $forbiddenMarkers = @(
     '$storeDb =',
     '$service.StartType',
     'Microsoft.MicrosoftOfficeHub',
-    'Edge’i kaldır|Remove Edge'
+    ('Edge' + [char]0x2019 + 'i kaldır|Remove Edge')
 )
 foreach ($marker in $forbiddenMarkers) {
     if ($source.Contains($marker)) { throw "Güvenli olmayan veya desteklenmeyen kod bulundu: $marker" }
