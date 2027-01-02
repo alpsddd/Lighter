@@ -819,6 +819,14 @@ $uiPath = Join-Path $PSScriptRoot 'UI\index.html'
 if (-not (Test-Path -LiteralPath $uiPath)) { throw 'Lighter UI dosyası bulunamadı: UI\index.html' }
 $html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8
 $logoDir = Join-Path $PSScriptRoot 'logolar'
+$logoIndex = @{}
+if (Test-Path -LiteralPath $logoDir -PathType Container) {
+  foreach ($logoFile in Get-ChildItem -LiteralPath $logoDir -File) {
+    if ($logoFile.Extension.ToLowerInvariant() -in @('.png','.jpg','.jpeg','.ico','.svg','.webp')) {
+      $logoIndex[$logoFile.BaseName] = $logoFile.FullName
+    }
+  }
+}
 $token = [guid]::NewGuid().ToString('N'); $hostName = '127.0.0.1:47831'
 $web = New-Object Net.HttpListener; $web.Prefixes.Add("http://$hostName/")
 try { $web.Start() } catch { Write-Warning "Lighter zaten açık olabilir: $_"; Start-Sleep 5; return }
@@ -856,12 +864,15 @@ while ($true) {
     elseif ($rq.HttpMethod -eq 'GET' -and $rq.Url.AbsolutePath.StartsWith('/logo/')) {
       # logolar klasöründeki dosyalar; yalnızca klasörde listelenen ada eşleşen sunulur
       $want = [uri]::UnescapeDataString($rq.Url.AbsolutePath.Substring(6))
-      $file = if ($logoDir -and (Test-Path $logoDir)) { Get-ChildItem $logoDir -File | Where-Object { $_.BaseName -eq $want -and $_.Extension -in '.png', '.jpg', '.jpeg', '.ico', '.svg', '.webp' } | Select-Object -First 1 }
-      if ($file) {
-        $img = [IO.File]::ReadAllBytes($file.FullName)
-        $rs.ContentType = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.ico' = 'image/x-icon'; '.svg' = 'image/svg+xml'; '.webp' = 'image/webp' }[$file.Extension.ToLower()]
+      $filePath = [string]$logoIndex[$want]
+      if ($filePath -and [IO.File]::Exists($filePath)) {
+        $extension = [IO.Path]::GetExtension($filePath).ToLowerInvariant()
+        $img = [IO.File]::ReadAllBytes($filePath)
+        $rs.ContentType = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.ico' = 'image/x-icon'; '.svg' = 'image/svg+xml'; '.webp' = 'image/webp' }[$extension]
+        $rs.AddHeader('Cache-Control','public, max-age=86400')
+        $rs.ContentLength64 = $img.Length
         $rs.OutputStream.Write($img, 0, $img.Length)
-      } else { $rs.StatusCode = 404 }
+      } else { $rs.StatusCode = 404; $rs.AddHeader('Cache-Control','no-store') }
       $rs.Close(); $pending = $web.GetContextAsync(); continue
     }
     elseif ($rq.HttpMethod -ne 'POST' -or $rq.Headers['X-Token'] -cne $token) { $status = 403; $out = 'yasak' }
@@ -1135,6 +1146,14 @@ $uiPath = Join-Path $PSScriptRoot 'UI\index.html'
 if (-not (Test-Path -LiteralPath $uiPath)) { throw 'Lighter UI dosyası bulunamadı: UI\index.html' }
 $html = Get-Content -LiteralPath $uiPath -Raw -Encoding UTF8
 $logoDir = Join-Path $PSScriptRoot 'logolar'
+$logoIndex = @{}
+if (Test-Path -LiteralPath $logoDir -PathType Container) {
+  foreach ($logoFile in Get-ChildItem -LiteralPath $logoDir -File) {
+    if ($logoFile.Extension.ToLowerInvariant() -in @('.png','.jpg','.jpeg','.ico','.svg','.webp')) {
+      $logoIndex[$logoFile.BaseName] = $logoFile.FullName
+    }
+  }
+}
 $token = [guid]::NewGuid().ToString('N'); $hostName = '127.0.0.1:47831'
 $web = New-Object Net.HttpListener; $web.Prefixes.Add("http://$hostName/")
 try { $web.Start() } catch { Write-Warning "Lighter zaten açık olabilir: $_"; Start-Sleep 5; return }
@@ -1172,12 +1191,15 @@ while ($true) {
     elseif ($rq.HttpMethod -eq 'GET' -and $rq.Url.AbsolutePath.StartsWith('/logo/')) {
       # logolar klasöründeki dosyalar; yalnızca klasörde listelenen ada eşleşen sunulur
       $want = [uri]::UnescapeDataString($rq.Url.AbsolutePath.Substring(6))
-      $file = if ($logoDir -and (Test-Path $logoDir)) { Get-ChildItem $logoDir -File | Where-Object { $_.BaseName -eq $want -and $_.Extension -in '.png', '.jpg', '.jpeg', '.ico', '.svg', '.webp' } | Select-Object -First 1 }
-      if ($file) {
-        $img = [IO.File]::ReadAllBytes($file.FullName)
-        $rs.ContentType = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.ico' = 'image/x-icon'; '.svg' = 'image/svg+xml'; '.webp' = 'image/webp' }[$file.Extension.ToLower()]
+      $filePath = [string]$logoIndex[$want]
+      if ($filePath -and [IO.File]::Exists($filePath)) {
+        $extension = [IO.Path]::GetExtension($filePath).ToLowerInvariant()
+        $img = [IO.File]::ReadAllBytes($filePath)
+        $rs.ContentType = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.ico' = 'image/x-icon'; '.svg' = 'image/svg+xml'; '.webp' = 'image/webp' }[$extension]
+        $rs.AddHeader('Cache-Control','public, max-age=86400')
+        $rs.ContentLength64 = $img.Length
         $rs.OutputStream.Write($img, 0, $img.Length)
-      } else { $rs.StatusCode = 404 }
+      } else { $rs.StatusCode = 404; $rs.AddHeader('Cache-Control','no-store') }
       $rs.Close(); $pending = $web.GetContextAsync(); continue
     }
     elseif ($rq.HttpMethod -ne 'POST' -or $rq.Headers['X-Token'] -cne $token) { $status = 403; $out = 'yasak' }
