@@ -1,0 +1,46 @@
+name: Inspect uploaded Lighter ZIP (direct)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/inspect-upload-direct.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    steps:
+      - name: Download, extract and inspect archive
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'Lighter-duzeltilmis.zip'
+          $extract = Join-Path $env:RUNNER_TEMP 'lighter-upload-inspect'
+          $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/upload/Lighter-duzeltilmis.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
+          if (-not (Test-Path -LiteralPath $archive) -or (Get-Item -LiteralPath $archive).Length -lt 100KB) { throw 'Uploaded ZIP download failed or is incomplete.' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+          $roots = @(Get-ChildItem -LiteralPath $extract -Force)
+          Write-Host '--- ZIP TOP LEVEL ---'
+          $roots | ForEach-Object { Write-Host ("{0} {1}" -f $(if ($_.PSIsContainer) { 'DIR ' } else { 'FILE' }), $_.Name) }
+          $sourceRoot = $extract
+          if ($roots.Count -eq 1 -and $roots[0].PSIsContainer) { $sourceRoot = $roots[0].FullName }
+          Write-Host '--- SOURCE FILES ---'
+          Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force |
+            ForEach-Object { Write-Host $_.FullName.Substring($sourceRoot.Length).TrimStart('\','/') }
+          $testScript = Join-Path $sourceRoot 'tests/Validate-Lighter.ps1'
+          if (-not (Test-Path -LiteralPath $testScript)) { throw 'tests/Validate-Lighter.ps1 is missing from uploaded ZIP.' }
+          $package = Join-Path $env:RUNNER_TEMP 'Lighter-expanded.zip'
+          Compress-Archive -Path (Join-Path $sourceRoot '*') -DestinationPath $package -Force -CompressionLevel Optimal
+          Write-Host ("Archive expanded; file count: {0}" -f @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force).Count)
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lighter-expanded-upload-direct
+          path: ${{ runner.temp }}/Lighter-expanded.zip
+          if-no-files-found: error
+          retention-days: 3
