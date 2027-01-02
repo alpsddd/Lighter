@@ -27,7 +27,7 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-curl.exe -fL https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 -o "$env:TEMP\Lighter.ps1"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Lighter.ps1"; Remove-Item "$env:TEMP\Lighter.ps1" -Force
+curl.exe -fL https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 -o "$env:TEMP\Lighter.ps1"; if ($LASTEXITCODE -eq 0) { powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Lighter.ps1"; Remove-Item "$env:TEMP\Lighter.ps1" -Force }
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
