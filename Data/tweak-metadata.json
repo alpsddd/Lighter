@@ -8,7 +8,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -28,7 +28,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -48,7 +48,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -68,7 +68,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -88,7 +88,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -108,7 +108,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -128,7 +128,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -168,7 +168,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -188,7 +188,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -208,7 +208,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -228,7 +228,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -248,7 +248,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -268,7 +268,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -288,7 +288,7 @@
         "en": "Privacy",
         "ru": "Приватность"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -348,7 +348,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -388,7 +388,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Windows servis durumu kontrolü",
         "en": "Windows service state check",
@@ -508,7 +508,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -528,7 +528,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -548,7 +548,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Windows servis durumu kontrolü",
         "en": "Windows service state check",
@@ -568,7 +568,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Windows servis durumu kontrolü",
         "en": "Windows service state check",
@@ -588,7 +588,7 @@
         "en": "Performance",
         "ru": "Скорость"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -608,7 +608,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -628,7 +628,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -648,7 +648,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -688,7 +688,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -708,7 +708,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -728,7 +728,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -808,7 +808,7 @@
         "en": "Gaming",
         "ru": "Игры"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -928,7 +928,7 @@
         "en": "Cleanup",
         "ru": "Очистка"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1088,7 +1088,7 @@
         "en": "Network",
         "ru": "Сеть"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1128,7 +1128,7 @@
         "en": "Appearance",
         "ru": "Вид"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1148,7 +1148,7 @@
         "en": "Appearance",
         "ru": "Вид"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1188,7 +1188,7 @@
         "en": "Appearance",
         "ru": "Вид"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1248,7 +1248,7 @@
         "en": "Appearance",
         "ru": "Вид"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1288,7 +1288,7 @@
         "en": "Appearance",
         "ru": "Вид"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1348,7 +1348,7 @@
         "en": "Debloat",
         "ru": "Лишнее"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1388,7 +1388,7 @@
         "en": "Debloat",
         "ru": "Лишнее"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1428,7 +1428,7 @@
         "en": "Debloat",
         "ru": "Лишнее"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1448,7 +1448,7 @@
         "en": "Debloat",
         "ru": "Лишнее"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1468,7 +1468,7 @@
         "en": "Debloat",
         "ru": "Лишнее"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1508,7 +1508,7 @@
         "en": "Security",
         "ru": "Защита"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1528,7 +1528,7 @@
         "en": "Security",
         "ru": "Защита"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1548,7 +1548,7 @@
         "en": "Security",
         "ru": "Защита"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1588,7 +1588,7 @@
         "en": "Updates",
         "ru": "Обновления"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1608,7 +1608,7 @@
         "en": "Updates",
         "ru": "Обновления"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1628,7 +1628,7 @@
         "en": "Updates",
         "ru": "Обновления"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
@@ -1648,7 +1648,7 @@
         "en": "Updates",
         "ru": "Обновления"
       },
-      "restartRequired": null,
+      "restartRequired": false,
       "verification": {
         "tr": "Kayıt defteri değeri kontrolü",
         "en": "Registry value check",
