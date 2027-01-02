@@ -27,13 +27,12 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-irm "https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1" | iex
+irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
 
-This downloads and runs the installer script directly from the official Lighter GitHub repository. The installer downloads the application archive, starts Lighter with administrator privileges, and removes the staged application files after Lighter exits.
+This downloads and runs the installer directly from the Lighter GitHub repository. The installer downloads the application archive, starts Lighter with administrator privileges, and removes temporary application files after Lighter exits.
 
 > **Security note:** This command downloads and runs a PowerShell script from GitHub. You can inspect the source before running it using the steps below.
 
