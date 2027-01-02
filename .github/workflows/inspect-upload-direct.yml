@@ -14,7 +14,11 @@ jobs:
   inspect:
     runs-on: windows-latest
     steps:
-      - name: Download, extract and inspect archive
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download, extract, validate and inspect archive
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -34,6 +38,8 @@ jobs:
             ForEach-Object { Write-Host $_.FullName.Substring($sourceRoot.Length).TrimStart('\','/') }
           $testScript = Join-Path $sourceRoot 'tests/Validate-Lighter.ps1'
           if (-not (Test-Path -LiteralPath $testScript)) { throw 'tests/Validate-Lighter.ps1 is missing from uploaded ZIP.' }
+          & $testScript
+          if ($LASTEXITCODE -ne 0) { throw 'Uploaded Lighter validation failed.' }
           $package = Join-Path $env:RUNNER_TEMP 'Lighter-expanded.zip'
           Compress-Archive -Path (Join-Path $sourceRoot '*') -DestinationPath $package -Force -CompressionLevel Optimal
           Write-Host ("Archive expanded; file count: {0}" -f @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force).Count)
