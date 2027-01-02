@@ -447,7 +447,7 @@ class App extends Component {
   async loadSystem(){
     const d=await api('system'); SYS.length=0;
     d.cards.forEach(c=>SYS.push([c.title,c.rows])); SYS.push(['Başlangıç uygulamaları|Startup apps|Автозагрузка',[]]);
-    STATS.length=0; d.stats.forEach(x=>STATS.push(x)); this.setState({startup:d.startup,scan:2});
+    STATS.length=0; d.stats.forEach(x=>STATS.push(x)); this.setState({rec:d.recommend,startup:d.startup,scan:2});
   }
   renderVals(){
     const v=super.renderVals(), s=this.state, T=(...a)=>this.T(...a), li=['tr','en','ru'].indexOf(s.lang);
@@ -497,6 +497,12 @@ class App extends Component {
     v.specs=[first(0)&&first(0).v, first(1)&&first(1).k, first(2)&&first(2).v+' RAM', first(4)&&first(4).v].filter(Boolean);
     const disk=v.stats[2]?parseInt(v.stats[2].v,10):0; v.full=disk>85; v.fullT=T('C: diskinin %'+disk+'’i dolu. Bakım bölümünden yer açabilirsin.','Drive C: is '+disk+'% full. You can free space in Care.','Диск C: заполнен на '+disk+'%. Освободите место в разделе обслуживания.');
     v.vImg=s.vid!=null?'https://i.ytimg.com/vi/'+VID[s.vid][0]+'/hqdefault.jpg':''; v.vCh=s.vid!=null?v.videos[s.vid].ch:''; v.vClose=()=>this.setState({vid:null}); v.vShut=T('Kapat','Close','Закрыть');
+    if(s.rec){ const p=s.rec.preset, name=p?T('Standart','Standard','Стандарт'):T('Minimal','Minimal','Минимальный');
+      v.recT=T('Sisteminiz için '+name+' ön ayarını öneriyoruz','We recommend the '+name+' preset for your system','Для вашей системы советуем набор «'+name+'»');
+      v.recD={domain:T('İş veya okul ağına bağlı bir bilgisayar olduğu için az değişiklik yapan seçenek.','This PC is joined to a work or school domain, so fewer changes are safer.','Компьютер входит в рабочий домен, поэтому лучше менять меньше.'),
+        laptop:T('Dizüstü bilgisayar olduğu için az değişiklik yapan seçenek.','This is a laptop, so this option changes less.','Это ноутбук, поэтому этот набор меняет меньше.'),
+        desktop:T('Masaüstü bilgisayar için dengeli seçenek.','A balanced choice for a desktop PC.','Сбалансированный вариант для настольного ПК.')}[s.rec.why];
+      v.useRec=()=>this.setState({modal:p,menu:''}); }
     v.scan=()=>{ this.setState({scan:1}); this.loadSystem().catch(e=>{ this.setState({scan:0}); this.say('Lighter',String(e.message)); }); };
     const act=(item,action)=>async()=>{
       const body={name:item.name,id:item.id,location:item.location,action};
@@ -566,22 +572,16 @@ class App extends Component {
     v.doctorLoading=T('Bilgisayarındaki olası sorunlar kontrol ediliyor. Bu işlem biraz sürebilir.','Checking your PC for possible issues. This may take a little while.','Проверяем компьютер на возможные проблемы. Это может занять некоторое время.');
     v.repairScanTitle=T('Bilgisayarın kontrol ediliyor','Your PC is being checked','Проверяем компьютер');
     v.repairScanHint=T('Tarama tamamlanana kadar bu pencereyi açık bırak.','Keep this window open until the scan finishes.','Не закрывайте это окно до завершения проверки.');
-    v.doctorNote=dd.Note?String(dd.Note).split('|')[li]:T('Onarım bilgisayarını tarar ve bulduğu sorunları anlaşılır şekilde açıklar. Şimdilik hiçbir ayarı kendi kendine değiştirmez.','Repair scans your PC and explains any issues in simple terms. It does not change settings automatically.','Раздел проверяет компьютер и простыми словами объясняет найденные проблемы. Настройки автоматически не меняются.');
+    v.doctorNote=T('Bilgisayarını kontrol eder ve sorunları sade bir dille anlatır. Hiçbir şeyi kendiliğinden değiştirmez.','Checks your PC and explains problems in plain words. It never changes anything by itself.','Проверяет компьютер и объясняет проблемы простыми словами. Сам ничего не меняет.');
     v.doctorRefreshText=T('Tekrar kontrol et','Check again','Проверить снова'); v.doctorRefresh=()=>this.loadDoctor();
     v.doctorScannedAt=dd.ScannedAt?new Date(dd.ScannedAt).toLocaleString(s.lang):'—';
     v.doctorStats=[{k:T('Kritik','Critical','Критические'),v:ds.Critical||0,c:'#e5484d'},{k:T('Uyarı','Warnings','Предупреждения'),v:ds.Warning||0,c:'var(--warn)'},{k:T('Bilgi','Info','Информация'),v:ds.Info||0,c:'var(--hd)'},{k:T('Sürücü sorunu','Driver issues','Проблемы драйверов'),v:ds.Drivers||0,c:'var(--mut)'}];
     const severityText=x=>x==='critical'?T('Kritik','Critical','Критично'):x==='warning'?T('Uyarı','Warning','Предупреждение'):x==='success'?T('Temiz','Clear','Нет проблем'):T('Bilgi','Info','Информация');
     const severityColor=x=>x==='critical'?'#e5484d':x==='warning'?'var(--warn)':x==='success'?'#16a34a':'var(--hd)';
-    v.docActionTitle=T('Nasıl çözebilirsin?','How to fix it','Как это исправить?');
-    v.docMeaningTitle=T('Ne olmuş olabilir?','What may have caused this?','Что могло стать причиной?');
+    v.docActionTitle=T('Ne yapmalısın?','What should you do?','Что делать?');
+    v.docMeaningTitle=T('Bu ne demek?','What does this mean?','Что это значит?');
     v.docRawDetailsTitle=T('Teknik ayrıntılar','Technical details','Технические сведения');
-    v.docMoreTitle=T('Ek sistem bilgileri','More system details','Дополнительные сведения о системе');
-    const doctorSummaryAttention=Number(ds.Critical||0)+Number(ds.Warning||0);
-    v.doctorSummaryText=doctorSummaryAttention>0
-      ? T('Aşağıda dikkat gerektiren bulgular var. Her birinin altında ne anlama geldiğini ve hangi adımı atabileceğini görebilirsin.','There are findings that may need attention. Each one explains what it means and what you can do next.','Ниже есть результаты, требующие внимания. Для каждого указано, что это значит и что можно сделать.')
-      : Number(ds.Info||0)>0
-        ? T('Acil bir sorun görünmüyor. Bilgi kayıtlarını aşağıdan isteğe bağlı olarak inceleyebilirsin.','No urgent issue was found. You can review the informational notes below if needed.','Срочных проблем не обнаружено. При желании просмотрите информационные записи ниже.')
-        : T('Kontrol edilebilen alanlarda önemli bir sorun bulunmadı.','No major issue was found in the available checks.','В доступных проверках серьёзных проблем не обнаружено.');
+    v.docMoreTitle=T('Bilgisayar bilgileri','About this PC','О компьютере');
     const driverCodeMatch=(evidence)=>String(evidence||'').match(/\bcode\s+(\d+)\b/i);
     const doctorGuide=(x)=>{
       const title=String(x.Title||''), category=String(x.Category||'');
@@ -661,7 +661,15 @@ class App extends Component {
       const categoryNames={Storage:T('Depolama','Storage','Хранилище'),Performance:T('Performans','Performance','Производительность'),Drivers:T('Sürücüler','Drivers','Драйверы'),Hardware:T('Donanım','Hardware','Оборудование'),Power:T('Güç','Power','Питание'),Services:T('Windows hizmetleri','Windows services','Службы Windows'),Applications:T('Uygulamalar','Applications','Приложения'),'Windows Update':'Windows Update',Security:T('Güvenlik','Security','Безопасность'),General:T('Genel','General','Общее')};
       return {severity:severityText(x.Severity),color:severityColor(x.Severity),category:categoryNames[category]||category,title:displayTitle,explanation,action,evidence:x.Evidence||''};
     };
-    v.doctorFindings=(dd.Findings||[]).map(doctorGuide);
+    const links={'Low free space':['ms-settings:storagesense',T('Depolama ayarlarını aç','Open Storage settings','Открыть «Память»')],'Application crash or hang':['ms-settings:appsfeatures',T('Uygulama listesini aç','Open installed apps','Открыть приложения')],'Windows Update event':['ms-settings:windowsupdate-history',T('Güncelleme geçmişini aç','Open update history','Открыть журнал обновлений')],'Windows Firewall is disabled for an active profile':['windowsdefender://network',T('Güvenlik duvarını aç','Open firewall settings','Открыть брандмауэр')],'Defender real-time protection is off':['windowsdefender://threat',T('Virüs korumasını aç','Open virus protection','Открыть защиту от вирусов')],'Defender signatures may be outdated':['windowsdefender://threat',T('Virüs korumasını aç','Open virus protection','Открыть защиту от вирусов')]};
+    const found=(dd.Findings||[]).filter(x=>x.Title!=='No notable findings').map(x=>{const g=doctorGuide(x), l=links[x.Title]||['',''], urgent=x.Severity==='critical'||x.Severity==='warning';
+      return {...g,urgent,link:l[0],linkText:l[1],mark:urgent?'!':'i',open:x.Severity==='critical'};}).sort((a,b)=>b.open-a.open);
+    const urgent=found.filter(x=>x.urgent), info=found.filter(x=>!x.urgent);
+    v.doctorGroups=[{title:T('Bunlara bakmanı öneririz','Worth checking','Стоит проверить'),items:urgent},{title:T('Bilgin olsun, acil değil','Good to know, not urgent','К сведению, не срочно'),items:info}].filter(g=>g.items.length);
+    const n=urgent.length;
+    v.docMark=n?'!':'✓'; v.docTone=!n?'#16a34a':urgent.some(x=>x.open)?'#e5484d':'var(--warn)';
+    v.docHeadline=n?T(n+' konu ilgini bekliyor',n+' item(s) need attention','Требуют внимания: '+n):T('Acil bir sorun görünmüyor','No urgent problem found','Срочных проблем нет');
+    v.doctorSummaryText=n?T('Bir başlığa tıkla, ne olduğunu ve ne yapman gerektiğini gör.','Click a title to see what it is and what to do.','Нажмите на пункт, чтобы узнать, что это и что делать.'):T('Şu an bir şey yapman gerekmiyor.','You don’t need to do anything right now.','Сейчас ничего делать не нужно.');
     v.doctorChecks=(dd.Checks||[]).map(x=>({name:x.Name,status:severityText(x.Status),color:severityColor(x.Status),value:x.Value}));
     v.doctorDrivers=(dd.DriverIssues||[]).map(x=>({name:x.Name,manufacturer:x.Manufacturer,cls:x.Class,code:x.ErrorCode,description:x.Description,instance:x.InstanceId})); v.noDoctorDriverIssues=v.doctorDrivers.length===0;
     v.doctorEvents=(dd.EventGroups||[]).map(x=>({category:x.Category,provider:x.Provider,id:x.Id,count:x.Count,seen:x.LastSeen?new Date(x.LastSeen).toLocaleString(s.lang):'—',message:x.Message,severity:severityText(x.Severity),color:severityColor(x.Severity)})); v.noDoctorEventGroups=v.doctorEvents.length===0;

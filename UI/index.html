@@ -45,17 +45,21 @@
 <template data-if="{{doctorBusy}}"><div class="repair-scan" role="status" aria-live="polite"><div class="repair-visual"><span class="repair-ring"></span><span class="repair-ring repair-ring-two"></span><div class="repair-core"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 11v12c0 10-7 17-16 21C15 40 8 33 8 23V11L24 5Z"/><path d="m16 24 5 5 11-12"/></svg></div></div><b>{{repairScanTitle}}</b><span>{{doctorLoading}}</span><div class="repair-track"><i></i></div><small>{{repairScanHint}}</small></div></template>
 <template data-if="{{doctorReady}}">
 <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:0 2px 14px">
-<section class="box">
-<div style="color:var(--mut);font-size:12px;line-height:1.5;margin-bottom:8px">{{doctorSummaryText}}</div>
-<template data-for="{{doctorFindings}}" data-as="x">
-<article style="padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:none;padding:3px 8px;border-radius:8px;border:1px solid {{x.color}};color:{{x.color}};font-size:10px">{{x.severity}}</span><b style="flex:1;min-width:130px;font-size:14px">{{x.title}}</b></div>
-<div class="repair-explain"><b>{{docMeaningTitle}}</b><div>{{x.explanation}}</div></div>
-<div class="repair-action"><b>{{docActionTitle}}</b><div>{{x.action}}</div></div>
-<details style="font-size:11px;color:var(--mut);padding-top:2px"><summary style="cursor:pointer">{{docRawDetailsTitle}}</summary><div style="padding:6px 0;overflow-wrap:anywhere">{{x.evidence}}</div></details>
-</article>
+<section class="box rp-status" role="status" style="--tone:{{docTone}}"><span class="rp-mark" aria-hidden="true">{{docMark}}</span><div><h2>{{docHeadline}}</h2><p>{{doctorSummaryText}}</p></div></section>
+<template data-for="{{doctorGroups}}" data-as="g">
+<h3 class="rp-group">{{g.title}}</h3>
+<template data-for="{{g.items}}" data-as="x">
+<details class="rp-item" open="{{x.open}}" style="--tone:{{x.color}}">
+<summary><span class="rp-mark" aria-hidden="true">{{x.mark}}</span><span class="rp-title"><b>{{x.title}}</b><small>{{x.category}}</small></span></summary>
+<div class="rp-body">
+<h4>{{docMeaningTitle}}</h4><p>{{x.explanation}}</p>
+<h4>{{docActionTitle}}</h4><p>{{x.action}}</p>
+<template data-if="{{x.link}}"><a class="rp-go" href="{{x.link}}">{{x.linkText}}</a></template>
+<details class="rp-raw"><summary>{{docRawDetailsTitle}}</summary><div>{{x.evidence}}</div></details>
+</div>
+</details>
 </template>
-</section>
+</template>
 <details class="box">
 <summary style="cursor:pointer;font-weight:700">{{docMoreTitle}}</summary>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px">
@@ -87,7 +91,7 @@
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:520px"><template data-for="{{tiles}}" data-as="t"><span class="pulse" style="animation-delay:{{t.d}}">{{t.h}}</span></template></div>
 </div></template>
 <template data-if="{{done}}"><div style="flex:none;display:flex;flex-direction:column;gap:12px;padding:0 4px 14px;animation:f0 .4s ease">
-<div class="hero"><div style="flex:1;min-width:220px"><b style="font-size:18px;display:block">{{recT}}</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><template data-for="{{specs}}" data-as="x"><span style="padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.14);font-size:12px">{{x}}</span></template></div></div><button onClick="{{useRec}}" style="height:40px;padding:0 24px;background:#fff;color:#004a86;font-weight:700">{{useT}}</button></div>
+<div class="hero"><div style="flex:1;min-width:220px"><b style="font-size:18px;display:block">{{recT}}</b><div style="font-size:13px;margin-top:4px;opacity:.85">{{recD}}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><template data-for="{{specs}}" data-as="x"><span style="padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.14);font-size:12px">{{x}}</span></template></div></div><button onClick="{{useRec}}" style="height:40px;padding:0 24px;background:#fff;color:#004a86;font-weight:700">{{useT}}</button></div>
 <section class="box" style="border-color:var(--ac)"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b style="font-size:16px">{{stT}}</b><div style="color:var(--mut);font-size:12px">{{stHint}}</div></div><button onClick="{{stGo}}" style="height:34px;padding:0 20px;background:var(--ac);color:var(--on);font-weight:600">{{stGoT}}</button></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:28px;margin-top:8px"><template data-for="{{stTop}}" data-as="a"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:{{a.ic}}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{a.name}}</span><span style="color:{{a.ic}};font-size:12px">{{a.impact}}</span><span style="color:var(--mut);font-size:12px;width:62px;text-align:right">{{a.ram}}</span></div></template></div></section>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"><template data-for="{{rings}}" data-as="t"><div class="box" style="display:flex;align-items:center;gap:14px"><div style="flex:none;width:68px;height:68px;border-radius:50%;background:conic-gradient({{t.g}} {{t.v}},var(--line) 0);display:flex;align-items:center;justify-content:center"><b style="width:52px;height:52px;border-radius:50%;background:var(--solid);display:flex;align-items:center;justify-content:center;font-size:15px">{{t.v}}</b></div><span style="color:var(--mut)">{{t.k}}</span></div></template></div>

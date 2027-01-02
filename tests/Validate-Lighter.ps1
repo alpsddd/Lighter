@@ -172,7 +172,7 @@ if ($uiScript -match 'appInventory|loadAppInventory|appTabInstalled|appTabUpdate
     throw 'Uygulamalar tek katalog üzerinden kurulmalı/güncellenmeli; envanter sekmeleri kullanılmamalı.'
 }
 if (-not $html.Contains('data-for="{{appGroups}}"')) { throw 'Tek uygulama kataloğu görünümü bulunamadı.' }
-if ([regex]::Matches($source, '\$logoIndex\s*=\s*@\{').Count -ne 2 -or $source.Contains('Get-ChildItem $logoDir -File | Where-Object')) {
+if ([regex]::Matches($source, '\$logoIndex\s*=\s*@\{').Count -ne 1 -or $source.Contains('Get-ChildItem $logoDir -File | Where-Object')) {
     throw 'Logo dosyaları sunucu başlarken bir kez indekslenmeli; her istek klasörü yeniden taramamalı.'
 }
 if (-not $html.Contains('loading="lazy"') -or -not $html.Contains('decoding="async"')) {

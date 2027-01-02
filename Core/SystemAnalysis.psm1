@@ -44,15 +44,14 @@ function Get-LighterSystemAnalysis([object[]]$StartupItems = @()) {
   if ($desktopVersions.Count) { $missing += (Row '.NET Desktop Runtime sürümleri|.NET Desktop Runtime versions|Версии .NET Desktop Runtime' ($desktopVersions -join ', ')) }
   else { $missing += (Row '.NET Desktop Runtime' 'Kurulu görünmüyor|Not detected|Не обнаружен') }
   if (-not $missing) { $missing = @(Row 'Durum|Status|Состояние' 'Eksik görünmüyor|Nothing missing found|Всё на месте') }
-  $doctor = Get-LighterDoctor
-  $doctorRows = foreach ($finding in @($doctor.Findings)) {
-    $findingTitle = ($finding.Title -split '\|')[0]
-    $recommendation = ($finding.Recommendation -split '\|')[0]
-    Row "$findingTitle · $($finding.Severity)" "$($finding.Evidence) — $recommendation"
-  }
   $gpuRows = foreach ($g in $gpus) { Row $g.Name $g.DriverVersion }
   $v = $gpus | Where-Object CurrentHorizontalResolution | Select-Object -First 1
-  @{ cards = @(
+  # Öneri bilinçli olarak temkinli: Kapsamlı ön ayarı otomatik önerilmez.
+  $recommend = if ($cs.PartOfDomain) { @{ preset = 0; why = 'domain' } }
+    elseif ($cs.PCSystemType -eq 2) { @{ preset = 0; why = 'laptop' } }
+    else { @{ preset = 1; why = 'desktop' } }
+  @{ recommend = $recommend
+    cards = @(
       (Card 'İşlemci|Processor|Процессор' @((Row 'Model' $cpu.Name), (Row 'Çekirdek / iş parçacığı|Cores / threads|Ядра / потоки' "$($cpu.NumberOfCores) / $($cpu.NumberOfLogicalProcessors)"), (Row 'Hız|Clock|Частота' "$($cpu.MaxClockSpeed) MHz"))),
       (Card 'Ekran kartı ve sürücü|Graphics and driver|Видеокарта и драйвер' $gpuRows),
       (Card 'Bellek|Memory|Память' @((Row 'Toplam|Total|Всего' "$([math]::Round($cs.TotalPhysicalMemory / 1GB)) GB"), (Row 'Hız|Speed|Частота' "$($mem[0].ConfiguredClockSpeed) MT/s"), (Row 'Modül|Sticks|Модули' $mem.Count))),
@@ -61,8 +60,7 @@ function Get-LighterSystemAnalysis([object[]]$StartupItems = @()) {
       (Card 'Güvenlik|Security|Безопасность' @((Row 'Secure Boot' $sb), (Row 'TPM' $tpm))),
       (Card 'Disk sağlığı|Disk health|Здоровье дисков' (@($disks) + @($free))),
       (Card 'Ağ ve ekran|Network and display|Сеть и экран' (@($net) + @((Row 'Ekran|Display|Экран' "$($v.CurrentHorizontalResolution)×$($v.CurrentVerticalResolution) · $($v.CurrentRefreshRate) Hz")))),
-      (Card 'Runtime ve sürücü durumu|Runtime and driver status|Состояние сред и драйверов' $missing),
-      (Card 'Lighter Doctor' $doctorRows))
+      (Card 'Runtime ve sürücü durumu|Runtime and driver status|Состояние сред и драйверов' $missing))
     stats = @(@(
       (Row 'CPU kullanımı|CPU usage|Загрузка CPU' "$($cpu.LoadPercentage)%"),
       (Row 'RAM kullanımı|RAM usage|Загрузка RAM' "$([int](100 - 100 * $os.FreePhysicalMemory / $os.TotalVisibleMemorySize))%"),
