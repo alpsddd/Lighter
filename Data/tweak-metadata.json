@@ -1,0 +1,1666 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "UI/app.js tweak catalogue",
+  "tweaks": {
+    "Reklam kimliğini kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Uygulamaların seni reklam için tanımasını sağlayan kimliği kapatır. Reklam sayısı aynı kalır ama sana özel olmaz.",
+        "en": "Disables your ad ID; ads stay but aren’t personal.",
+        "ru": "Отключает рекламный ID: реклама не персональная."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Telemetriyi azalt": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows Home/Pro’da zorunlu tanılama verileri kapatılamaz; bu ayar isteğe bağlı verileri azaltır.",
+        "en": "Required diagnostic data cannot be disabled on Home/Pro; this reduces optional data.",
+        "ru": "Обязательные данные диагностики нельзя отключить в Home/Pro; настройка ограничивает необязательные данные."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Etkinlik geçmişi kapalı": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Açtığın dosya, site ve uygulamaların kaydını tutmayı durdurur.",
+        "en": "Stops recording the files, sites and apps you open.",
+        "ru": "Не записывает открытые файлы, сайты и программы."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Konumu kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Konum bilgisini kapatır. Harita, hava durumu ve cihaz bulma çalışmayabilir.",
+        "en": "Turns off location; maps and weather may not work.",
+        "ru": "Отключает геолокацию; карты и погода могут не работать."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Başlat önerilerini gizle": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Başlat menüsünde çıkan uygulama tavsiyelerini ve tanıtımları gizler.",
+        "en": "Hides app suggestions in the Start menu.",
+        "ru": "Скрывает советы приложений в меню «Пуск»."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Tüketici özelliklerini kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows’un sen istemeden oyun ve uygulama yüklemesini engeller.",
+        "en": "Stops Windows installing apps you didn’t ask for.",
+        "ru": "Windows не устанавливает приложения без спроса."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Windows AI kapalı": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Recall gibi yapay zekâ özelliklerini kapatır.",
+        "en": "Turns off AI features such as Recall.",
+        "ru": "Отключает функции ИИ, например Recall."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Telemetri görevlerini kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Arka planda belirli saatlerde veri toplayan görevleri devre dışı bırakır.",
+        "en": "Disables scheduled data collection tasks.",
+        "ru": "Отключает плановые задачи сбора данных."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "İpucu ve reklamları kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Kilit ekranı, bildirim ve Ayarlar’daki ipuçlarını ve reklamları gizler.",
+        "en": "Hides tips and ads on lock screen and Settings.",
+        "ru": "Убирает советы и рекламу на экране блокировки и в параметрах."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Cihazımı bul kapalı": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Kayıp cihazını haritada bulma özelliğini kapatır. Çalınırsa yerini göremezsin.",
+        "en": "You can’t locate a lost or stolen device.",
+        "ru": "Потерянное устройство нельзя будет найти."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Ayar eşitlemeyi kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Tema ve tercihlerin diğer bilgisayarlarına aktarılmaz.",
+        "en": "Preferences aren’t synced to your other PCs.",
+        "ru": "Настройки не переносятся на другие ПК."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Geri bildirim isteklerini kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows’un arada çıkan “bizi değerlendirin” sorularını durdurur.",
+        "en": "Stops “rate us” prompts.",
+        "ru": "Отключает запросы отзывов."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Uygulama takibini kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Başlat menüsünün hangi uygulamayı ne sıklıkta açtığını izlemesini kapatır.",
+        "en": "Stops tracking which apps you launch.",
+        "ru": "Не отслеживает запуск приложений."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Yazma verisi toplamayı kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Yazdıklarından ve el yazından kişisel sözlük oluşturulmasını durdurur.",
+        "en": "No personal dictionary from your typing.",
+        "ru": "Не создаёт словарь из вашего ввода."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Pano eşitlemeyi kapat": {
+      "effectArea": {
+        "tr": "Gizlilik",
+        "en": "Privacy",
+        "ru": "Приватность"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Kopyaladığın metinler diğer cihazlarına ve buluta gönderilmez.",
+        "en": "Copied text isn’t sent to other devices.",
+        "ru": "Буфер обмена не отправляется в облако."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Saydamlığı kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Pencerelerdeki yarı saydam görünümü kapatır. Zayıf ekran kartlarında biraz rahatlatır.",
+        "en": "Turns off see-through window effects.",
+        "ru": "Отключает полупрозрачность окон."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Animasyonları kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Pencere açılıp kapanma efektlerini kapatır. Geçişler anında olur.",
+        "en": "Windows open and close instantly.",
+        "ru": "Окна открываются мгновенно."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Arka plan uygulamaları": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Uygulamaların kapalıyken çalışmasını kısıtlar. Bildirimler gecikebilir.",
+        "en": "Limits apps running when closed; notifications may lag.",
+        "ru": "Ограничивает фоновые приложения; уведомления могут запаздывать."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Hazırda bekletmeyi kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Hazırda bekletme dosyasını silerek disk alanı açar. Bu mod artık kullanılamaz.",
+        "en": "Frees disk space; hibernation becomes unavailable.",
+        "ru": "Освобождает место; гибернация станет недоступна."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Servisleri elle başlat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Windows servis durumu kontrolü",
+        "en": "Windows service state check",
+        "ru": "Проверка состояния службы Windows"
+      },
+      "description": {
+        "tr": "Bazı servisler açılışta değil, yalnızca ihtiyaç olunca başlar.",
+        "en": "Some services start only when needed.",
+        "ru": "Часть служб запускается только при необходимости."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Görsel efektler: performans": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Gölge ve efektleri azaltır. Görünüm sadeleşir.",
+        "en": "Fewer shadows and effects, plainer look.",
+        "ru": "Меньше теней и эффектов."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Başlangıç programları": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Bilgisayarla birlikte açılan programları gösterir; gereksizleri kapatabilirsin.",
+        "en": "Shows startup programs so you can trim them.",
+        "ru": "Показывает автозагрузку, чтобы убрать лишнее."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Bellek sıkıştırma kapalı": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "RAM sıkıştırmayı kapatır. RAM’in azsa bilgisayar yavaşlayabilir.",
+        "en": "May slow the PC if you have little RAM.",
+        "ru": "При малом объёме ОЗУ ПК может замедлиться."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Hızlı başlatmayı kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Bilgisayar tamamen kapanır. Sürücü sorunlarını önleyebilir, açılış uzayabilir.",
+        "en": "Full shutdown; boot may take longer.",
+        "ru": "Полное выключение; запуск может быть дольше."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Uykuda ağı kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Uykudayken internet bağlantısını keserek pil tüketimini azaltır.",
+        "en": "Saves battery by disconnecting during sleep.",
+        "ru": "Экономит батарею, отключая сеть во сне."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Menü gecikmesini azalt": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Alt menülerin açılmadan önceki bekleme süresini kısaltır.",
+        "en": "Submenus open sooner.",
+        "ru": "Подменю открываются быстрее."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Güç kısıtlamasını kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows’un arka plan işlemlerini yavaşlatmasını engeller. Pil daha çabuk biter.",
+        "en": "No background slowdown; battery drains faster.",
+        "ru": "Без замедления фона; батарея садится быстрее."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "SysMain’i kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Windows servis durumu kontrolü",
+        "en": "Windows service state check",
+        "ru": "Проверка состояния службы Windows"
+      },
+      "description": {
+        "tr": "Sık kullanılan programları önceden yükleyen servisi kapatır. Etkisi sisteme göre değişir.",
+        "en": "Stops program preloading; effect varies.",
+        "ru": "Отключает предзагрузку программ; эффект разный."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Arama dizinini kapat": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Windows servis durumu kontrolü",
+        "en": "Windows service state check",
+        "ru": "Проверка состояния службы Windows"
+      },
+      "description": {
+        "tr": "Dosya dizini oluşturmayı durdurur. Arka plan disk kullanımı azalır, arama yavaşlar.",
+        "en": "Less disk activity, but slower file search.",
+        "ru": "Меньше нагрузки на диск, но поиск медленнее."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Edge arka planda çalışmasın": {
+      "effectArea": {
+        "tr": "Performans",
+        "en": "Performance",
+        "ru": "Скорость"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Edge’i kapattığında arka planda çalışmaya devam etmesini engeller.",
+        "en": "Edge won’t keep running after you close it.",
+        "ru": "Edge не работает после закрытия."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Oyun modunu aç": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Oyun sırasında güncelleme gibi arka plan işlerini sınırlar.",
+        "en": "Limits background work while gaming.",
+        "ru": "Ограничивает фоновые задачи во время игры."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Arka plan kaydı kapalı": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Oyunlarını arka planda sürekli kaydetmeyi durdurur.",
+        "en": "Stops constant recording of your games.",
+        "ru": "Отключает постоянную запись игр."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Fare ivmesini kapat": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Fareyi hızlı oynattığında imlecin fazladan hızlanmasını kapatır. Nişan almak tutarlı olur.",
+        "en": "Pointer no longer speeds up with fast movement.",
+        "ru": "Курсор не ускоряется при резких движениях."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "GPU zamanlaması": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Ekran kartının kendi işlerini kendisinin sıralamasını açar. Destekleyen donanım gerekir.",
+        "en": "GPU schedules its own work; needs support.",
+        "ru": "Видеокарта сама планирует задачи; нужна поддержка."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Yapışkan tuşları kapat": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Shift’e art arda basınca çıkan uyarı penceresini kapatır.",
+        "en": "No pop-up when pressing Shift repeatedly.",
+        "ru": "Без окна при частом нажатии Shift."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Game Bar kapalı": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Win+G ile açılan oyun panelini kapatır.",
+        "en": "Turns off the Win+G game panel.",
+        "ru": "Отключает игровую панель Win+G."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Pencereli oyun iyileştirme": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Pencere modundaki oyunlarda görüntü gecikmesini azaltabilir.",
+        "en": "May lower delay in windowed games.",
+        "ru": "Может снизить задержку в оконных играх."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "MPO kapalı": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Ekranda titreme veya siyah ekran yaşıyorsan yardımcı olabilir.",
+        "en": "May help with flicker or black screens.",
+        "ru": "Может помочь при мерцании или чёрном экране."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Zamanlayıcı çözünürlüğü": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Sistem zamanlayıcısını hızlandırır. Güç tüketimi artar, kazancı belirsizdir.",
+        "en": "Higher power use, uncertain gain.",
+        "ru": "Больше расход энергии, польза не гарантирована."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "USB güç tasarrufunu kapat": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "USB aygıtların güç tasarrufuna geçip kopmasını önler.",
+        "en": "Stops USB devices dropping to save power.",
+        "ru": "USB-устройства не отключаются ради экономии."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Tam ekran iyileştirmesi kapalı": {
+      "effectArea": {
+        "tr": "Oyun",
+        "en": "Gaming",
+        "ru": "Игры"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Tam ekran oyunlarda Windows iyileştirmesini kapatır. Yalnızca sorun varsa dene.",
+        "en": "Try only if a full-screen game has issues.",
+        "ru": "Пробуйте только при проблемах в игре."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Geçici dosyaları sil": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Windows ve uygulamaların Temp klasörlerindeki yalnızca 1 günden eski dosyaları siler; kullanımda olanlar atlanır. Kişisel klasörlere dokunmaz.",
+        "en": "Removes only files older than one day from Windows and app Temp folders; files in use are skipped. Personal folders are not touched.",
+        "ru": "Удаляет только файлы старше одного дня из временных папок Windows и программ; используемые файлы пропускаются."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Disk temizleme": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Windows Disk Temizleme ekranını açar; silinecek kategorileri sen seçersin.",
+        "en": "Opens Windows Disk Cleanup so you choose what to remove.",
+        "ru": "Открывает очистку диска Windows; категории выбираете вы."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Geri dönüşümü boşalt": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Geri dönüşüm kutusundaki her şeyi kalıcı olarak siler.",
+        "en": "Permanently empties the recycle bin.",
+        "ru": "Навсегда очищает корзину."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Güncelleme artıkları": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "İndirilmiş eski güncelleme dosyalarını temizler.",
+        "en": "Removes old downloaded updates.",
+        "ru": "Удаляет старые файлы обновлений."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "DNS önbelleğini temizle": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Kayıtlı site adreslerini sıfırlar. Siteler açılmıyorsa yardımcı olur.",
+        "en": "Resets cached addresses if sites won’t open.",
+        "ru": "Сбрасывает кэш адресов, если сайты не открываются."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Depolama Algısı": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows’un gereksiz dosyaları kendiliğinden silme özelliğini ayarlar.",
+        "en": "Configures automatic file cleanup.",
+        "ru": "Настраивает автоочистку файлов."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Ayrılmış depolamayı kapat": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Güncellemeler için ayrılan birkaç GB alanı geri alır.",
+        "en": "Reclaims several GB kept for updates.",
+        "ru": "Возвращает несколько ГБ, занятых под обновления."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Bileşen deposu temizliği": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Artık kullanılmayan eski sistem bileşenlerini siler.",
+        "en": "Removes unused old system components.",
+        "ru": "Удаляет старые компоненты системы."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "SSD TRIM çalıştır": {
+      "effectArea": {
+        "tr": "Temizlik",
+        "en": "Cleanup",
+        "ru": "Очистка"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "SSD’ye boş alanları bildirir ve performansını korur.",
+        "en": "Tells the SSD which space is free.",
+        "ru": "Сообщает SSD о свободном месте."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Cloudflare DNS": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Site adreslerini çözen sunucuyu Cloudflare (1.1.1.1) yapar.",
+        "en": "Uses Cloudflare DNS (1.1.1.1).",
+        "ru": "Использует DNS Cloudflare (1.1.1.1)."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Google DNS": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Site adreslerini çözen sunucuyu Google (8.8.8.8) yapar.",
+        "en": "Uses Google DNS (8.8.8.8).",
+        "ru": "Использует DNS Google (8.8.8.8)."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "IPv4 öncelikli": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "IPv6 açık kalır ama bağlantıda önce IPv4 kullanılır.",
+        "en": "IPv6 stays on but IPv4 goes first.",
+        "ru": "IPv6 включён, но IPv4 в приоритете."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Teredo’yu kapat": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Eski bir IPv6 tünelini kapatır. Bazı Xbox bağlantıları etkilenebilir.",
+        "en": "Closes an old tunnel; may affect Xbox.",
+        "ru": "Отключает старый туннель; может влиять на Xbox."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Güncelleme paylaşımı kapalı": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "İndirdiğin güncellemelerin başka bilgisayarlara paylaşılmasını durdurur.",
+        "en": "Doesn’t share updates with other PCs.",
+        "ru": "Не раздаёт обновления другим ПК."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Ağ kartı güç tasarrufu": {
+      "effectArea": {
+        "tr": "Ağ",
+        "en": "Network",
+        "ru": "Сеть"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Ağ kartının güç tasarrufu için uykuya geçmesini önler.",
+        "en": "Network card won’t sleep to save power.",
+        "ru": "Сетевая карта не засыпает."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Dosya uzantıları": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Dosya adlarının sonundaki .exe, .txt gibi uzantıları gösterir.",
+        "en": "Shows endings such as .exe and .txt.",
+        "ru": "Показывает .exe, .txt и другие расширения."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Gizli dosyalar": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Normalde saklanan dosya ve klasörleri görünür yapar.",
+        "en": "Makes hidden files visible.",
+        "ru": "Показывает скрытые файлы."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Klasik sağ tık": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Sağ tıkta “Daha fazla seçenek” demeden tüm menüyü gösterir.",
+        "en": "Full right-click menu at once.",
+        "ru": "Сразу полное контекстное меню."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Görev çubuğu solda": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Başlat ve uygulama simgelerini görev çubuğunun soluna alır.",
+        "en": "Moves taskbar icons to the left.",
+        "ru": "Значки панели задач слева."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Araçları kaldır": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Windows Widgets paketlerini tüm kullanıcı profillerinden ve yeni kullanıcı kurulumundan kaldırır.",
+        "en": "Removes Windows Widgets packages for all user profiles and future profiles on this PC.",
+        "ru": "Удаляет пакеты виджетов у всех пользователей и новых профилей этого ПК."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Siyah Windows teması": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows ve uyumlu uygulamaları koyu renge alır.",
+        "en": "Dark colours for Windows and apps.",
+        "ru": "Тёмные цвета Windows и приложений."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Sağ tıkla görevi sonlandır": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Donan programı görev çubuğundan sağ tıkla kapatmanı sağlar.",
+        "en": "Close a frozen app from the taskbar.",
+        "ru": "Закрытие зависшей программы с панели задач."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Kilit ekranını kapat": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Açılışta resimli kilit ekranını atlar.",
+        "en": "Skips the picture lock screen.",
+        "ru": "Пропускает экран блокировки."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Açılışta Num Lock": {
+      "effectArea": {
+        "tr": "Görünüm",
+        "en": "Appearance",
+        "ru": "Вид"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Bilgisayar açıldığında sayı tuşları etkin olur.",
+        "en": "Number pad is on at startup.",
+        "ru": "Цифровая клавиатура включена при старте."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "OneDrive’ı kaldır": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "OneDrive’ı kaldırır. Önce dosyalarının bilgisayarda olduğundan emin ol.",
+        "en": "Check your files are on this PC first.",
+        "ru": "Сначала убедитесь, что файлы есть на ПК."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Copilot’u kaldır": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Copilot uygulama paketini bu bilgisayardaki tüm kullanıcı profillerinden ve yeni kullanıcı kurulumundan kaldırır.",
+        "en": "Removes the Copilot app package for all user profiles and future profiles on this PC.",
+        "ru": "Удаляет пакет Copilot для всех пользователей и новых профилей этого ПК."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Bing aramasını kapat": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Başlat’ta arama yaparken internet sonuçlarını göstermez.",
+        "en": "No web results in Start search.",
+        "ru": "Без интернет-результатов в поиске."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Xbox uygulamaları": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Xbox uygulamalarını tüm kullanıcı profillerinden kaldırır. Game Pass kullanıyorsan seçme.",
+        "en": "Removes Xbox apps for all user profiles. Skip if you use Game Pass.",
+        "ru": "Удаляет приложения Xbox у всех пользователей. Не выбирайте при использовании Game Pass."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Edge’i hafiflet": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Edge’deki alışveriş, öneri ve tanıtım özelliklerini kapatır.",
+        "en": "Turns off shopping and promo features.",
+        "ru": "Отключает покупки и рекламные функции."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Hazır uygulamaları kaldır": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Seçilen hazır uygulama paketlerini tüm kullanıcı profillerinden ve yeni kullanıcı kurulumundan kaldırır.",
+        "en": "Removes selected preinstalled app packages for all user profiles and future profiles on this PC.",
+        "ru": "Удаляет выбранные пакеты у всех пользователей и новых профилей этого ПК."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Brave’i hafiflet": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Brave’deki ödül, cüzdan gibi ek özellikleri kapatır.",
+        "en": "Turns off rewards, wallet and extras.",
+        "ru": "Отключает награды, кошелёк и прочее."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Edge yapay zekâsı kapalı": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Edge’deki yapay zekâ düğmesi ve özelliklerini kapatır.",
+        "en": "Turns off Edge AI features.",
+        "ru": "Отключает функции ИИ в Edge."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Paint ve Not Defteri AI": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Paint ve Not Defteri’ndeki yapay zekâ araçlarını kapatır.",
+        "en": "Turns off AI tools in Paint and Notepad.",
+        "ru": "Отключает ИИ в Paint и Блокноте."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Sürücü yazılımı kurulmasın": {
+      "effectArea": {
+        "tr": "Sadeleştirme",
+        "en": "Debloat",
+        "ru": "Лишнее"
+      },
+      "restartRequired": true,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Aygıt taktığında üreticinin ek programının kendiliğinden kurulmasını engeller.",
+        "en": "No extra maker apps when you plug in devices.",
+        "ru": "Программы производителей не ставятся сами."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "SmartScreen açık": {
+      "effectArea": {
+        "tr": "Güvenlik",
+        "en": "Security",
+        "ru": "Защита"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Zararlı dosya ve sitelere karşı uyaran korumayı açık tutar.",
+        "en": "Keeps warnings for harmful files and sites.",
+        "ru": "Сохраняет защиту от вредных файлов и сайтов."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Otomatik oynatma kapalı": {
+      "effectArea": {
+        "tr": "Güvenlik",
+        "en": "Security",
+        "ru": "Защита"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "USB veya disk takıldığında içeriğin kendiliğinden çalışmasını engeller.",
+        "en": "Drives don’t auto-run when connected.",
+        "ru": "Диски не запускаются автоматически."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Uzak Masaüstü kapalı": {
+      "effectArea": {
+        "tr": "Güvenlik",
+        "en": "Security",
+        "ru": "Защита"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Başkasının bu bilgisayara uzaktan bağlanmasını kapatır.",
+        "en": "Blocks remote connections to this PC.",
+        "ru": "Запрещает удалённое подключение."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Sistem dosyası onarımı": {
+      "effectArea": {
+        "tr": "Güvenlik",
+        "en": "Security",
+        "ru": "Защита"
+      },
+      "restartRequired": null,
+      "verification": {
+        "tr": "Komutun sonucu ve ilgili Windows durumu kontrol edilir",
+        "en": "Check command result and related Windows state",
+        "ru": "Проверяется результат команды и состояние Windows"
+      },
+      "description": {
+        "tr": "Bozuk Windows dosyalarını SFC ve DISM ile tarayıp onarır. Uzun sürebilir.",
+        "en": "Scans and repairs files; can take long.",
+        "ru": "Проверяет и чинит файлы; это долго."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Özellik güncellemesi ertele": {
+      "effectArea": {
+        "tr": "Güncelleme",
+        "en": "Updates",
+        "ru": "Обновления"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Yeni Windows sürümlerinin hemen kurulmasını erteler.",
+        "en": "Delays new Windows versions.",
+        "ru": "Откладывает новые версии Windows."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Sürücü güncellemesi kapalı": {
+      "effectArea": {
+        "tr": "Güncelleme",
+        "en": "Updates",
+        "ru": "Обновления"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Windows Update sürücü yüklemez. Sürücüleri kendin güncellemelisin.",
+        "en": "You must update drivers yourself.",
+        "ru": "Драйверы придётся обновлять самому."
+      },
+      "risk": "high",
+      "implemented": true
+    },
+    "Otomatik yeniden başlatma": {
+      "effectArea": {
+        "tr": "Güncelleme",
+        "en": "Updates",
+        "ru": "Обновления"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Sen oturumdayken güncelleme için yeniden başlatmayı engeller.",
+        "en": "No restart while you’re signed in.",
+        "ru": "Без перезагрузки во время работы."
+      },
+      "risk": "low",
+      "implemented": true
+    },
+    "Güncellemeleri duraklat": {
+      "effectArea": {
+        "tr": "Güncelleme",
+        "en": "Updates",
+        "ru": "Обновления"
+      },
+      "restartRequired": false,
+      "verification": {
+        "tr": "Kayıt defteri değeri kontrolü",
+        "en": "Registry value check",
+        "ru": "Проверка значения реестра"
+      },
+      "description": {
+        "tr": "Güncellemeleri geçici olarak durdurur. Güvenlik yamaları da gecikir.",
+        "en": "Security patches are delayed too.",
+        "ru": "Патчи безопасности тоже задержатся."
+      },
+      "risk": "low",
+      "implemented": true
+    }
+  }
+}
