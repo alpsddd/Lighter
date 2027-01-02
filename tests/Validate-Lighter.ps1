@@ -134,6 +134,7 @@ $requiredUiMarkers = @(
     'document.documentElement.lang=s.lang',
     'appGroups:',
     "v.doInstall=pkg('upgrade')",
+    "install:['Yükle / Güncelle','Install / update','Установить / обновить'][li]",
     'loadNetwork',
     'loadDoctor',
     'loadHistory',
