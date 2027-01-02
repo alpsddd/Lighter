@@ -21,6 +21,12 @@ if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
   return
 }
 $dir = Join-Path $env:LOCALAPPDATA 'Lighter'; New-Item $dir -ItemType Directory -Force | Out-Null
+$coreDir = Join-Path $PSScriptRoot 'Core'
+foreach ($moduleName in @('Storage.psm1','Diagnostics.psm1','Network.psm1','Applications.psm1','ChangeHistory.psm1')) {
+  $modulePath = Join-Path $coreDir $moduleName
+  if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) { throw "Lighter modülü bulunamadı: $moduleName" }
+  Import-Module -Name $modulePath -Force -ErrorAction Stop
+}
 $bFile = Join-Path $dir 'yedek.json'; $logFile = Join-Path $dir 'lighter.log'
 $backup = @{}
 if (Test-Path $bFile) { (Get-Content $bFile -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $backup[$_.Name] = $_.Value } }
@@ -345,7 +351,20 @@ function Invoke-Tweaks($req, $undo) {
   foreach ($n in $req.names) {
     $shown = if ($req.labels.$n) { $req.labels.$n } else { $n }
     if (-not $T.ContainsKey($n)) { $bad += "• $shown"; continue }
-    try { if ($undo) { Undo-Tweak $T[$n] } else { Set-Tweak $T[$n] }; $ok++; Log "OK $n" } catch { $m = $_.Exception.Message; $hint = if ($m -match 'tekrar dene|geri alınamaz') { " ($m)" }; $bad += "• $shown$hint"; Log "HATA $n $_" }
+    try {
+      if ($undo) { Undo-Tweak $T[$n] } else { Set-Tweak $T[$n] }
+      $ok++
+      $reversible = -not ($T[$n].ContainsKey('on') -and -not $T[$n].off)
+      $historyAction = if ($undo) { 'restored' } else { 'applied' }
+      Add-LighterChangeHistory -Name $n -Action $historyAction -Reversible $reversible
+      Log "OK $n"
+    } catch {
+      $m = $_.Exception.Message
+      $hint = if ($m -match 'tekrar dene|geri alınamaz') { " ($m)" }
+      $bad += "• $shown$hint"
+      Add-LighterChangeHistory -Name $n -Action 'failed' -Reversible $true -Details $m
+      Log "HATA $n $_"
+    }
   }
   $en = $req.lang -eq 'en'; $ru = $req.lang -eq 'ru'
   $msg = if ($en) { "Settings $(if ($undo) { 'undone' } else { 'applied' }): $ok" } elseif ($ru) { "$(if ($undo) { 'Отменено' } else { 'Применено' }) настроек: $ok" } else { "$ok ayar $(if ($undo) { 'geri alındı' } else { 'uygulandı' })." }
@@ -605,7 +624,16 @@ function Get-System {
   $os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem; $cpu = @(Get-CimInstance Win32_Processor)[0]
   $mb = Get-CimInstance Win32_BaseBoard; $bios = Get-CimInstance Win32_BIOS; $gpus = @(Get-CimInstance Win32_VideoController); $mem = @(Get-CimInstance Win32_PhysicalMemory)
   $vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
-  $disks = foreach ($d in Get-PhysicalDisk) { Row $d.FriendlyName "$($d.HealthStatus) · $([int]($d.Size / 1GB)) GB" }
+  $diskHealth = @(Get-LighterDiskHealth)
+  $disks = foreach ($d in $diskHealth) {
+    Row "$($d.FriendlyName) · $($d.HealthStatus) · $($d.SizeGB) GB" $d.OperationalStatus
+    Row 'Sıcaklık|Temperature|Температура' $(if ($null -ne $d.TemperatureC) { "$($d.TemperatureC) °C" } else { 'Veri sunulmuyor|Not reported|Нет данных' })
+    Row 'Aşınma|Wear|Износ' $(if ($null -ne $d.WearPercent) { "$($d.WearPercent)%" } else { 'Veri sunulmuyor|Not reported|Нет данных' })
+    if ($null -ne $d.PowerOnHours) { Row 'Çalışma süresi|Power-on hours|Часы работы' $d.PowerOnHours }
+    if ($null -ne $d.ReadErrorsTotal) { Row 'Toplam okuma hatası|Total read errors|Всего ошибок чтения' $d.ReadErrorsTotal }
+    if ($null -ne $d.WriteErrorsTotal) { Row 'Toplam yazma hatası|Total write errors|Всего ошибок записи' $d.WriteErrorsTotal }
+  }
+  if (-not $diskHealth.Count) { $disks = @(Row 'Durum|Status|Состояние' 'Fiziksel disk bilgisi alınamadı|Physical disk information unavailable|Нет данных о физических дисках') }
   $free = foreach ($d in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3') { Row "$($d.DeviceID) boş|$($d.DeviceID) free|$($d.DeviceID) свободно" "$([int]($d.FreeSpace / 1GB)) GB" }
   $net = foreach ($n in Get-NetAdapter -Physical | Where-Object Status -eq 'Up') { Row $n.Name $n.LinkSpeed }
   $sb = try { if (Confirm-SecureBootUEFI) { 'On' } else { 'Off' } } catch { '-' }
@@ -632,6 +660,12 @@ function Get-System {
   if ($desktopVersions.Count) { $missing += (Row '.NET Desktop Runtime sürümleri|.NET Desktop Runtime versions|Версии .NET Desktop Runtime' ($desktopVersions -join ', ')) }
   else { $missing += (Row '.NET Desktop Runtime' 'Kurulu görünmüyor|Not detected|Не обнаружен') }
   if (-not $missing) { $missing = @(Row 'Durum|Status|Состояние' 'Eksik görünmüyor|Nothing missing found|Всё на месте') }
+  $doctor = Get-LighterDoctor
+  $doctorRows = foreach ($finding in @($doctor.Findings)) {
+    $findingTitle = ($finding.Title -split '\|')[0]
+    $recommendation = ($finding.Recommendation -split '\|')[0]
+    Row "$findingTitle · $($finding.Severity)" "$($finding.Evidence) — $recommendation"
+  }
   $gpuRows = foreach ($g in $gpus) { Row $g.Name $g.DriverVersion }
   $v = $gpus | Where-Object CurrentHorizontalResolution | Select-Object -First 1
   @{ cards = @(
@@ -643,7 +677,8 @@ function Get-System {
       (Card 'Güvenlik|Security|Безопасность' @((Row 'Secure Boot' $sb), (Row 'TPM' $tpm))),
       (Card 'Disk sağlığı|Disk health|Здоровье дисков' (@($disks) + @($free))),
       (Card 'Ağ ve ekran|Network and display|Сеть и экран' (@($net) + @((Row 'Ekran|Display|Экран' "$($v.CurrentHorizontalResolution)×$($v.CurrentVerticalResolution) · $($v.CurrentRefreshRate) Hz")))),
-      (Card 'Runtime ve sürücü durumu|Runtime and driver status|Состояние сред и драйверов' $missing))
+      (Card 'Runtime ve sürücü durumu|Runtime and driver status|Состояние сред и драйверов' $missing),
+      (Card 'Lighter Doctor' $doctorRows))
     stats = @(@(
       (Row 'CPU kullanımı|CPU usage|Загрузка CPU' "$($cpu.LoadPercentage)%"),
       (Row 'RAM kullanımı|RAM usage|Загрузка RAM' "$([int](100 - 100 * $os.FreePhysicalMemory / $os.TotalVisibleMemorySize))%"),
@@ -838,6 +873,9 @@ while ($true) {
         '/api/maint' { @{ message = Invoke-Care $req.ids } }
         '/api/channels' { Get-Channels $req.ids }
         '/api/system' { Get-System }
+        '/api/network' { Get-LighterNetworkDiagnostics }
+        '/api/apps-state' { Get-LighterAppInventory }
+        '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
         '/api/apply' { @{ message = Invoke-Tweaks $req $false } }
         '/api/undo' { @{ message = Invoke-Tweaks $req $true } }
         '/api/apps' { @{ message = Invoke-Apps $req } }
