@@ -723,6 +723,8 @@ U.tr[3][2]='Kapsamlı'; U.en[3][2]='Advanced'; U.ru[3][2]='Продвинуты�
 try { app=new CareApp(); draw(); } catch(error) { console.error('Lighter startup failed:',error); showRenderError(error); }
 (async()=>{ let ch={}; try{ ch=JSON.parse(localStorage.getItem('lighter-ch')||'{}'); }catch(e){}
   app.setState({ch});
+  app.loadTweakMetadata();
+  app.loadHistory();
   try{ Object.assign(ch, await api('channels',{ids:VID.map(x=>x[0]).filter(id=>!ch[id])})); }catch(e){}
   app.setState({ch:{...ch}});
   await Promise.all(VID.map(async x=>{ if(ch[x[0]]&&ch[x[0]].author) return;
