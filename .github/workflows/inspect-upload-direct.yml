@@ -80,7 +80,7 @@ jobs:
           $commitBody = @{
             message = 'Replace Lighter with uploaded corrected version'
             tree = $tree.sha
-            parents = @(@{ sha = $baseSha })
+            parents = @($baseSha)
           } | ConvertTo-Json -Depth 10 -Compress
           $commit = Invoke-RestMethod -Uri "$api/git/commits" -Method Post -Headers $headers -ContentType 'application/json' -Body $commitBody
           $refBody = @{ sha = $commit.sha; force = $false } | ConvertTo-Json -Compress
