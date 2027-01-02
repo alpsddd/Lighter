@@ -57,7 +57,9 @@ foreach ($path in @($uiPath, $htmlPath, $cssPath)) {
 }
 if ([string]::IsNullOrWhiteSpace($css)) { throw 'UI/style.css boş olamaz.' }
 if (-not $html.Contains('<script src="/ui/app.js"></script>')) { throw 'HTML ayrı UI/app.js dosyasını yüklemeli.' }
-if (-not $html.Contains('data-if="{{isDoctor}}"') -or -not $html.Contains('data-if="{{historyOpen}}"')) { throw 'Doctor sayfası ve değişiklik geçmişi çekmecesi arayüze bağlanmalı.' }
+if (-not $html.Contains('data-if="{{isDoctor}}"') -or -not $html.Contains('data-if="{{historyOpen}}"')) { throw 'Onarım sayfası ve değişiklik geçmişi çekmecesi arayüze bağlanmalı.' }
+if ($html.Contains('data-if="{{isNetwork}}"') -or $html.Contains('onClick="{{goNetwork}}"')) { throw 'Ağ kategorisi arayüzden kaldırılmış olmalı.' }
+if (-not $html.Contains('class="repair-scan"') -or -not $html.Contains('repair-ring')) { throw 'Onarım tarama animasyonu bulunmalı.' }
 if (-not $html.Contains('data-alt="{{r.alt}}"') -or ([regex]::Matches($html,'src="{{r.icon}}"').Count -ne 1)) { throw 'Tek uygulama kataloğu logo kaynağı ve yedek baş harf göstermeli.' }
 if ($html -match '\{\{!') { throw 'UI template koşulları özel ifadeler içermemeli; açık boolean alanlar kullanın.' }
 if (-not $html.Contains('href="/ui/style.css"')) { throw 'HTML ayrı UI/style.css dosyasını yüklemeli.' }
@@ -139,6 +141,7 @@ $requiredUiMarkers = @(
     'loadDoctor',
     'loadHistory',
     'doctorTitle',
+    'repairScanTitle',
     'doctorSummaryText',
     'doctorGuide',
     'docActionTitle',
@@ -165,7 +168,7 @@ if ([regex]::Matches($source, '\$logoIndex\s*=\s*@\{').Count -ne 2 -or $source.C
 if (-not $html.Contains('loading="lazy"') -or -not $html.Contains('decoding="async"')) {
     throw 'Uygulama logoları lazy loading ve async decoding kullanmalı.'
 }
-if (-not $html.Contains('{{x.explanation}}') -or -not $html.Contains('{{x.action}}') -or -not $html.Contains('<summary')) {
+if (-not $uiScript.Contains("T('Onarım','Repair','Восстановление')") -or -not $html.Contains('{{x.explanation}}') -or -not $html.Contains('{{x.action}}') -or -not $html.Contains('<summary')) {
     throw 'Doctor sorunları açıklama, çözüm adımı ve kapalı teknik ayrıntılar göstermeli.'
 }
 
