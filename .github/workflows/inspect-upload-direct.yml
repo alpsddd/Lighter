@@ -15,83 +15,80 @@ jobs:
   replace:
     runs-on: windows-latest
     steps:
-      - name: Check out main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate and replace repository contents
+      - name: Validate and commit ZIP contents through GitHub API
         shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $api = 'https://api.github.com/repos/alpsddd/Lighter'
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+
           $archive = Join-Path $env:RUNNER_TEMP 'Lighter-duzeltilmis.zip'
           $extract = Join-Path $env:RUNNER_TEMP 'lighter-upload-source'
           $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/upload/Lighter-duzeltilmis.zip'
           Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
           if (-not (Test-Path -LiteralPath $archive) -or (Get-Item -LiteralPath $archive).Length -lt 100KB) { throw 'Uploaded ZIP download failed or is incomplete.' }
           Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+
           $roots = @(Get-ChildItem -LiteralPath $extract -Force)
           $sourceRoot = $extract
           if ($roots.Count -eq 1 -and $roots[0].PSIsContainer) { $sourceRoot = $roots[0].FullName }
-          foreach ($required in @('Lighter.ps1','install.ps1','README.md','VERSION','Core','UI','tests')) {
+          foreach ($required in @('Lighter.ps1','install.ps1','README.md','VERSION','Core','UI','tests','Data')) {
             if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $required))) { throw "Uploaded source is incomplete: $required" }
           }
 
           $correctLogoName = 'afi' + [char]0x015f + '.png'
-          $logoCandidates = @(Get-ChildItem -LiteralPath $sourceRoot -File -Force | Where-Object { $_.Name -like 'afi*.png' })
-          if ($logoCandidates.Count -eq 1) {
-            $correctLogoPath = Join-Path $sourceRoot $correctLogoName
-            if ($logoCandidates[0].FullName -ne $correctLogoPath) {
-              if (Test-Path -LiteralPath $correctLogoPath) { throw 'Both encoded and corrected logo filenames exist.' }
-              Move-Item -LiteralPath $logoCandidates[0].FullName -Destination $correctLogoPath
-            }
-          } elseif ($logoCandidates.Count -ne 0) {
-            throw 'Unexpected number of afiş image files in uploaded archive.'
+          $logoCandidates = @(Get-ChildItem -LiteralPath $sourceRoot -File -Force | Where-Object { $_.Name.StartsWith('afi') -and $_.Extension -eq '.png' })
+          if ($logoCandidates.Count -ne 1) { throw 'Uploaded archive must contain exactly one afiş image.' }
+          $correctLogoPath = Join-Path $sourceRoot $correctLogoName
+          if ($logoCandidates[0].FullName -ne $correctLogoPath) {
+            if (Test-Path -LiteralPath $correctLogoPath) { throw 'Both encoded and corrected logo filenames exist.' }
+            Move-Item -LiteralPath $logoCandidates[0].FullName -Destination $correctLogoPath
           }
 
           $testScript = Join-Path $sourceRoot 'tests/Validate-Lighter.ps1'
-          if (-not (Test-Path -LiteralPath $testScript)) { throw 'Uploaded validation script is missing.' }
           & $testScript
           if ($LASTEXITCODE -ne 0) { throw 'Uploaded Lighter validation failed.' }
 
-          $workspace = $env:GITHUB_WORKSPACE
-          Get-ChildItem -LiteralPath $workspace -Force |
-            Where-Object { $_.Name -ne '.git' } |
-            Remove-Item -Recurse -Force
-          Get-ChildItem -LiteralPath $sourceRoot -Force |
-            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $workspace -Recurse -Force }
-
-          if (-not (Test-Path -LiteralPath (Join-Path $workspace 'afiş.png'))) {
-            $logo = Get-ChildItem -LiteralPath $workspace -File -Force | Where-Object { $_.Name -like 'afi*.png' }
-            if ($logo) { throw ("Logo filename was not normalized: " + $logo.Name) }
-          }
-          if (Test-Path -LiteralPath (Join-Path $workspace 'upload')) { throw 'Temporary upload folder still exists after replacement.' }
-          & (Join-Path $workspace 'tests/Validate-Lighter.ps1')
-          if ($LASTEXITCODE -ne 0) { throw 'Validation failed after copying the uploaded source.' }
-
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git commit -m 'Replace Lighter with uploaded corrected version'
-            if ($LASTEXITCODE -ne 0) { throw 'Could not create replacement commit.' }
-            git push origin HEAD:main
-            if ($LASTEXITCODE -ne 0) { throw 'Could not push replacement commit to main.' }
-          } else {
-            Write-Host 'No repository changes were required.'
+          $files = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force)
+          if ($files.Count -ne 115) { throw "Unexpected uploaded source file count: $($files.Count)" }
+          $treeEntries = @()
+          $index = 0
+          foreach ($file in $files) {
+            $relativePath = $file.FullName.Substring($sourceRoot.TrimEnd('\','/').Length).TrimStart('\','/').Replace('\','/')
+            $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName))
+            $blobBody = @{ content = $encoded; encoding = 'base64' } | ConvertTo-Json -Compress
+            $blob = Invoke-RestMethod -Uri "$api/git/blobs" -Method Post -Headers $headers -ContentType 'application/json' -Body $blobBody
+            $treeEntries += @{ path = $relativePath; mode = '100644'; type = 'blob'; sha = $blob.sha }
+            $index++
+            if (($index % 10) -eq 0) { Write-Host "Uploaded $index / $($files.Count) files to Git database." }
           }
 
-          $headers = @{
-            Authorization = "Bearer $env:GH_TOKEN"
-            Accept = 'application/vnd.github+json'
-            'X-GitHub-Api-Version' = '2022-11-28'
-          }
-          $body = @{ ref = 'main' } | ConvertTo-Json
-          Invoke-RestMethod -Uri 'https://api.github.com/repos/alpsddd/Lighter/actions/workflows/validate.yml/dispatches' -Method Post -Headers $headers -ContentType 'application/json' -Body $body
+          $branch = Invoke-RestMethod -Uri "$api/branches/main" -Method Get -Headers $headers
+          $baseSha = $branch.commit.sha
+          $treeBody = @{ tree = @($treeEntries) } | ConvertTo-Json -Depth 10 -Compress
+          $tree = Invoke-RestMethod -Uri "$api/git/trees" -Method Post -Headers $headers -ContentType 'application/json' -Body $treeBody
+          $commitBody = @{
+            message = 'Replace Lighter with uploaded corrected version'
+            tree = $tree.sha
+            parents = @(@{ sha = $baseSha })
+          } | ConvertTo-Json -Depth 10 -Compress
+          $commit = Invoke-RestMethod -Uri "$api/git/commits" -Method Post -Headers $headers -ContentType 'application/json' -Body $commitBody
+          $refBody = @{ sha = $commit.sha; force = $false } | ConvertTo-Json -Compress
+          Invoke-RestMethod -Uri "$api/git/refs/heads/main" -Method Patch -Headers $headers -ContentType 'application/json' -Body $refBody | Out-Null
+
+          Write-Host "Replacement commit: $($commit.sha)"
+          Write-Host "Committed $($files.Count) files from uploaded ZIP; upload/ and temporary workflows are excluded."
+
+          $dispatchBody = @{ ref = 'main' } | ConvertTo-Json -Compress
+          Invoke-RestMethod -Uri "$api/actions/workflows/validate.yml/dispatches" -Method Post -Headers $headers -ContentType 'application/json' -Body $dispatchBody
+          Write-Host 'Triggered final repository validation.'
