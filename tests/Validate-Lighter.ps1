@@ -6,6 +6,7 @@ $sourceFiles = @(
     'install.ps1',
     'Core/Storage.psm1',
     'Core/Diagnostics.psm1',
+    'Core/SystemAnalysis.psm1',
     'Core/Network.psm1',
     'Core/Applications.psm1',
     'Core/ChangeHistory.psm1'
@@ -94,6 +95,7 @@ $requiredMainMarkers = @(
     'function Invoke-Apps',
     'Get-LighterDiskHealth',
     'Get-LighterDoctor',
+    'Get-LighterSystemAnalysis',
     'Get-LighterNetworkDiagnostics',
     'Get-LighterAppInventory',
     'Get-LighterChangeHistory',
