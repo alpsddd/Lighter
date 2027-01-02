@@ -76,7 +76,7 @@ function Set-Pow($sub, $set, $old) { if ($null -eq $old) { Pow $sub $set 1; retu
 X "Uykuda ağı kapat" { Pow SUB_NONE CONNECTIVITYINSTANDBY 0 } { param($old) Set-Pow SUB_NONE CONNECTIVITYINSTANDBY $old } { Get-Pow SUB_NONE CONNECTIVITYINSTANDBY }
 Add-Reg "Menü gecikmesini azalt" 'HKCU:\Control Panel\Desktop' MenuShowDelay '200'
 Add-Reg "Güç kısıtlamasını kapat" "$CCS\Control\Power\PowerThrottling" PowerThrottlingOff 1
-Svc "SysMain’i kapat" @('SysMain') 'Disabled'
+Svc "SysMain hizmetini kapat" @('SysMain') 'Disabled'
 Svc "Arama dizinini kapat" @('WSearch') 'Disabled'
 Add-Reg "Edge arka planda çalışmasın" $E BackgroundModeEnabled 0 $E StartupBoostEnabled 0
 Add-Reg "Oyun modunu aç" 'HKCU:\Software\Microsoft\GameBar' AutoGameModeEnabled 1
@@ -132,7 +132,7 @@ function Reset-Dns { foreach ($n in Get-NetAdapter -Physical) { $k = "dns|$($n.I
 X "Cloudflare DNS" { Set-Dns @('1.1.1.1', '1.0.0.1') } { Reset-Dns }
 X "Google DNS" { Set-Dns @('8.8.8.8', '8.8.4.4') } { Reset-Dns }
 Add-Reg "IPv4 öncelikli" "$CCS\Services\Tcpip6\Parameters" DisabledComponents 32
-X "Teredo’yu kapat" { Run netsh.exe 'interface teredo set state disabled' } { param($old) if ($old) { Set-NetTeredoConfiguration -Type $old } else { Run netsh.exe 'interface teredo set state default' } } { "$((Get-NetTeredoConfiguration).Type)" }
+X "Teredo özelliğini kapat" { Run netsh.exe 'interface teredo set state disabled' } { param($old) if ($old) { Set-NetTeredoConfiguration -Type $old } else { Run netsh.exe 'interface teredo set state default' } } { "$((Get-NetTeredoConfiguration).Type)" }
 Add-Reg "Güncelleme paylaşımı kapalı" "$PW\DeliveryOptimization" DODownloadMode 0
 $nicKeys = 'ArpOffload', 'D0PacketCoalescing', 'DeviceSleepOnDisconnect', 'NSOffload', 'RsnRekeyOffload', 'SelectiveSuspend', 'WakeOnMagicPacket', 'WakeOnPattern'
 X "Ağ kartı güç tasarrufu" { Get-NetAdapter -Physical | Disable-NetAdapterPowerManagement -ErrorAction SilentlyContinue } {
@@ -171,8 +171,8 @@ function Drop-Appx($names) {
   })
   if ($left) { throw "Bazı paketler tüm kullanıcılar için kaldırılamadı: $($left -join ', ')" }
 }
-X "OneDrive’ı kaldır" { Run winget.exe 'uninstall --id Microsoft.OneDrive -e --silent' } $null
-X "Copilot’u kaldır" {
+X "OneDrive uygulamasını kaldır" { Run winget.exe 'uninstall --id Microsoft.OneDrive -e --silent' } $null
+X "Copilot uygulamasını kaldır" {
   Get-Process '*Copilot*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Process winget.exe -ArgumentList 'uninstall -e --name Copilot --silent --accept-source-agreements' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue
   $pol = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'; if (-not (Test-Path $pol)) { New-Item $pol -Force | Out-Null }
@@ -181,10 +181,10 @@ X "Copilot’u kaldır" {
 } $null
 Add-Reg "Bing aramasını kapat" 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' DisableSearchBoxSuggestions 1
 X "Xbox uygulamaları" { Drop-Appx 'Microsoft.GamingApp', 'Microsoft.XboxGamingOverlay' } $null
-Add-Reg "Edge’i hafiflet" $E ShowRecommendationsEnabled 0 $E EdgeShoppingAssistantEnabled 0 $E PersonalizationReportingEnabled 0 $E HideFirstRunExperience 1
+Add-Reg "Edge ayarlarını hafiflet" $E ShowRecommendationsEnabled 0 $E EdgeShoppingAssistantEnabled 0 $E PersonalizationReportingEnabled 0 $E HideFirstRunExperience 1
 X "Hazır uygulamaları kaldır" { Drop-Appx 'Clipchamp.Clipchamp', 'Microsoft.BingNews', 'Microsoft.BingWeather', 'Microsoft.GetHelp', 'Microsoft.MicrosoftSolitaireCollection', 'Microsoft.WindowsFeedbackHub' } $null
 $br = 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave'
-Add-Reg "Brave’i hafiflet" $br BraveRewardsDisabled 1 $br BraveWalletDisabled 1 $br BraveVPNDisabled 1
+Add-Reg "Brave ayarlarını hafiflet" $br BraveRewardsDisabled 1 $br BraveWalletDisabled 1 $br BraveVPNDisabled 1
 Add-Reg "Edge yapay zekâsı kapalı" $E HubsSidebarEnabled 0 $E CopilotPageContext 0
 $pp = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint'
 Add-Reg "Paint ve Not Defteri AI" $pp DisableCocreator 1 $pp DisableGenerativeFill 1 $pp DisableImageCreator 1 'HKLM:\SOFTWARE\Policies\WindowsNotepad' DisableAIFeatures 1
@@ -204,7 +204,7 @@ Add-Reg "Tarayıcı ve Office telemetrisi" 'HKLM:\SOFTWARE\Policies\Google\Chrom
 Add-Reg "Klasör türü algılamayı kapat" 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell' FolderType 'NotSpecified'
 Add-Reg "svchost bölmesini kapat" "$CCS\Control" SvcHostSplitThresholdInKB 67108864
 Add-Reg "Filtre ve geçiş tuşlarını kapat" 'HKCU:\Control Panel\Accessibility\Keyboard Response' Flags '122' 'HKCU:\Control Panel\Accessibility\ToggleKeys' Flags '58'
-Add-Reg "IPv6’yı tamamen kapat" "$CCS\Services\Tcpip6\Parameters" DisabledComponents 255
+Add-Reg "IPv6 protokolünü tamamen kapat" "$CCS\Services\Tcpip6\Parameters" DisabledComponents 255
 Add-Reg "Galeriyi gizle, Bu Bilgisayar ile aç" $A LaunchTo 1 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0
 Add-Reg "Bildirim merkezini kapat" 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' DisableNotificationCenter 1 "$C\PushNotifications" ToastEnabled 0
 Add-Reg "Saati UTC olarak yorumla" "$CCS\Control\TimeZoneInformation" RealTimeIsUniversal 1
