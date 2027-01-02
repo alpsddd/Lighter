@@ -305,7 +305,16 @@ base() {
 const s = this.state, u = U[s.lang], li = ['tr','en','ru'].indexOf(s.lang), X = XT[li];
 const sel = a => a ? {bg:'var(--ac)', fg:'var(--on)'} : {bg:'transparent', fg:'var(--fg)'};
 const go = o => this.setState({q:'', ...o, n:s.n+1});
-const groups = G.map(([name,list],gi) => ({gi, name:name.split('|')[li], items:list.map((x,i) => { const p = x.split('|'), k = gi+'-'+i; return {t:p[li], perm:IRR.includes(p[0]), permT:['Geri alınamaz','Can’t be undone','Нельзя отменить'][li], d:p[3].split('~')[li], color:p[4]==='a'?'var(--warn)':'var(--fg)', on:!!s.on[k], toggle:() => this.setState({on:pick(s.on,k)})}; }).filter(r => r.t.toLocaleLowerCase(s.lang).includes(s.q.toLocaleLowerCase(s.lang)))})).filter(g => (s.cat<0 || g.gi===s.cat) && g.items.length);
+const groups = G.map(([name,list],gi) => ({gi, name:name.split('|')[li], items:list.map((x,i) => {
+const p = x.split('|'), k = gi+'-'+i, md = (s.tweakMetadata||{})[p[0]]||{};
+const tr = ['Gerekli','Required','Требуется'][li], no = ['Gerekmiyor','Not required','Не требуется'][li], maybe = ['Duruma göre','Depends on the change','Зависит от изменения'][li];
+const area = md.effectArea ? (md.effectArea[s.lang]||md.effectArea.en||md.effectArea.tr) : name.split('|')[li];
+const description = md.description ? (md.description[s.lang]||md.description.en||md.description.tr) : p[3].split('~')[li];
+const verification = md.verification ? (md.verification[s.lang]||md.verification.en||md.verification.tr) : ['İşlem sonucu kontrol edilir','The result is checked','Проверяется результат'][li];
+const restart = md.restartRequired===true ? tr : md.restartRequired===false ? no : maybe;
+const riskText = md.risk==='high' ? ['Yüksek','High','Высокий'][li] : ['Standart','Standard','Обычный'][li];
+return {t:p[li], perm:IRR.includes(p[0]), permT:['Geri alınamaz','Can’t be undone','Нельзя отменить'][li], d:description, area, restart, verification, riskText, color:p[4]==='a'?'var(--warn)':'var(--fg)', on:!!s.on[k], toggle:() => this.setState({on:pick(s.on,k)})};
+}).filter(r => r.t.toLocaleLowerCase(s.lang).includes(s.q.toLocaleLowerCase(s.lang)))})).filter(g => (s.cat<0 || g.gi===s.cat) && g.items.length);
 const all = G.flatMap(([,list],gi) => list.map((x,i) => { const p = x.split('|'); return {k:gi+'-'+i, tr:p[0], t:p[li], risk:p[4]==='a'||IRR.includes(p[0]), flag:p[4]}; }));
 const inP = (x,i) => SETS[i].includes(x.tr);
 const M = s.modal<0 ? null : {add:all.filter(x => inP(x,s.modal) && !s.on[x.k]), del:all.filter(x => !inP(x,s.modal) && s.on[x.k]), risk:all.filter(x => inP(x,s.modal) && x.risk)};
@@ -412,8 +421,26 @@ try {
   }
 } catch(e) { prefs.lang='en'; }
 class App extends Component {
-  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null}; }
+  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null,appTab:'install',appInventory:null,appInventoryBusy:false,appInventoryError:'',appInstalledSelection:{},appUpdateSelection:{},networkData:null,networkBusy:false,changeHistory:[],tweakMetadata:{}}; }
   say(title,text,ok){ this.setState({dlg:{title,text,ok}}); }
+  async loadTweakMetadata(){
+    try{ const d=await api('tweak-metadata'); this.setState({tweakMetadata:d.tweaks||{}}); }
+    catch(e){ console.warn('Tweak metadata could not be loaded:',e); }
+  }
+  async loadAppInventory(){
+    this.setState({appInventoryBusy:true,appInventoryError:''});
+    try{ const d=await api('apps-state'); this.setState({appInventory:d,appInventoryBusy:false,appInventoryError:d.Error||''}); }
+    catch(e){ this.setState({appInventoryBusy:false,appInventoryError:String(e.message||e)}); }
+  }
+  async loadNetwork(){
+    this.setState({networkBusy:true});
+    try{ const d=await api('network'); this.setState({networkData:d,networkBusy:false}); }
+    catch(e){ this.setState({networkBusy:false}); this.say(this.T('Ağ testi başarısız','Network test failed','Сбой проверки сети'),String(e.message||e)); }
+  }
+  async loadHistory(){
+    try{ const d=await api('history'); this.setState({changeHistory:d.entries||[]}); }
+    catch(e){ this.setState({changeHistory:[]}); }
+  }
   async run(cmd,body){ this.say('Lighter',this.T('Çalışıyor, lütfen bekle…','Working, please wait…','Выполняется, подождите…'));
     try{ const r=await api(cmd,body); this.say('Lighter',r.message); return r; }catch(e){ this.say(this.T('Hata','Error','Ошибка'),String(e.message||e)); } }
   T(...a){ return a[['tr','en','ru'].indexOf(this.state.lang)]; }
