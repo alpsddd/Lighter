@@ -8,7 +8,6 @@ $sourceFiles = @(
     'Core/Diagnostics.psm1',
     'Core/SystemAnalysis.psm1',
     'Core/Network.psm1',
-    'Core/Applications.psm1',
     'Core/ChangeHistory.psm1',
     'tests/Validate-Lighter.ps1'
 )
@@ -108,11 +107,9 @@ $requiredMainMarkers = @(
     'Get-LighterSystemAnalysis',
     'Get-LighterNetworkDiagnostics',
     'Get-LighterDoctor',
-    'Get-LighterAppInventory',
     'Get-LighterChangeHistory',
     '/api/network',
     '/api/doctor',
-    '/api/apps-state',
     '/api/tweak-metadata',
     '/api/history'
 )
@@ -135,14 +132,11 @@ $requiredUiMarkers = @(
     'function showRenderError(error)',
     "window.addEventListener('error'",
     'document.documentElement.lang=s.lang',
-    'appTabInstallText',
-    'appTabInstalledText',
-    'appTabUpdatesText',
-    'loadAppInventory',
+    'appGroups:',
+    "v.doInstall=pkg('upgrade')",
     'loadNetwork',
     'loadDoctor',
     'loadHistory',
-    'resolveAppLogoDomain',
     'doctorTitle',
     'historyOpen',
     'toggleHistory',
@@ -152,6 +146,14 @@ $requiredUiMarkers = @(
 )
 foreach ($marker in $requiredUiMarkers) {
     if (-not $uiScript.Contains($marker)) { throw "Beklenen UI özellik işareti bulunamadı: $marker" }
+
+if ($source.Contains('Get-LighterAppInventory') -or $source.Contains('/api/apps-state')) {
+    throw 'Uygulamalar sayfası tam envanter taraması başlatmamalı.'
+}
+if ($uiScript -match 'appInventory|loadAppInventory|appTabInstalled|appTabUpdates|resolveAppLogoDomain') {
+    throw 'Uygulamalar tek katalog üzerinden kurulmalı/güncellenmeli; envanter sekmeleri kullanılmamalı.'
+}
+if (-not $html.Contains('data-for="{{appGroups}}"')) { throw 'Tek uygulama kataloğu görünümü bulunamadı.' }
 }
 
 $forbiddenMarkers = @(
@@ -252,14 +254,12 @@ foreach ($property in $metadata.tweaks.PSObject.Properties) {
 $storageModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Storage.psm1') -Raw -Encoding UTF8
 $doctorModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Diagnostics.psm1') -Raw -Encoding UTF8
 $networkModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Network.psm1') -Raw -Encoding UTF8
-$appModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/Applications.psm1') -Raw -Encoding UTF8
 $historyModule = Get-Content -LiteralPath (Join-Path $repoRoot 'Core/ChangeHistory.psm1') -Raw -Encoding UTF8
 if (-not $storageModule.Contains('Get-StorageReliabilityCounter')) { throw 'Disk sağlık modülü Windows reliability sayaçlarını kullanmalı.' }
 if (-not $doctorModule.Contains('Get-WinEvent') -or -not $doctorModule.Contains('Get-LighterDiskHealth') -or -not $doctorModule.Contains('Get-MpComputerStatus') -or -not $doctorModule.Contains('DriverIssues') -or -not $doctorModule.Contains('LookbackDays=7')) { throw 'Lighter Doctor olay kayıtlarını, sürücüleri, diskleri ve güvenlik durumunu yedi günlük aralıkta incelemeli.' }
 if (-not $networkModule.Contains('PacketLossPercent') -or -not $networkModule.Contains('JitterMs') -or -not $networkModule.Contains('Get-DnsClientServerAddress') -or -not $networkModule.Contains('Test-LighterTcpConnection') -or -not $networkModule.Contains('ConnectivityTests') -or -not $networkModule.Contains('FirewallProfiles')) {
     throw 'Ağ modülünde ping kaybı, jitter ve DNS/bağdaştırıcı bilgileri bulunmalı.'
 }
-if (-not $appModule.Contains("'list','--upgrade-available'")) { throw 'WinGet güncelleme envanteri desteklenmeli.' }
 if (-not $historyModule.Contains('change-history.json')) { throw 'Değişiklik geçmişi yerel dosyaya kaydedilmeli.' }
 
 if (-not $source.Contains('const VID_TITLES =') -and -not $uiScript.Contains('const VID_TITLES =')) {
@@ -280,16 +280,6 @@ if (-not $uiScript.Contains('document.documentElement.lang=s.lang')) {
 }
 
 # Deterministic functional checks for modules that do not need hardware access.
-Import-Module (Join-Path $repoRoot 'Core/Applications.psm1') -Force -ErrorAction Stop
-$sampleHeader = '{0,-20}{1,-28}{2,-11}{3,-11}{4}' -f 'Name','Id','Version','Available','Source'
-$sampleRow = '{0,-20}{1,-28}{2,-11}{3,-11}{4}' -f '7-Zip','7zip.7zip','23.01','24.08','winget'
-$sampleOutput = $sampleHeader + [Environment]::NewLine + ('-' * 75) + [Environment]::NewLine + $sampleRow
-$parsedPackages = @(ConvertFrom-LighterWingetTable -Text $sampleOutput)
-if ($parsedPackages.Count -ne 1 -or $parsedPackages[0].Id -ne '7zip.7zip' -or $parsedPackages[0].AvailableVersion -ne '24.08') {
-    throw 'WinGet tablo ayrıştırma fonksiyonu örnek güncelleme verisini doğru okuyamadı.'
-}
-Write-Host 'Functional OK: WinGet inventory table parser' -ForegroundColor Green
-
 Import-Module (Join-Path $repoRoot 'Core/ChangeHistory.psm1') -Force -ErrorAction Stop
 $oldLocalAppData = $env:LOCALAPPDATA
 $testLocalAppData = Join-Path $env:TEMP ("lighter-history-test-" + [guid]::NewGuid().ToString('N'))
