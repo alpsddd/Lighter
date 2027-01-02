@@ -1,4 +1,4 @@
-Import-Module (Join-Path $PSScriptRoot 'Storage.psm1') -ErrorAction Stop
+﻿Import-Module (Join-Path $PSScriptRoot 'Storage.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'Diagnostics.psm1') -ErrorAction Stop
 
 function Card($title, $rows) { @{ title = $title; rows = @($rows | ForEach-Object { , @($_.k, $_.v) }) } }
