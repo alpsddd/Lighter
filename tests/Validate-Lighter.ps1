@@ -58,7 +58,7 @@ foreach ($path in @($uiPath, $htmlPath, $cssPath)) {
 if ([string]::IsNullOrWhiteSpace($css)) { throw 'UI/style.css boş olamaz.' }
 if (-not $html.Contains('<script src="/ui/app.js"></script>')) { throw 'HTML ayrı UI/app.js dosyasını yüklemeli.' }
 if (-not $html.Contains('data-if="{{isDoctor}}"') -or -not $html.Contains('data-if="{{historyOpen}}"')) { throw 'Doctor sayfası ve değişiklik geçmişi çekmecesi arayüze bağlanmalı.' }
-if (-not $html.Contains('data-alt="{{r.alt}}"') -or ([regex]::Matches($html,'src="{{r.icon}}"').Count -lt 3)) { throw 'Kurulu/güncelleme uygulamaları logo kaynağı ve yedek baş harf göstermeli.' }
+if (-not $html.Contains('data-alt="{{r.alt}}"') -or ([regex]::Matches($html,'src="{{r.icon}}"').Count -ne 1)) { throw 'Tek uygulama kataloğu logo kaynağı ve yedek baş harf göstermeli.' }
 if ($html -match '\{\{!') { throw 'UI template koşulları özel ifadeler içermemeli; açık boolean alanlar kullanın.' }
 if (-not $html.Contains('href="/ui/style.css"')) { throw 'HTML ayrı UI/style.css dosyasını yüklemeli.' }
 if ($source -match '(?is)<script>.*?</script>') { throw 'JavaScript Lighter.ps1 içine yeniden gömülmemeli.' }
