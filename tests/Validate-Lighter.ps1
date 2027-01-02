@@ -41,6 +41,15 @@ foreach ($relativePath in $sourceFiles) {
     Write-Host "PowerShell OK: $relativePath" -ForegroundColor Green
 }
 
+$readmePath = Join-Path $repoRoot 'README.md'
+$readmeText = Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8
+if ($readmeText -match '(?im)lighter-9me\.pages\.dev|irm\s+https?://[^\r\n]+\|\s*iex' -or $readmeText.Contains('Lighter Doctor')) {
+    throw 'README eski kurulum komutunu veya kaldirilmasi istenen Doctor markalamasini icermemeli.'
+}
+if (-not $readmeText.Contains('https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1') -or -not $readmeText.Contains('Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath -UseBasicParsing')) {
+    throw 'README kurulum yönergesi GitHub kaynak dosyasını indirip yerel çalıştırma yöntemini kullanmalı.'
+}
+
 $mainPath = Join-Path $repoRoot 'Lighter.ps1'
 $source = Get-Content -LiteralPath $mainPath -Raw -Encoding UTF8
 $uiPath = Join-Path $repoRoot 'UI/app.js'
