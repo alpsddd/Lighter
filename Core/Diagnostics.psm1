@@ -115,7 +115,7 @@ function Get-LighterDoctor {
     return [pscustomobject]@{
         ScannedAt = $scanTime
         LookbackHours = 72
-        Findings = @($findings)
+        Findings = $findings.ToArray()
         IsReadOnly = $true
     }
 }
