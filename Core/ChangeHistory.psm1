@@ -1,4 +1,4 @@
-function Get-LighterChangeHistoryPath {
+﻿function Get-LighterChangeHistoryPath {
   $folder = Join-Path $env:LOCALAPPDATA 'Lighter'
   if (-not (Test-Path -LiteralPath $folder)) { New-Item -Path $folder -ItemType Directory -Force | Out-Null }
   Join-Path $folder 'change-history.json'
