@@ -248,7 +248,7 @@ function Get-LighterDoctor {
             AntivirusEnabled=[bool]$mp.AntivirusEnabled
             RealTimeProtectionEnabled=[bool]$mp.RealTimeProtectionEnabled
             AMServiceEnabled=[bool]$mp.AMServiceEnabled
-            AntivirusSignatureLastUpdated=if ($mp.AntivirusSignatureLastUpdated) { ([datetime]$mp.AntivirusSignatureLastUpdated).ToString('o') } else { '' }
+            AntivirusSignatureLastUpdated=$(if ($mp.AntivirusSignatureLastUpdated) { ([datetime]$mp.AntivirusSignatureLastUpdated).ToString('o') } else { '' })
             QuickScanAge=$mp.QuickScanAge
             Detail='Microsoft Defender status was read successfully.'
         }
