@@ -177,7 +177,7 @@ if (-not $source.Contains("'upgrade' } else { 'install' }")) {
 if (-not $source.Contains("'uninstall'")) {
     throw 'WinGet kaldırma işlemi desteklenmeli.'
 }
-if (-not $source.Contains("if ($action -eq 'uninstall')")) {
+if (-not $source.Contains('if ($action -eq ''uninstall'')')) {
     throw 'WinGet kaldırmada kurulum argümanları kullanılmamalı.'
 }
 
