@@ -453,17 +453,51 @@ function Start-UserPowerShell($scriptText) {
   }
 }
 function Invoke-Apps($req) {
-  $verb = if ($req.verb -eq 'upgrade') { 'upgrade' } else { 'install' }
-  $apps = @(); $manual = @(); $adminCmds = @()
+  $apps = @()
+  $manual = @()
+  $adminCmds = @()
+  $legacyVerb = if ($req.verb -eq 'upgrade') { 'upgrade' } else { 'install' }
+
   foreach ($item in @($req.items)) {
-    if (-not $item) { continue }
+    if ($null -eq $item) { continue }
     $itemName = [string]$item.name
     $itemId = [string]$item.id
     $itemVerb = [string]$item.verb
-    if ($itemVerb -notin @('install','upgrade','uninstall')) { throw "Geçersiz paket işlemi: $itemVerb" }
-    if ($itemId -notmatch '^[A-Za-z0-9][A-Za-z0-9._+:-]{1,}
+    if ([string]::IsNullOrWhiteSpace($itemName) -or [string]::IsNullOrWhiteSpace($itemId)) {
+      throw 'Paket adı veya WinGet kimliği boş olamaz.'
+    }
+    if ($itemVerb -notin @('install', 'upgrade', 'uninstall')) {
+      throw "Geçersiz paket işlemi: $itemVerb"
+    }
+    if ($itemId -notmatch '^[A-Za-z0-9][A-Za-z0-9._+:-]{1,}$') {
+      throw "Geçersiz WinGet paket kimliği: $itemId"
+    }
+    $apps += @{
+      name = $itemName
+      id = $itemId
+      verb = $itemVerb
+      strict = $true
+    }
+  }
 
-  if ($apps) {
+  foreach ($name in @($req.names)) {
+    if ($W.ContainsKey([string]$name)) {
+      $apps += @{
+        name = [string]$name
+        id = [string]$W[$name]
+        verb = $legacyVerb
+        strict = $false
+      }
+    }
+    elseif ($name -eq '.NET Framework 3.5') {
+      $adminCmds += 'dism.exe /Online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart'
+    }
+    else {
+      $manual += [string]$name
+    }
+  }
+
+  if ($apps.Count -gt 0) {
     $json = ConvertTo-Json -InputObject @($apps) -Depth 4 -Compress
     $jsonB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($json))
     $userScript = @'
@@ -484,32 +518,36 @@ if (-not $winget) {
 foreach ($item in $items) {
   Write-Host ''
   Write-Host "=== $($item.name) ($($item.id)) ===" -ForegroundColor Cyan
-  $listOutput = & $winget.Source list --id $item.id -e --accept-source-agreements 2>&1 | Out-String
+  $listOutput = & $winget.Source list --id $item.id -e --accept-source-agreements --disable-interactivity 2>&1 | Out-String
   $listExit = $LASTEXITCODE
   $installed = $listExit -eq 0 -and $listOutput.IndexOf([string]$item.id, [StringComparison]::OrdinalIgnoreCase) -ge 0
-  $action = if ($item.verb -eq 'upgrade' -and $installed) { 'upgrade' } else { 'install' }
+
   if ($item.verb -eq 'uninstall') {
     if (-not $installed) {
       Write-Host 'Paket kurulu görünmüyor; kaldırma atlandı.' -ForegroundColor Yellow
       continue
     }
     $action = 'uninstall'
-    Write-Host 'Kaldırma başlatılıyor.' -ForegroundColor Yellow
-  } elseif ($item.verb -eq 'upgrade' -and -not $installed -and $item.strict) {
-    Write-Host 'Paket kurulu değil; güncelleme atlandı.' -ForegroundColor Yellow
-    continue
-  } elseif ($item.verb -eq 'upgrade' -and -not $installed) {
-    Write-Host 'Kurulu değil; yükleme başlatılıyor.' -ForegroundColor Yellow
-  } elseif ($action -eq 'upgrade') {
-    Write-Host 'Kurulu paket bulundu; güncelleme denetleniyor.' -ForegroundColor Green
-  } else {
-    Write-Host 'Kurulum başlatılıyor.' -ForegroundColor Green
   }
+  elseif ($item.verb -eq 'upgrade') {
+    if (-not $installed -and $item.strict) {
+      Write-Host 'Paket kurulu değil; güncelleme atlandı.' -ForegroundColor Yellow
+      continue
+    }
+    $action = if ($installed) { 'upgrade' } else { 'install' }
+  }
+  else {
+    $action = 'install'
+  }
+
+  Write-Host "İşlem: $action" -ForegroundColor Green
   if ($action -eq 'uninstall') {
     & $winget.Source $action --id $item.id -e --accept-source-agreements --disable-interactivity
-  } else {
+  }
+  else {
     & $winget.Source $action --id $item.id -e --accept-source-agreements --accept-package-agreements --disable-interactivity
   }
+
   if ($LASTEXITCODE -ne 0) {
     Write-Warning "$($item.name) işlemi hata koduyla bitti: $LASTEXITCODE"
   }
@@ -523,15 +561,24 @@ Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
     Start-UserPowerShell $userScript
   }
 
-  if ($adminCmds) { Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($adminCmds -join '; ')" }
-  foreach ($n in $manual) {
-    $url = if ($Site.ContainsKey($n)) { $Site[$n] } else { 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$n official download") }
+  if ($adminCmds.Count -gt 0) {
+    Start-Process powershell.exe -ArgumentList "-NoExit -NoProfile -Command $($adminCmds -join '; ')"
+  }
+
+  foreach ($name in $manual) {
+    $url = if ($Site.ContainsKey($name)) {
+      $Site[$name]
+    } else {
+      'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$name official download")
+    }
     Start-Process explorer.exe -ArgumentList ('"' + $url + '"')
   }
 
   $total = $apps.Count + $adminCmds.Count + $manual.Count
-  $summary = "Toplam $total işlem başlatıldı. WinGet işlemleri normal kullanıcı yetkisiyle çalışır; güncelleme sekmesinde yalnızca kurulu ve güncelleme bulunan paketler işlenir."
-  if ($manual) { $summary += [Environment]::NewLine + "WinGet kataloğunda olmayanlar için indirme sayfası açıldı: $($manual -join ', ')" }
+  $summary = "Toplam $total işlem başlatıldı. WinGet kullanıcı oturumunda yönetici olmayan yetkiyle çalışır."
+  if ($manual.Count -gt 0) {
+    $summary += [Environment]::NewLine + "WinGet kataloğunda olmayanlar için indirme sayfası açıldı: $($manual -join ', ')"
+  }
   $summary
 }
 # Windows'un kendi açılış ölçümü (Görev Yöneticisi eşikleri: CPU süresi ve disk okuması)
