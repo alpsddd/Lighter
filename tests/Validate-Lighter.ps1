@@ -293,6 +293,7 @@ finally {
     }
 }
 
+Import-Module (Join-Path $repoRoot 'Core/Storage.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path $repoRoot 'Core/SystemAnalysis.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path $repoRoot 'Core/Network.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path $repoRoot 'Core/Diagnostics.psm1') -Force -ErrorAction Stop
