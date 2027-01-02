@@ -33,34 +33,11 @@
 </div>
 </div></template>
 <template data-if="{{isApps}}">
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button onClick="{{appTabInstallPick}}" style="padding:6px 16px;border:1px solid var(--line);background:{{appTabInstallBg}};color:{{appTabInstallFg}}">{{appTabInstallText}}</button>
-<button onClick="{{appTabInstalledPick}}" style="padding:6px 16px;border:1px solid var(--line);background:{{appTabInstalledBg}};color:{{appTabInstalledFg}}">{{appTabInstalledText}} ({{installedCount}})</button>
-<button onClick="{{appTabUpdatesPick}}" style="padding:6px 16px;border:1px solid var(--line);background:{{appTabUpdatesBg}};color:{{appTabUpdatesFg}}">{{appTabUpdatesText}} ({{updateCount}})</button>
-</div>
-<template data-if="{{appTabInstall}}">
 <div style="display:flex;gap:6px;flex-wrap:wrap"><template data-for="{{chips}}" data-as="c"><button onClick="{{c.pick}}" style="padding:4px 12px;border:1px solid var(--line);background:{{c.bg}};color:{{c.fg}}">{{c.name}}</button></template></div>
 <div class="ag" style="flex:1;min-height:0;overflow:auto;padding-bottom:12px;animation:{{anim}}">
 <template data-for="{{appGroups}}" data-as="g"><section><button onClick="{{g.fold}}" style="padding:4px 8px;margin:4px 0;font-weight:800;font-size:14px;color:var(--hd)">{{g.name}}</button>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><template data-for="{{g.shown}}" data-as="r"><label class="i card" style="border-color:{{r.bd}};background:{{r.bg}}"><input type="checkbox" checked="{{r.on}}" onChange="{{r.toggle}}" style="position:absolute;opacity:0"><span style="flex:none;width:26px;height:26px;border-radius:9px;background:{{r.hue}};color:#fff;font-weight:800;text-align:center;line-height:26px;position:relative">{{r.l}}<template data-if="{{r.icon}}"><img src="{{r.icon}}" data-alt="{{r.alt}}" alt="" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:26px;height:26px;border-radius:6px;object-fit:contain"></template></span><span style="overflow:hidden;text-overflow:ellipsis;font-weight:600">{{r.t}}</span><span class="tip"><b>{{r.d}}</b><br>{{r.tags}}<br>{{r.lic}}<br>{{r.arch}}</span></label></template></div></section></template></div>
 <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut);font-size:12px">{{umsg}}</span><button onClick="{{appClear}}" style="height:34px;padding:0 14px">{{clearT}}</button><button style="height:34px;padding:0 22px;background:var(--ac);color:var(--on);font-weight:600" onClick="{{doInstall}}">{{install}}</button></div>
-</template>
-<template data-if="{{appTabInstalled}}">
-<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut);font-size:12px">{{appInventoryStatus}}</span><button onClick="{{refreshApps}}" style="height:34px;padding:0 14px;border:1px solid var(--line)">{{refreshAppsText}}</button></div>
-<div class="ag" style="flex:1;min-height:0;overflow:auto;padding-bottom:12px;animation:{{anim}}">
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><template data-for="{{installedApps}}" data-as="r"><label class="i card" style="border-color:{{r.bd}};background:{{r.bg}}"><input type="checkbox" checked="{{r.on}}" onChange="{{r.toggle}}" style="position:absolute;opacity:0"><span style="flex:none;position:relative;width:26px;height:26px;border-radius:9px;background:{{r.hue}};color:#fff;font-weight:800;text-align:center;line-height:26px">{{r.l}}<img src="{{r.icon}}" data-alt="{{r.alt}}" alt="" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:26px;height:26px;border-radius:6px;object-fit:contain;background:var(--solid)"></span><span style="overflow:hidden;text-overflow:ellipsis;font-weight:600">{{r.t}}</span><span class="tip"><b>{{r.t}}</b><br>{{r.id}}<br>{{r.version}}<br>{{r.source}}</span></label></template></div>
-<template data-if="{{installedEmpty}}"><div style="padding:24px;text-align:center;color:var(--mut)">{{emptyInstalled}}</div></template>
-</div>
-<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut);font-size:12px">{{installedSelectionText}}</span><button onClick="{{clearInstalledSelection}}" style="height:34px;padding:0 14px">{{clearT}}</button><button onClick="{{uninstallSelected}}" style="height:34px;padding:0 22px;background:var(--ac);color:var(--on);font-weight:600">{{uninstallText}}</button></div>
-</template>
-<template data-if="{{appTabUpdates}}">
-<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut);font-size:12px">{{appInventoryStatus}}</span><button onClick="{{refreshApps}}" style="height:34px;padding:0 14px;border:1px solid var(--line)">{{refreshAppsText}}</button></div>
-<div class="ag" style="flex:1;min-height:0;overflow:auto;padding-bottom:12px;animation:{{anim}}">
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><template data-for="{{updateApps}}" data-as="r"><label class="i card" style="border-color:{{r.bd}};background:{{r.bg}}"><input type="checkbox" checked="{{r.on}}" onChange="{{r.toggle}}" style="position:absolute;opacity:0"><span style="flex:none;position:relative;width:26px;height:26px;border-radius:9px;background:{{r.hue}};color:#fff;font-weight:800;text-align:center;line-height:26px">{{r.l}}<img src="{{r.icon}}" data-alt="{{r.alt}}" alt="" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:26px;height:26px;border-radius:6px;object-fit:contain;background:var(--solid)"></span><span style="overflow:hidden;text-overflow:ellipsis;font-weight:600">{{r.t}}</span><span class="tip"><b>{{r.t}}</b><br>{{r.id}}<br>{{r.version}} → {{r.available}}<br>{{r.source}}</span></label></template></div>
-<template data-if="{{updatesEmpty}}"><div style="padding:24px;text-align:center;color:var(--mut)">{{emptyUpdates}}</div></template>
-</div>
-<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;color:var(--mut);font-size:12px">{{updateSelectionText}}</span><button onClick="{{clearUpdateSelection}}" style="height:34px;padding:0 14px">{{clearT}}</button><button onClick="{{updateSelected}}" style="height:34px;padding:0 22px;background:var(--ac);color:var(--on);font-weight:600">{{updateSelectedText}}</button></div>
-</template>
 </template>
 <template data-if="{{isNetwork}}">
 <div style="display:flex;align-items:center;gap:12px;flex:none"><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:22px">{{networkTitle}}</h1><div style="font-size:11px;color:var(--mut)">{{networkScannedAt}}</div></div><button onClick="{{refreshNetwork}}" style="height:36px;padding:0 22px;border:1px solid var(--ac)">{{refreshNetworkText}}</button></div>
