@@ -139,6 +139,9 @@ $requiredUiMarkers = @(
     'loadDoctor',
     'loadHistory',
     'doctorTitle',
+    'doctorSummaryText',
+    'doctorGuide',
+    'docActionTitle',
     'historyOpen',
     'toggleHistory',
     'tweakMetadata',
@@ -156,6 +159,15 @@ if ($uiScript -match 'appInventory|loadAppInventory|appTabInstalled|appTabUpdate
     throw 'Uygulamalar tek katalog üzerinden kurulmalı/güncellenmeli; envanter sekmeleri kullanılmamalı.'
 }
 if (-not $html.Contains('data-for="{{appGroups}}"')) { throw 'Tek uygulama kataloğu görünümü bulunamadı.' }
+if ([regex]::Matches($source, '\$logoIndex\s*=\s*@\{').Count -ne 2 -or $source.Contains('Get-ChildItem $logoDir -File | Where-Object')) {
+    throw 'Logo dosyaları sunucu başlarken bir kez indekslenmeli; her istek klasörü yeniden taramamalı.'
+}
+if (-not $html.Contains('loading="lazy"') -or -not $html.Contains('decoding="async"')) {
+    throw 'Uygulama logoları lazy loading ve async decoding kullanmalı.'
+}
+if (-not $html.Contains('{{x.explanation}}') -or -not $html.Contains('{{x.action}}') -or -not $html.Contains('<summary')) {
+    throw 'Doctor sorunları açıklama, çözüm adımı ve kapalı teknik ayrıntılar göstermeli.'
+}
 
 $forbiddenMarkers = @(
     'Get-ChildItem $env:TEMP -Force | Remove-Item',
