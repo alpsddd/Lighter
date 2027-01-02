@@ -547,6 +547,7 @@ class App extends Component {
     v.appTabInstalledBg=v.appTabInstalled?'var(--ac)':'transparent'; v.appTabInstalledFg=v.appTabInstalled?'var(--on)':'var(--fg)';
     v.appTabUpdatesBg=v.appTabUpdates?'var(--ac)':'transparent'; v.appTabUpdatesFg=v.appTabUpdates?'var(--on)':'var(--fg)';
     v.installedCount=installed.length; v.updateCount=updates.length;
+    v.install=T('Kur','Install','Установить')+' ('+installSelected.length+')';
     v.appInventoryStatus=s.appInventoryBusy?T('Uygulamalar taranıyor…','Scanning installed apps…','Сканирование приложений…'):
       (s.appInventoryError?String(s.appInventoryError).split('|')[li]:T('Son tarama: ','Last scan: ','Последняя проверка: ')+(inventory.ScannedAt?new Date(inventory.ScannedAt).toLocaleTimeString(s.lang):T('Henüz taranmadı','Not scanned','Не проверено')));
     v.refreshAppsText=T('Yenile','Refresh','Обновить'); v.refreshApps=()=>this.loadAppInventory();
