@@ -27,7 +27,10 @@ foreach ($relativePath in $sourceFiles) {
     ) | Out-Null
 
     if ($parseErrors.Count -gt 0) {
-        $parseErrors | ForEach-Object { Write-Error $_.Message }
+        foreach ($parseError in $parseErrors) {
+            Write-Host ("Parse error in {0} at line {1}, column {2}: {3}" -f $relativePath, $parseError.Extent.StartLineNumber, $parseError.Extent.StartColumnNumber, $parseError.Message) -ForegroundColor Red
+            if ($parseError.Extent.Text) { Write-Host ("  Code: " + $parseError.Extent.Text) -ForegroundColor Yellow }
+        }
         throw "PowerShell sözdizimi hatası: $relativePath"
     }
     Write-Host "PowerShell OK: $relativePath" -ForegroundColor Green
