@@ -1,4 +1,4 @@
-function Get-LighterDiskHealth {
+﻿function Get-LighterDiskHealth {
   [CmdletBinding()]
   param()
   try { $disks = @(Get-PhysicalDisk -ErrorAction Stop) } catch { return @() }
