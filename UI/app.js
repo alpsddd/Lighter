@@ -411,6 +411,13 @@ groups, q:s.q, type:e => this.setState({q:e.target.value}), search:u[1], rec:u[2
 const TOKEN=location.hash.slice(1);
 const api=async(cmd,body)=>{ const r=await fetch('/api/'+cmd,{method:'POST',headers:{'X-Token':TOKEN},body:JSON.stringify(body||{})}); if(!r.ok) throw new Error(await r.text()); return r.json(); };
 const DOM={'Brave':'brave.com','Edge':'microsoft.com','Zen Browser':'zen-browser.app','Vivaldi':'vivaldi.com','Firefox':'mozilla.org','Helium':'helium.computer','LibreWolf':'librewolf.net','Steam':'store.steampowered.com','Epic Games Launcher':'epicgames.com','Battle.net':'battle.net','EA App':'ea.com','Ubisoft Connect':'ubisoft.com','CurseForge':'curseforge.com','Modrinth':'modrinth.com','HWiNFO':'hwinfo.com','HWMonitor':'cpuid.com','CPU-Z':'cpuid.com','GPU-Z':'techpowerup.com','CrystalDiskMark':'crystalmark.info','CrystalDiskInfo':'crystalmark.info','MSI Afterburner':'msi.com','NVIDIA App':'nvidia.com','AMD Software Adrenalin':'amd.com','Ryzen Master':'amd.com','Cinebench R23':'maxon.net','FurMark':'geeks3d.com','3DMark Demo':'3dmark.com','Prime95':'mersenne.org','AIDA64':'aida64.com','CapFrameX':'capframex.com','Everything':'voidtools.com','WizTree':'diskanalyzer.com','Google Drive':'drive.google.com','Dropbox':'dropbox.com','qBittorrent':'qbittorrent.org','WinRAR':'win-rar.com','7-Zip':'7-zip.org','VLC':'videolan.org','GIMP':'gimp.org','OBS Studio':'obsproject.com','ShareX':'getsharex.com','Audacity':'audacityteam.org','AIMP':'aimp.ru','Discord':'discord.com','Telegram':'telegram.org','WhatsApp Desktop':'whatsapp.com','Zoom':'zoom.us','TeamViewer':'teamviewer.com','AnyDesk':'anydesk.com','TeamSpeak 3':'teamspeak.com','Blender':'blender.org','Claude Desktop':'claude.ai','Claude Code':'claude.ai','Codex':'openai.com','Git':'git-scm.com','GitHub Desktop':'github.com','VS Code':'code.visualstudio.com','Python':'python.org','NodeJS':'nodejs.org','NodeJS LTS':'nodejs.org','Ollama':'ollama.com','LM Studio':'lmstudio.ai','Wireshark':'wireshark.org','Proton VPN':'protonvpn.com','Windhawk':'windhawk.net','AutoHotkey':'autohotkey.com','Rainmeter':'rainmeter.net','Start11':'stardock.com'};
+const resolveAppLogoDomain=(name,id)=>{
+  if(DOM[name]) return DOM[name];
+  const text=(String(name||'')+' '+String(id||'')).toLowerCase();
+  const rules=[[/google|chrome/,'google.com'],[/mozilla|firefox/,'mozilla.org'],[/microsoft|visual studio|\.net runtime|edge/,'microsoft.com'],[/steam|valve/,'steampowered.com'],[/epic games|epicgames/,'epicgames.com'],[/battle\.net|blizzard/,'battle.net'],[/ubisoft/,'ubisoft.com'],[/ea app|electronic arts/,'ea.com'],[/discord/,'discord.com'],[/telegram/,'telegram.org'],[/whatsapp/,'whatsapp.com'],[/spotify/,'spotify.com'],[/nvidia/,'nvidia.com'],[/amd/,'amd.com'],[/adobe/,'adobe.com'],[/riot games|riot client/,'riotgames.com'],[/obs studio/,'obsproject.com'],[/vlc media player/,'videolan.org'],[/7-zip/,'7-zip.org'],[/winrar/,'win-rar.com'],[/python/,'python.org'],[/node\.js|nodejs/,'nodejs.org'],[/git(hub)?/,'github.com'],[/blender/,'blender.org'],[/zoom/,'zoom.us'],[/teamviewer/,'teamviewer.com'],[/anydesk/,'anydesk.com'],[/proton vpn|protonvpn/,'protonvpn.com']];
+  const match=rules.find(([pattern])=>pattern.test(text));
+  return match?match[1]:'';
+};
 Object.assign(DOM,{"Files": "files.community", "Explorer++": "explorerplusplus.com", "Revo Uninstaller": "revouninstaller.com", "Bulk Crap Uninstaller": "bcuninstaller.com", "Internet Download Manager": "internetdownloadmanager.com", "FxSound": "fxsound.com", "Equalizer APO": "sourceforge.net", "Peace Equalizer": "sourceforge.net", "Voicemeeter": "vb-audio.com", "FFmpeg": "ffmpeg.org", "mpv": "mpv.io", "Git Extensions": "gitextensions.github.io", "Notepad++": "notepad-plus-plus.org", "Visual Studio 2022": "visualstudio.microsoft.com", "Display Driver Uninstaller": "wagnardsoft.com", "OpenRGB": "openrgb.org", "NVCleanstall": "techpowerup.com", "ZenTimings": "zentimings.com", "Process Lasso": "bitsum.com", "SCS Killer": "github.com", "NVIDIA Profile Inspector": "github.com", "MacType": "mactype.net", "Advanced IP Scanner": "advanced-ip-scanner.com", "Angry IP Scanner": "angryip.org", "Cloudflare WARP": "cloudflare.com", "NetLimiter": "netlimiter.com", "Twinkle Tray": "twinkletray.com", "EarTrumpet": "eartrumpet.app", "StartAllBack": "startallback.com", "TranslucentTB": "github.com", "PowerToys": "microsoft.com", ".NET Desktop Runtime 10": "microsoft.com", ".NET Desktop Runtime": "microsoft.com", ".NET Runtime": "microsoft.com", ".NET SDK": "microsoft.com", ".NET Framework 3.5": "microsoft.com", "ASP.NET Core Runtime": "microsoft.com", "Visual C++ Redistributable": "microsoft.com", "Edge WebView2 Runtime": "microsoft.com", "Windows SDK": "microsoft.com", "Windows App SDK Runtime": "microsoft.com", "DirectX End-User Runtime": "microsoft.com", "Autoruns": "microsoft.com"});
 let prefs={}; try{ prefs=JSON.parse(localStorage.getItem('lighter')||'{}'); }catch(e){}
 try {
@@ -421,7 +428,7 @@ try {
   }
 } catch(e) { prefs.lang='en'; }
 class App extends Component {
-  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null,appTab:'install',appInventory:null,appInventoryBusy:false,appInventoryError:'',appInstalledSelection:{},appUpdateSelection:{},networkData:null,networkBusy:false,changeHistory:[],tweakMetadata:{}}; }
+  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null,appTab:'install',appInventory:null,appInventoryBusy:false,appInventoryError:'',appInstalledSelection:{},appUpdateSelection:{},networkData:null,networkBusy:false,doctorData:null,doctorBusy:false,historyOpen:false,changeHistory:[],tweakMetadata:{}}; }
   say(title,text,ok){ this.setState({dlg:{title,text,ok}}); }
   async loadTweakMetadata(){
     try{ const d=await api('tweak-metadata'); this.setState({tweakMetadata:d.tweaks||{}}); }
@@ -437,12 +444,17 @@ class App extends Component {
     try{ const d=await api('network'); this.setState({networkData:d,networkBusy:false}); }
     catch(e){ this.setState({networkBusy:false}); this.say(this.T('Ağ testi başarısız','Network test failed','Сбой проверки сети'),String(e.message||e)); }
   }
+  async loadDoctor(){
+    this.setState({doctorBusy:true});
+    try{ const d=await api('doctor'); this.setState({doctorData:d,doctorBusy:false}); }
+    catch(e){ this.setState({doctorBusy:false}); this.say(this.T('Doctor taraması başarısız','Doctor scan failed','Сбой проверки Doctor'),String(e.message||e)); }
+  }
   async loadHistory(){
     try{ const d=await api('history'); this.setState({changeHistory:d.entries||[]}); }
     catch(e){ this.setState({changeHistory:[]}); }
   }
   async run(cmd,body){ this.say('Lighter',this.T('Çalışıyor, lütfen bekle…','Working, please wait…','Выполняется, подождите…'));
-    try{ const r=await api(cmd,body); this.say('Lighter',r.message); return r; }catch(e){ this.say(this.T('Hata','Error','Ошибка'),String(e.message||e)); } }
+    try{ const r=await api(cmd,body); this.say('Lighter',r.message); if(cmd==='apply'||cmd==='undo') await this.loadHistory(); return r; }catch(e){ this.say(this.T('Hata','Error','Ошибка'),String(e.message||e)); } }
   T(...a){ return a[['tr','en','ru'].indexOf(this.state.lang)]; }
   async loadSystem(){
     const d=await api('system'); SYS.length=0;
@@ -531,16 +543,21 @@ class App extends Component {
     const inventory=s.appInventory||{}, installed=Array.isArray(inventory.Installed)?inventory.Installed:[], updates=Array.isArray(inventory.Updates)?inventory.Updates:[];
     const installSelected=Object.keys(s.ap||{}).filter(k=>s.ap[k]);
     const installedSelection=s.appInstalledSelection||{}, updateSelection=s.appUpdateSelection||{};
-    const inventoryRow=(item,selection,setName,index)=>({
-      t:item.Name||item.name||item.Id, id:item.Id||item.id, version:item.Version||item.version||'—',
-      available:item.AvailableVersion||item.availableVersion||'—', source:item.Source||item.source||'WinGet',
-      l:(item.Name||item.name||item.Id||'?').replace('.','')[0],
-      hue:'hsl('+(index*41+205)%360+' 55% 40%)',
-      bd:selection[item.Id||item.id]?'var(--ac)':'var(--line)',
-      bg:selection[item.Id||item.id]?'rgba(0,120,212,.22)':'var(--card)',
-      on:!!selection[item.Id||item.id],
-      toggle:()=>this.setState({[setName]:{...selection,[item.Id||item.id]:!selection[item.Id||item.id]}})
-    });
+    const inventoryRow=(item,selection,setName,index)=>{
+      const name=item.Name||item.name||item.Id||item.id||'Unknown app', id=item.Id||item.id;
+      const domain=resolveAppLogoDomain(name,id);
+      return {
+        t:name, id, version:item.Version||item.version||'—',
+        available:item.AvailableVersion||item.availableVersion||'—', source:item.Source||item.source||'WinGet',
+        l:name.replace('.','')[0], icon:'/logo/'+encodeURIComponent(name),
+        alt:domain?['https://www.google.com/s2/favicons?sz=64&domain='+domain,'https://icons.duckduckgo.com/ip3/'+domain+'.ico','https://'+domain+'/favicon.ico'].join('|'):'',
+        hue:'hsl('+(index*41+205)%360+' 55% 40%)',
+        bd:selection[id]?'var(--ac)':'var(--line)',
+        bg:selection[id]?'rgba(0,120,212,.22)':'var(--card)',
+        on:!!selection[id],
+        toggle:()=>this.setState({[setName]:{...selection,[id]:!selection[id]}})
+      };
+    };
     v.appTabInstall=s.appTab==='install'; v.appTabInstalled=s.appTab==='installed'; v.appTabUpdates=s.appTab==='updates';
     v.appTabInstallText=T('Kur','Install','Установить'); v.appTabInstalledText=T('Kurulu','Installed','Установлено'); v.appTabUpdatesText=T('Güncellemeler','Updates','Обновления');
     v.appTabInstallBg=v.appTabInstall?'var(--ac)':'transparent'; v.appTabInstallFg=v.appTabInstall?'var(--on)':'var(--fg)';
@@ -580,39 +597,72 @@ class App extends Component {
       if(r){this.setState({appUpdateSelection:{}});await this.loadAppInventory();}
     };
 
-    // Network diagnostics are run on demand; no background monitoring service is created.
-    const nd=s.networkData||{}, gt=nd.GatewayTest||{}, it=nd.InternetTest||{}, dt=nd.DnsTest||{};
+    // Detailed network diagnostics are run only when the page is opened or refreshed.
+    const nd=s.networkData||{}, gt=nd.GatewayTest||{}, tests=nd.ConnectivityTests||[], dnsTests=nd.DnsTests||[], dnsServerTests=nd.DnsServerTests||[], https=nd.HttpsTest||{};
     const pingValue=x=>x&&x.AverageMs!=null?x.AverageMs+' ms':T('Yanıt yok','No reply','Нет ответа');
     const pingMeta=x=>!x?T('Varsayılan ağ geçidi bulunamadı','No default gateway found','Шлюз по умолчанию не найден'):
-      x.Received+'/'+x.Sent+T(' yanıt · ',' replies · ',' ответов · ')+x.PacketLossPercent+'% '+T('paket kaybı · jitter ','packet loss · jitter ','потеря пакетов · джиттер ')+(x.JitterMs==null?'—':x.JitterMs+' ms');
+      x.Received+'/'+x.Sent+T(' yanıt · ',' replies · ',' ответов · ')+x.PacketLossPercent+'% '+T('kayıp · jitter ','loss · jitter ','потеря · джиттер ')+(x.JitterMs==null?'—':x.JitterMs+' ms')+T(' · min/ort/maks ',' · min/avg/max ',' · мин/ср/макс ')+(x.MinimumMs==null?'—':x.MinimumMs)+' / '+(x.AverageMs==null?'—':x.AverageMs)+' / '+(x.MaximumMs==null?'—':x.MaximumMs)+' ms';
+    const bytes=x=>x==null?'—':x>=1073741824?(x/1073741824).toFixed(2)+' GB':x>=1048576?(x/1048576).toFixed(1)+' MB':(x/1024).toFixed(1)+' KB';
     v.isNetwork=s.page==='network'; v.nBg=v.isNetwork?'var(--ac)':'transparent'; v.nFg=v.isNetwork?'var(--on)':'var(--fg)';
     v.nName=T('Ağ','Network','Сеть'); v.goNetwork=()=>{this.setState({page:'network',q:'',n:s.n+1});this.loadNetwork();};
-    v.networkTitle=T('Ağ','Network','Сеть'); v.networkNote=nd.Note?String(nd.Note).split('|')[li]:T('Bağlantı, DNS, gecikme ve paket kaybı kontrolleri.','Connection, DNS, latency and packet-loss checks.','Проверка соединения, DNS, задержки и потери пакетов.');
-    v.refreshNetworkText=T('Testleri yenile','Run tests again','Повторить тесты'); v.refreshNetwork=()=>this.loadNetwork();
-    v.networkLoading=T('Ağ testleri çalıştırılıyor…','Running network tests…','Выполняются сетевые тесты…');
+    v.networkTitle=T('Ağ tanılama','Network diagnostics','Диагностика сети'); v.httpsTitle=T('HTTPS bağlantısı','HTTPS connectivity','Подключение HTTPS'); v.wifiTitle='Wi‑Fi'; v.reachabilityTitle=T('İnternet erişimi · ICMP + TCP 443','Internet reachability · ICMP + TCP 443','Доступ в интернет · ICMP + TCP 443'); v.dnsTestsTitle=T('DNS çözümleme','DNS resolution','Разрешение DNS'); v.dnsServersTitle=T('Yapılandırılmış DNS sunucuları','Configured DNS servers','Настроенные DNS-серверы'); v.routesTitle=T('Varsayılan rotalar','Default routes','Маршруты по умолчанию'); v.profilesTitle=T('Ağ profilleri','Network profiles','Сетевые профили'); v.proxyTitle=T('Proxy yapılandırması','Proxy configuration','Настройка прокси'); v.firewallTitle=T('Güvenlik duvarı profilleri','Firewall profiles','Профили брандмауэра'); v.noDnsServersText=T('Etkin bağdaştırıcılardan DNS sunucusu alınamadı.','No DNS server address was reported by active adapters.','Активные адаптеры не сообщили DNS-серверы.'); v.noRoutesText=T('Windows varsayılan rota döndürmedi.','Windows returned no default route.','Windows не вернула маршрут по умолчанию.'); v.networkNote=nd.Note?String(nd.Note).split('|')[li]:T('Bağdaştırıcılar, rotalar, DNS, TCP/HTTPS erişimi, güvenlik duvarı ve gecikme ölçümleri.','Adapters, routes, DNS, TCP/HTTPS reachability, firewall and latency checks.','Адаптеры, маршруты, DNS, TCP/HTTPS, брандмауэр и задержка.');
+    v.refreshNetworkText=T('Tüm testleri yenile','Refresh all tests','Повторить все проверки'); v.refreshNetwork=()=>this.loadNetwork();
+    v.networkLoading=T('Ağ tanılaması çalışıyor…','Running network diagnostics…','Выполняется диагностика сети…');
     v.networkBusy=!!s.networkBusy; v.networkReady=!!s.networkData&&!s.networkBusy;
-    v.adapterTitle=T('Bağdaştırıcılar','Adapters','Адаптеры');
-    v.networkAdapters=(nd.Adapters||[]).map(a=>({name:a.Name,description:a.Description,speed:a.LinkSpeed,ip:a.IPv4,gateway:a.Gateway,dns:(a.DnsServers||[]).join(', ')}));
-    v.noAdapters=v.networkAdapters.length===0; v.noAdaptersText=T('Etkin ağ bağdaştırıcısı bulunamadı.','No active network adapters were found.','Активные сетевые адаптеры не найдены.');
-    v.gatewayTitle=T('Yerel ağ geçidi ping','Local gateway ping','Ping локального шлюза');
-    v.gatewayAverage=pingValue(gt); v.gatewayMeta=pingMeta(gt);
-    v.internetTitle=T('İnternet hedefi ping (1.1.1.1)','Internet target ping (1.1.1.1)','Ping интернет-узла (1.1.1.1)');
-    v.internetAverage=pingValue(it); v.internetMeta=pingMeta(it);
-    v.dnsTitle=T('DNS çözümleme','DNS resolution','Разрешение DNS');
-    v.dnsTime=dt.ElapsedMs==null?'—':dt.ElapsedMs+' ms';
-    v.dnsMeta=(dt.Success?T('Başarılı','Successful','Успешно'):T('Başarısız','Failed','Не удалось'))+' · '+(dt.Detail?String(dt.Detail).split('|')[li]:dt.Host||'example.com');
+    v.adapterTitle=T('Ağ bağdaştırıcıları','Network adapters','Сетевые адаптеры');
+    v.networkAdapters=(nd.Adapters||[]).map(a=>({name:a.Name,description:a.Description,speed:a.LinkSpeed,status:a.Status,mac:a.MacAddress,index:a.InterfaceIndex,media:a.MediaType,ip4:a.IPv4,ip6:a.IPv6,gateway:a.Gateway,dns:(a.DnsServers||[]).join(', '),suffix:a.DnsSuffix,dhcp4:a.DhcpIPv4,dhcp6:a.DhcpIPv6,rx:bytes(a.ReceivedBytes),tx:bytes(a.SentBytes),rxErrors:a.ReceivedErrors,txErrors:a.SentErrors,rxDiscard:a.ReceivedDiscarded,txDiscard:a.SentDiscarded}));
+    v.noAdapters=v.networkAdapters.length===0; v.noAdaptersText=T('Ağ yapılandırması okunamadı veya etkin arayüz bulunamadı.','No configured or active network adapters were found.','Активные сетевые адаптеры не найдены.');
+    v.gatewayTitle=T('Varsayılan ağ geçidi','Default gateway','Шлюз по умолчанию'); v.gatewayName=nd.DefaultGateway||'—'; v.gatewayAverage=pingValue(gt); v.gatewayMeta=pingMeta(gt);
+    v.connectivityTests=tests.map(x=>({name:x.Name,address:x.Address,ping:pingValue(x.Ping),pingMeta:pingMeta(x.Ping),tcp:x.Tcp443&&x.Tcp443.Success?T('TCP 443 erişilebilir','TCP 443 reachable','TCP 443 доступен'):T('TCP 443 başarısız','TCP 443 failed','Ошибка TCP 443'),tcpTime:x.Tcp443&&x.Tcp443.ElapsedMs!=null?x.Tcp443.ElapsedMs+' ms':'—',tcpDetail:x.Tcp443&&x.Tcp443.Detail?String(x.Tcp443.Detail).split('|')[li]:''}));
+    v.networkProfiles=(nd.Profiles||[]).map(x=>({name:x.Name,alias:x.InterfaceAlias,category:x.NetworkCategory,ipv4:x.IPv4Connectivity,ipv6:x.IPv6Connectivity}));
+    v.defaultRoutes=(nd.DefaultRoutes||[]).map(x=>({family:x.Family,alias:x.InterfaceAlias,nextHop:x.NextHop,metric:x.RouteMetric}));
+    v.dnsTests=dnsTests.map(x=>({host:x.Host,success:!!x.Success,time:x.ElapsedMs==null?'—':x.ElapsedMs+' ms',detail:x.Detail?String(x.Detail).split('|')[li]:'',server:x.Server||T('Sistem DNS','System DNS','Системный DNS')}));
+    v.dnsServerTests=dnsServerTests.map(x=>({host:x.Host,server:x.Server,success:!!x.Success,time:x.ElapsedMs==null?'—':x.ElapsedMs+' ms',detail:x.Detail?String(x.Detail).split('|')[li]:''})); v.noDnsServerTests=dnsServerTests.length===0; v.noDefaultRoutes=!(nd.DefaultRoutes||[]).length;
+    v.httpsStatus=https.Success?T('Bağlantı başarılı','Connection succeeded','Соединение установлено'):T('Bağlantı başarısız','Connection failed','Ошибка соединения'); v.httpsTime=https.ElapsedMs==null?'—':https.ElapsedMs+' ms'; v.httpsCode=https.StatusCode||'—'; v.httpsDetail=https.Detail?String(https.Detail).split('|')[li]:'';
+    v.wifiSummary=nd.WifiSummary||T('Wi-Fi ayrıntısı alınamadı veya Wi-Fi bağlantısı kullanılmıyor.','Wi-Fi details unavailable or Wi-Fi is not in use.','Данные Wi-Fi недоступны или Wi-Fi не используется.');
+    const proxy=nd.Proxy||{}; v.proxyRows=[{k:T('WinHTTP proxy','WinHTTP proxy','Прокси WinHTTP'),v:proxy.WinHttp||'—'},{k:T('Kullanıcı proxy','User proxy','Прокси пользователя'),v:proxy.UserProxyEnabled?proxy.UserProxyServer:T('Kapalı','Off','Отключено')},{k:T('Otomatik yapılandırma','Auto config','Автонастройка'),v:proxy.AutoConfigUrl||'—'}];
+    v.firewallProfiles=(nd.FirewallProfiles||[]).map(x=>({name:x.Name,status:x.Enabled?T('Açık','Enabled','Включён'):T('Kapalı','Disabled','Отключён'),enabled:!!x.Enabled,inbound:x.DefaultInboundAction,outbound:x.DefaultOutboundAction}));
+    v.networkScannedAt=nd.ScannedAt?new Date(nd.ScannedAt).toLocaleString(s.lang):'—';
 
-    // Change history stays inside Windows Optimization alongside the existing undo controls.
-    v.goOpt=()=>{this.setState({page:'opt',q:'',n:s.n+1});this.loadHistory();};
+    // Dedicated read-only Doctor diagnostics page.
+    const dd=s.doctorData||{}, ds=dd.Summary||{}, dsys=dd.System||{};
+    v.isDoctor=s.page==='doctor'; v.docBg=v.isDoctor?'var(--ac)':'transparent'; v.docFg=v.isDoctor?'var(--on)':'var(--fg)';
+    v.docName='Lighter Doctor'; v.goDoctor=()=>{this.setState({page:'doctor',q:'',n:s.n+1});this.loadDoctor();};
+    v.doctorTitle='Lighter Doctor'; v.docSystemTitle=T('Sistem özeti','System snapshot','Состояние системы'); v.docChecksTitle=T('Kontroller','Checks','Проверки'); v.docSecurityTitle=T('Güvenlik durumu','Security status','Состояние безопасности'); v.docFindingsTitle=T('Bulgular ve öneriler','Findings and recommendations','Результаты и рекомендации'); v.docDriversTitle=T('Sürücü / aygıt hataları','Driver / device errors','Ошибки драйверов и устройств'); v.docEventsTitle=T('Son 7 günün olay kayıtları','Recent event log groups (7 days)','События за последние 7 дней'); v.docServicesTitle=T('Temel Windows servisleri','Core Windows services','Основные службы Windows'); v.docDisksTitle=T('Disk sağlığı ve güvenilirlik','Disk health / reliability','Состояние и надёжность дисков'); v.docVolumesTitle=T('Disk alanı','Disk space','Место на дисках'); v.noDoctorDrivers=T('Aygıt yöneticisi hata kodu bildirmedi.','No Plug and Play device errors were reported.','Ошибок устройств Plug and Play не обнаружено.'); v.noDoctorEvents=T('Seçilen kayıtlarda eşleşen olay yok.','No matching event records were found.','Совпадающих событий не найдено.'); v.noDoctorDisks=T('Windows fiziksel disk güvenilirlik verisi döndürmedi.','Windows returned no physical-disk reliability data.','Windows не вернула данные о надёжности физических дисков.'); v.noDoctorVolumes=T('Disk bölümü bilgisi alınamadı.','Disk volume data unavailable.','Данные о дисках недоступны.'); v.doctorBusy=!!s.doctorBusy; v.doctorReady=!!s.doctorData&&!s.doctorBusy;
+    v.doctorLoading=T('Sistem, sürücüler, diskler, güvenlik ve olay kayıtları inceleniyor…','Checking system, drivers, disks, security and event logs…','Проверка системы, драйверов, дисков, безопасности и журналов…');
+    v.doctorNote=dd.Note?String(dd.Note).split('|')[li]:T('Salt okunur tanılama. Hiçbir ayarı değiştirmez veya otomatik onarım yapmaz.','Read-only diagnostics. No settings are changed and no repairs are run.','Диагностика только для чтения. Настройки не меняются, ремонт не запускается.');
+    v.doctorRefreshText=T('Yeniden tara','Scan again','Повторить сканирование'); v.doctorRefresh=()=>this.loadDoctor();
+    v.doctorScannedAt=dd.ScannedAt?new Date(dd.ScannedAt).toLocaleString(s.lang):'—';
+    v.doctorStats=[{k:T('Kritik','Critical','Критические'),v:ds.Critical||0,c:'#e5484d'},{k:T('Uyarı','Warnings','Предупреждения'),v:ds.Warning||0,c:'var(--warn)'},{k:T('Bilgi','Info','Информация'),v:ds.Info||0,c:'var(--hd)'},{k:T('Sürücü sorunu','Driver issues','Проблемы драйверов'),v:ds.Drivers||0,c:'var(--mut)'}];
+    const severityText=x=>x==='critical'?T('Kritik','Critical','Критично'):x==='warning'?T('Uyarı','Warning','Предупреждение'):x==='success'?T('Temiz','Clear','Нет проблем'):T('Bilgi','Info','Информация');
+    const severityColor=x=>x==='critical'?'#e5484d':x==='warning'?'var(--warn)':x==='success'?'#16a34a':'var(--hd)';
+    v.doctorFindings=(dd.Findings||[]).map(x=>({severity:severityText(x.Severity),color:severityColor(x.Severity),category:x.Category,title:x.Title,evidence:x.Evidence,recommendation:x.Recommendation}));
+    v.doctorChecks=(dd.Checks||[]).map(x=>({name:x.Name,status:severityText(x.Status),color:severityColor(x.Status),value:x.Value}));
+    v.doctorDrivers=(dd.DriverIssues||[]).map(x=>({name:x.Name,manufacturer:x.Manufacturer,cls:x.Class,code:x.ErrorCode,description:x.Description,instance:x.InstanceId})); v.noDoctorDriverIssues=v.doctorDrivers.length===0;
+    v.doctorEvents=(dd.EventGroups||[]).map(x=>({category:x.Category,provider:x.Provider,id:x.Id,count:x.Count,seen:x.LastSeen?new Date(x.LastSeen).toLocaleString(s.lang):'—',message:x.Message,severity:severityText(x.Severity),color:severityColor(x.Severity)})); v.noDoctorEventGroups=v.doctorEvents.length===0;
+    v.doctorServices=(dd.Services||[]).map(x=>({name:x.Name,purpose:x.Purpose,status:x.Status,required:x.Required}));
+    v.doctorDisks=(dd.Disks||[]).map(x=>({name:x.FriendlyName,model:x.Model,bus:x.BusType,media:x.MediaType,health:x.HealthStatus,size:x.SizeGB+' GB',temp:x.TemperatureC==null?'—':x.TemperatureC+' °C',wear:x.WearPercent==null?'—':x.WearPercent+'%',hours:x.PowerOnHours==null?'—':x.PowerOnHours+' h',errors:x.ReadErrorsUncorrected==null&&x.WriteErrorsUncorrected==null?'—':(x.ReadErrorsUncorrected??'—')+' / '+(x.WriteErrorsUncorrected??'—')})); v.noDoctorDiskData=v.doctorDisks.length===0;
+    v.doctorVolumes=(dsys.Volumes||[]).map(x=>({drive:x.Drive,size:x.SizeGB+' GB',free:x.FreeGB+' GB',percent:x.FreePercent+'%'})); v.noDoctorVolumeData=v.doctorVolumes.length===0;
+    v.doctorSystemRows=[{k:'Windows',v:[dsys.Windows,dsys.Version,'build '+dsys.Build].filter(Boolean).join(' · ')||'—'},{k:T('CPU kullanımı','CPU load','Загрузка CPU'),v:dsys.CpuLoadPercent==null?'—':dsys.CpuLoadPercent+'%'},{k:T('RAM kullanımı','RAM usage','Использование ОЗУ'),v:dsys.MemoryUsedPercent==null?'—':dsys.MemoryUsedPercent+'% ('+dsys.MemoryFreeGB+' GB '+T('boş','free','свободно')+')'},{k:T('Çalışma süresi','Uptime','Время работы'),v:dsys.UptimeHours==null?'—':dsys.UptimeHours+' h'}];
+    v.doctorFirewall=(dd.FirewallProfiles||[]).map(x=>({name:x.Name,status:x.Enabled?T('Açık','Enabled','Включён'):T('Kapalı','Disabled','Отключён')}));
+    v.doctorDefender=dd.Defender&&dd.Defender.Available?(T('Antivirüs: ','Antivirus: ','Антивирус: ')+dd.Defender.AntivirusEnabled+' · '+T('Gerçek zamanlı koruma: ','Real-time protection: ','Защита в реальном времени: ')+dd.Defender.RealTimeProtectionEnabled):T('Microsoft Defender durumu okunamadı. Başka antivirüs kullanılıyor olabilir.','Microsoft Defender status unavailable; another antivirus may be active.','Статус Microsoft Defender недоступен; возможно, активен другой антивирус.');
+    v.doctorTpm=dd.Tpm&&dd.Tpm.Present?T('Mevcut · Hazır: ','Present · Ready: ','Есть · Готов: ')+dd.Tpm.Ready:T('TPM yok veya firmware üzerinden okunamadı.','TPM absent or not exposed by firmware.','TPM отсутствует или недоступен из прошивки.');
+    v.doctorSecureBoot=dd.SecureBoot==null?T('Desteklenmiyor veya okunamadı','Unsupported or unavailable','Не поддерживается или недоступен'):(dd.SecureBoot?T('Açık','Enabled','Включён'):T('Kapalı','Disabled','Выключен'));
+
+    // Change history opens as a compact side drawer; it no longer consumes the tweak grid height.
+    v.goOpt=()=>{this.setState({page:'opt',q:'',n:s.n+1,historyOpen:false});this.loadHistory();};
     v.historyTitle=T('Uygulanan değişiklikler','Applied changes','Применённые изменения');
+    v.historyButton=T('Geçmiş','History','История'); v.toggleHistory=()=>{this.setState({historyOpen:!s.historyOpen});if(!s.historyOpen)this.loadHistory();};
+    v.historyOpen=!!s.historyOpen; v.closeHistory=()=>this.setState({historyOpen:false});
     v.refreshHistoryText=T('Yenile','Refresh','Обновить'); v.refreshHistory=()=>this.loadHistory();
-    v.historyRows=(s.changeHistory||[]).slice(0,12).map(item=>({
+    v.historyRows=(s.changeHistory||[]).slice(0,30).map(item=>({
       name:item.Name,
       action:item.Action==='applied'?T('Uygulandı','Applied','Применено'):item.Action==='restored'?T('Geri alındı','Restored','Отменено'):T('Başarısız','Failed','Ошибка'),
-      time:item.Timestamp?new Date(item.Timestamp).toLocaleTimeString(s.lang,{hour:'2-digit',minute:'2-digit'}):''
+      time:item.Timestamp?new Date(item.Timestamp).toLocaleString(s.lang,{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}):'',
+      detail:item.Details||''
     }));
     v.historyEmpty=v.historyRows.length===0;
-    v.historyEmptyText=T('Henüz değişiklik kaydı yok. Uygulamalar burada görünecek.','No changes have been recorded yet. Changes will appear here after applying a tweak.','История пока пуста. Записи появятся после применения настроек.');
+    v.historyEmptyText=T('Henüz değişiklik kaydı yok. Ayar uygulandığında burada görünecek.','No changes recorded yet. Applied tweaks will appear here.','Записей пока нет. Применённые настройки появятся здесь.');
 
     return v;
   }

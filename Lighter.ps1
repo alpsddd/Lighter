@@ -875,6 +875,7 @@ while ($true) {
         '/api/channels' { Get-Channels $req.ids }
         '/api/system' { Get-System }
         '/api/network' { Get-LighterNetworkDiagnostics }
+        '/api/doctor' { Get-LighterDoctor }
         '/api/apps-state' { Get-LighterAppInventory }
         '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
         '/api/tweak-metadata' {
@@ -1191,6 +1192,7 @@ while ($true) {
         '/api/channels' { Get-Channels $req.ids }
         '/api/system' { Get-System }
         '/api/network' { Get-LighterNetworkDiagnostics }
+        '/api/doctor' { Get-LighterDoctor }
         '/api/apps-state' { Get-LighterAppInventory }
         '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
         '/api/apply' { @{ message = Invoke-Tweaks $req $false } }
