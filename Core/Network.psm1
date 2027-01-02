@@ -1,4 +1,4 @@
-function Get-LighterPingSummary {
+﻿function Get-LighterPingSummary {
   param([Parameter(Mandatory=$true)][string]$Target,[int]$Count=5,[int]$TimeoutMs=1200)
   $samples = New-Object System.Collections.Generic.List[double]
   $sent = 0
