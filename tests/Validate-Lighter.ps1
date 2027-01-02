@@ -46,8 +46,8 @@ $readmeText = Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8
 if ($readmeText -match '(?im)lighter-9me\.pages\.dev|irm\s+https?://[^\r\n]+\|\s*iex' -or $readmeText.Contains('Lighter Doctor')) {
     throw 'README eski kurulum komutunu veya kaldirilmasi istenen Doctor markalamasini icermemeli.'
 }
-if (-not $readmeText.Contains('irm "https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1" | iex') -or -not $readmeText.Contains('[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12')) {
-    throw 'README eski ve kısa GitHub irm kurulum komutunu kullanmalı.'
+if (-not $readmeText.Contains('irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex')) {
+    throw 'README tek satırlık GitHub irm kurulum komutunu kullanmalı.'
 }
 
 $mainPath = Join-Path $repoRoot 'Lighter.ps1'
