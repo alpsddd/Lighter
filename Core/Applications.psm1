@@ -78,4 +78,4 @@ function Get-LighterAppInventory {
   [pscustomobject]@{ Installed=$installed; Updates=$updates; Error=$errorText; ScannedAt=(Get-Date).ToString('o') }
 }
 
-Export-ModuleMember -Function Get-LighterAppInventory
+Export-ModuleMember -Function Get-LighterAppInventory, ConvertFrom-LighterWingetTable
