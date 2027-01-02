@@ -135,7 +135,7 @@ function Get-LighterDoctor {
             }
             $driverIssues.Add($entry)
             $severity = if ($code -in @(10,12,28,31,37,39,52)) { 'warning' } else { 'info' }
-            Add-LighterDoctorFinding -List $findings -Severity $severity -Category 'Drivers' -Title 'Device or driver issue' -Evidence ("{0} · code {1}: {2}" -f $entry.Name,$code,$description) -Recommendation 'Open Device Manager, inspect the affected device and use the hardware manufacturer’s signed driver if an update or reinstall is needed.'
+            Add-LighterDoctorFinding -List $findings -Severity $severity -Category 'Drivers' -Title 'Device or driver issue' -Evidence ("{0} · code {1}: {2}" -f $entry.Name,$code,$description) -Recommendation 'Open Device Manager, inspect the affected device and use the hardware manufacturer-provided signed driver if an update or reinstall is needed.'
             if ($driverIssues.Count -ge 40) { break }
         }
     } catch {
@@ -187,7 +187,7 @@ function Get-LighterDoctor {
                 $evidence = "{0} · Event ID {1} · {2} record(s) in 7 days · {3}" -f $eventRow.Provider,$eventId,$group.Count,$first.TimeCreated.ToString('g')
                 if ($message) { $evidence += " · " + $message }
                 $recommendation = 'Review the event details and check whether the issue repeats. A single event does not always indicate a current fault.'
-                if ($spec.Category -eq 'Storage') { $recommendation = 'Back up important files and check drive connections and the manufacturer’s drive-health utility if these events repeat.' }
+                if ($spec.Category -eq 'Storage') { $recommendation = 'Back up important files and check drive connections and the manufacturer drive-health utility if these events repeat.' }
                 elseif ($spec.Category -eq 'Hardware') { $recommendation = 'Check system stability, temperatures and hardware/driver updates; repeated WHEA events deserve attention.' }
                 elseif ($spec.Category -eq 'Power') { $recommendation = 'Review power, thermal and system stability around the recorded time.' }
                 elseif ($spec.Category -eq 'Applications') { $recommendation = 'Update or repair the affected application; check its vendor support notes if crashes repeat.' }
@@ -212,7 +212,7 @@ function Get-LighterDoctor {
         if ($null -ne $disk.WriteErrorsUncorrected -and [double]$disk.WriteErrorsUncorrected -gt 0) { $uncorrected=$true; $issues.Add('Uncorrected write errors reported') }
         if ($issues.Count -gt 0) {
             $severity = if ($disk.HealthStatus -match 'Unhealthy' -or $uncorrected) { 'critical' } else { 'warning' }
-            Add-LighterDoctorFinding -List $findings -Severity $severity -Category 'Storage' -Title 'Disk health data needs review' -Evidence ("{0} · {1}" -f $disk.FriendlyName,($issues -join ', ')) -Recommendation 'Back up important files and run the drive manufacturer’s health check. Reliability counters may be unavailable on some storage controllers.'
+            Add-LighterDoctorFinding -List $findings -Severity $severity -Category 'Storage' -Title 'Disk health data needs review' -Evidence ("{0} · {1}" -f $disk.FriendlyName,($issues -join ', ')) -Recommendation 'Back up important files and run the drive manufacturer health check. Reliability counters may be unavailable on some storage controllers.'
         }
     }
 
