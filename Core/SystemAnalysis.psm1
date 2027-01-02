@@ -22,7 +22,7 @@ function Get-LighterSystemAnalysis([object[]]$StartupItems = @()) {
   $net = foreach ($n in Get-NetAdapter -Physical | Where-Object Status -eq 'Up') { Row $n.Name $n.LinkSpeed }
   $sb = try { if (Confirm-SecureBootUEFI) { 'On' } else { 'Off' } } catch { '-' }
   $tpm = try { (Get-Tpm).TpmPresent } catch { '-' }
-  $bad = @(Get-CimInstance Win32_PnPEntity | Where-Object ConfigManagerErrorCode -ne 0)
+  $bad = @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.ConfigManagerErrorCode -and $_.ConfigManagerErrorCode -notin @(0, 22) })
   $missing = @(foreach ($d in $bad | Select-Object -First 5) { Row 'Sürücü sorunu|Driver problem|Проблема драйвера' $d.Name })
   $vcChecks = @(
     @{ Name = 'Visual C++ 2015–2022 (v14) x64'; Path = 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' },
