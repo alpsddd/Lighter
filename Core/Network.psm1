@@ -66,7 +66,7 @@ function Get-LighterNetworkDiagnostics {
 
   [pscustomobject]@{
     ScannedAt=(Get-Date).ToString('o')
-    Adapters=@($adapters)
+    Adapters=$adapters.ToArray()
     DefaultGateway=$gateway
     GatewayTest=$gatewayTest
     InternetTest=$internetTest
