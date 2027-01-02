@@ -22,7 +22,7 @@ if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 }
 $dir = Join-Path $env:LOCALAPPDATA 'Lighter'; New-Item $dir -ItemType Directory -Force | Out-Null
 $coreDir = Join-Path $PSScriptRoot 'Core'
-foreach ($moduleName in @('Storage.psm1','Diagnostics.psm1','SystemAnalysis.psm1','Network.psm1','Applications.psm1','ChangeHistory.psm1')) {
+foreach ($moduleName in @('Storage.psm1','Diagnostics.psm1','SystemAnalysis.psm1','Network.psm1','ChangeHistory.psm1')) {
   $modulePath = Join-Path $coreDir $moduleName
   if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) { throw "Lighter modülü bulunamadı: $moduleName" }
   Import-Module -Name $modulePath -Force -ErrorAction Stop
@@ -876,7 +876,6 @@ while ($true) {
         '/api/system' { Get-System }
         '/api/network' { Get-LighterNetworkDiagnostics }
         '/api/doctor' { Get-LighterDoctor }
-        '/api/apps-state' { Get-LighterAppInventory }
         '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
         '/api/tweak-metadata' {
           $metadataPath = Join-Path (Join-Path $PSScriptRoot 'Data') 'tweak-metadata.json'
@@ -1193,7 +1192,6 @@ while ($true) {
         '/api/system' { Get-System }
         '/api/network' { Get-LighterNetworkDiagnostics }
         '/api/doctor' { Get-LighterDoctor }
-        '/api/apps-state' { Get-LighterAppInventory }
         '/api/history' { @{ entries = @(Get-LighterChangeHistory -Limit 30) } }
         '/api/apply' { @{ message = Invoke-Tweaks $req $false } }
         '/api/undo' { @{ message = Invoke-Tweaks $req $true } }
