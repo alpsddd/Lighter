@@ -54,7 +54,7 @@ The command downloads Lighter's launcher from GitHub. The launcher stages the ap
 <details>
   <summary>Run manually from the ZIP archive</summary>
 
-  Download the repository as a ZIP file and extract it completely to a folder. Then run `Lighter.cmd`. Keep `Lighter.ps1` and the `logolar` folder in the same directory.
+  Download the repository as a ZIP file and extract the entire archive. Keep the `Core`, `UI`, and `Data` folders together with `Lighter.ps1` and `Lighter.cmd`, then run `Lighter.cmd`. Do not move the launcher script out of the extracted project folder.
 </details>
 
 ## The Lighter approach
