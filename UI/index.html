@@ -70,8 +70,8 @@
 <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:0 2px 14px">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
 <section class="box"><b style="display:block;margin-bottom:6px">{{gatewayTitle}}</b><div style="font-size:19px;font-weight:800">{{gatewayName}}</div><div style="font-size:13px;color:var(--hd);margin-top:4px">{{gatewayAverage}}</div><div style="font-size:11px;color:var(--mut)">{{gatewayMeta}}</div></section>
-<section class="box"><b style="display:block;margin-bottom:6px">HTTPS / Microsoft connectivity</b><div style="font-size:19px;font-weight:800">{{httpsStatus}}</div><div style="font-size:12px;color:var(--mut)">{{httpsTime}} · HTTP {{httpsCode}}</div><div style="font-size:11px;color:var(--mut)">{{httpsDetail}}</div></section>
-<section class="box"><b style="display:block;margin-bottom:6px">Wi‑Fi</b><div style="font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{wifiSummary}}</div></section>
+<section class="box"><b style="display:block;margin-bottom:6px">{{httpsTitle}}</b><div style="font-size:19px;font-weight:800">{{httpsStatus}}</div><div style="font-size:12px;color:var(--mut)">{{httpsTime}} · HTTP {{httpsCode}}</div><div style="font-size:11px;color:var(--mut)">{{httpsDetail}}</div></section>
+<section class="box"><b style="display:block;margin-bottom:6px">{{wifiTitle}}</b><div style="font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{wifiSummary}}</div></section>
 </div>
 <section class="box"><b style="display:block;margin-bottom:8px">{{adapterTitle}}</b>
 <template data-for="{{networkAdapters}}" data-as="a"><div style="padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px">
@@ -84,27 +84,27 @@
 </div></template>
 <template data-if="{{noAdapters}}"><div style="color:var(--mut)">{{noAdaptersText}}</div></template></section>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px">
-<section class="box"><b style="display:block;margin-bottom:8px">Internet reachability · ICMP + TCP 443</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{reachabilityTitle}}</b>
 <template data-for="{{connectivityTests}}" data-as="x"><div style="padding:8px 0;border-top:1px solid var(--line)"><b>{{x.name}} · {{x.address}}</b><div style="font-size:12px;margin-top:4px">{{x.ping}} · {{x.pingMeta}}</div><div style="font-size:12px;color:var(--hd);margin-top:3px">{{x.tcp}} · {{x.tcpTime}}</div><div style="font-size:11px;color:var(--mut)">{{x.tcpDetail}}</div></div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">DNS resolution</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{dnsTestsTitle}}</b>
 <template data-for="{{dnsTests}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px"><div style="flex:1;min-width:0"><b>{{x.host}}</b><div style="font-size:11px;color:var(--mut)">{{x.server}} · {{x.detail}}</div></div><span style="font-size:12px;white-space:nowrap;color:var(--hd)">{{x.success}} · {{x.time}}</span></div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Configured DNS server checks</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{dnsServersTitle}}</b>
 <template data-for="{{dnsServerTests}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px"><div style="flex:1"><b>{{x.server}}</b><div style="font-size:11px;color:var(--mut)">{{x.detail}}</div></div><span style="font-size:12px;white-space:nowrap">{{x.success}} · {{x.time}}</span></div></template>
-<template data-if="{{!dnsServerTests.length}}"><div style="color:var(--mut);font-size:12px">No DNS server address was reported by the active adapters.</div></template>
+<template data-if="{{noDnsServerTests}}"><div style="color:var(--mut);font-size:12px">{{noDnsServersText}}</div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Default routes</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{routesTitle}}</b>
 <template data-for="{{defaultRoutes}}" data-as="r"><div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px">{{r.family}} · {{r.alias}} · next hop {{r.nextHop}} · metric {{r.metric}}</div></template>
-<template data-if="{{!defaultRoutes.length}}"><div style="color:var(--mut);font-size:12px">No default route was returned by Windows.</div></template>
+<template data-if="{{noDefaultRoutes}}"><div style="color:var(--mut);font-size:12px">{{noRoutesText}}</div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Network profiles</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{profilesTitle}}</b>
 <template data-for="{{networkProfiles}}" data-as="p"><div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px"><b>{{p.name}}</b> · {{p.alias}} · {{p.category}}<div style="color:var(--mut)">IPv4 {{p.ipv4}} · IPv6 {{p.ipv6}}</div></div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Proxy configuration</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{proxyTitle}}</b>
 <template data-for="{{proxyRows}}" data-as="p"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px"><span style="color:var(--mut);flex:0 0 120px">{{p.k}}</span><span style="overflow-wrap:anywhere">{{p.v}}</span></div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Firewall profiles</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{firewallTitle}}</b>
 <template data-for="{{firewallProfiles}}" data-as="p"><div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px">{{p.name}} · {{p.status}} · inbound {{p.inbound}} · outbound {{p.outbound}}</div></template>
 </section>
 </div></div>
@@ -118,25 +118,25 @@
 <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:0 2px 14px">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"><template data-for="{{doctorStats}}" data-as="x"><section class="box"><span style="color:var(--mut);font-size:12px">{{x.k}}</span><b style="display:block;font-size:26px;color:{{x.c}}">{{x.v}}</b></section></template></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">
-<section class="box"><b style="display:block;margin-bottom:8px">System snapshot</b><template data-for="{{doctorSystemRows}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><span style="color:var(--mut);flex:0 0 115px">{{x.k}}</span><span style="overflow-wrap:anywhere">{{x.v}}</span></div></template></section>
-<section class="box"><b style="display:block;margin-bottom:8px">Checks</b><template data-for="{{doctorChecks}}" data-as="x"><div style="padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:12px"><b style="width:8px;height:8px;border-radius:50%;background:{{x.color}};flex:none"></b><span style="flex:1">{{x.name}}</span><span style="color:var(--mut);text-align:right">{{x.value}}</span></div></template></section>
-<section class="box"><b style="display:block;margin-bottom:8px">Security status</b><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Microsoft Defender: {{doctorDefender}}</div><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">TPM: {{doctorTpm}}</div><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Secure Boot: {{doctorSecureBoot}}</div><template data-for="{{doctorFirewall}}" data-as="x"><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Firewall {{x.name}} · {{x.status}}</div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docSystemTitle}}</b><template data-for="{{doctorSystemRows}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><span style="color:var(--mut);flex:0 0 115px">{{x.k}}</span><span style="overflow-wrap:anywhere">{{x.v}}</span></div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docChecksTitle}}</b><template data-for="{{doctorChecks}}" data-as="x"><div style="padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:12px"><b style="width:8px;height:8px;border-radius:50%;background:{{x.color}};flex:none"></b><span style="flex:1">{{x.name}}</span><span style="color:var(--mut);text-align:right">{{x.value}}</span></div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docSecurityTitle}}</b><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Microsoft Defender: {{doctorDefender}}</div><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">TPM: {{doctorTpm}}</div><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Secure Boot: {{doctorSecureBoot}}</div><template data-for="{{doctorFirewall}}" data-as="x"><div style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">Firewall {{x.name}} · {{x.status}}</div></template></section>
 </div>
-<section class="box"><b style="display:block;margin-bottom:8px">Findings and recommendations</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docFindingsTitle}}</b>
 <template data-for="{{doctorFindings}}" data-as="x"><div style="padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start"><span style="flex:none;padding:3px 7px;border-radius:8px;border:1px solid {{x.color}};color:{{x.color}};font-size:10px">{{x.severity}}</span><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;flex-wrap:wrap"><b>{{x.title}}</b><span style="font-size:11px;color:var(--mut)">{{x.category}}</span></div><div style="font-size:12px;margin-top:4px;overflow-wrap:anywhere">{{x.evidence}}</div><div style="font-size:12px;color:var(--mut);margin-top:5px">→ {{x.recommendation}}</div></div></div></template>
 </section>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
-<section class="box"><b style="display:block;margin-bottom:8px">Driver / device errors</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docDriversTitle}}</b>
 <template data-for="{{doctorDrivers}}" data-as="x"><div style="padding:8px 0;border-top:1px solid var(--line)"><b style="font-size:12px">{{x.name}}</b><div style="font-size:11px;color:var(--mut)">{{x.manufacturer}} · {{x.cls}} · Code {{x.code}}</div><div style="font-size:12px">{{x.description}}</div><div style="font-size:10px;color:var(--mut);overflow-wrap:anywhere">{{x.instance}}</div></div></template>
-<template data-if="{{!doctorDrivers.length}}"><div style="color:var(--mut);font-size:12px;padding-top:6px">No Plug and Play device errors were reported.</div></template>
+<template data-if="{{noDoctorDriverIssues}}"><div style="color:var(--mut);font-size:12px;padding-top:6px">{{noDoctorDrivers}}</div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Recent event log groups (7 days)</b>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docEventsTitle}}</b>
 <template data-for="{{doctorEvents}}" data-as="x"><div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:12px">{{x.category}} · ID {{x.id}}</b><span style="font-size:11px;color:{{x.color}}">{{x.severity}} · ×{{x.count}}</span></div><div style="font-size:11px;color:var(--mut)">{{x.provider}} · {{x.seen}}</div><div style="font-size:12px;margin-top:4px;overflow-wrap:anywhere">{{x.message}}</div></div></template>
-<template data-if="{{!doctorEvents.length}}"><div style="color:var(--mut);font-size:12px;padding-top:6px">No matching event records were found in the selected logs.</div></template>
+<template data-if="{{noDoctorEventGroups}}"><div style="color:var(--mut);font-size:12px;padding-top:6px">{{noDoctorEvents}}</div></template>
 </section>
-<section class="box"><b style="display:block;margin-bottom:8px">Core services</b><template data-for="{{doctorServices}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><span style="flex:1">{{x.name}} · {{x.purpose}}</span><b>{{x.status}}</b></div></template></section>
-<section class="box"><b style="display:block;margin-bottom:8px">Disk health / reliability</b><template data-for="{{doctorDisks}}" data-as="x"><div style="padding:8px 0;border-top:1px solid var(--line);font-size:12px"><b>{{x.name}}</b><div style="color:var(--mut)">{{x.model}} · {{x.bus}} · {{x.media}}</div><div>Health {{x.health}} · {{x.size}} · Temp {{x.temp}} · Wear {{x.wear}}</div><div style="color:var(--mut)">Power-on {{x.hours}} · uncorrected read/write errors {{x.errors}}</div></div></template><template data-if="{{!doctorDisks.length}}"><div style="font-size:12px;color:var(--mut)">No physical-disk reliability data was returned by Windows.</div></template></section>
-<section class="box"><b style="display:block;margin-bottom:8px">Disk space</b><template data-for="{{doctorVolumes}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><b>{{x.drive}}</b><span style="flex:1">{{x.free}} free / {{x.size}}</span><span>{{x.percent}}</span></div></template><template data-if="{{!doctorVolumes.length}}"><div style="font-size:12px;color:var(--mut)">Disk volume data unavailable.</div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docServicesTitle}}</b><template data-for="{{doctorServices}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><span style="flex:1">{{x.name}} · {{x.purpose}}</span><b>{{x.status}}</b></div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docDisksTitle}}</b><template data-for="{{doctorDisks}}" data-as="x"><div style="padding:8px 0;border-top:1px solid var(--line);font-size:12px"><b>{{x.name}}</b><div style="color:var(--mut)">{{x.model}} · {{x.bus}} · {{x.media}}</div><div>Health {{x.health}} · {{x.size}} · Temp {{x.temp}} · Wear {{x.wear}}</div><div style="color:var(--mut)">Power-on {{x.hours}} · uncorrected read/write errors {{x.errors}}</div></div></template><template data-if="{{noDoctorDiskData}}"><div style="font-size:12px;color:var(--mut)">{{noDoctorDisks}}</div></template></section>
+<section class="box"><b style="display:block;margin-bottom:8px">{{docVolumesTitle}}</b><template data-for="{{doctorVolumes}}" data-as="x"><div style="padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;font-size:12px"><b>{{x.drive}}</b><span style="flex:1">{{x.free}} free / {{x.size}}</span><span>{{x.percent}}</span></div></template><template data-if="{{noDoctorVolumeData}}"><div style="font-size:12px;color:var(--mut)">{{noDoctorVolumes}}</div></template></section>
 </div></div>
 </template>
 </template>
