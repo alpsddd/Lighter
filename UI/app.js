@@ -349,7 +349,7 @@ const T = [...tg].map(k => TAG[k][li]).join(' · ') || X[0];
 return {t, os:tg.includes('O'), bd:s.ap[t]?'var(--ac)':'var(--line)', bg:s.ap[t]?'rgba(0,120,212,.28)':'var(--card)', l:t.replace('.','')[0], hue:'hsl('+(gi*37+200)%360+' 60% 42%)', tags:T, d:d.split('/')[li], lic:X[1]+': '+(c?X[{y:2,k:3,p:4}[c]]:X[0]), arch:ar==='a'?'x64 · ARM64':'ARM64: '+X[0], on:!!s.ap[t], toggle:() => this.setState({ap:{...s.ap,[t]:!s.ap[t]}})}; })})).filter(g => g.items.length).map(g => { const shut = !!(s.fold||{})[g.name]; return {...g, shown:shut?[]:g.items, sign:shut?'+':'−', fold:() => this.setState({fold:{...(s.fold||{}),[g.name]:!shut}})}; }),
 chips:['',...Object.keys(TAG)].map(k => ({name:k?TAG[k][li]:u[0], ...sel(s.tag===k), pick:() => go({tag:k})})),
 updateT:['Güncelle','Update','Обновить'][li]+' ('+Object.values(s.ap).filter(Boolean).length+')', update:() => this.setState({upd:true}), umsg:s.upd?['Taslakta güncelleme yapılmaz; PowerShell sürümünde seçilenler güncellenecek.','No real update in this draft; the PowerShell version will update the selection.','В макете обновления нет; это сделает версия PowerShell.'][li]:'',
-appClear:() => this.setState({ap:{}}), install:['İndir','Install','Установить'][li]+' ('+Object.values(s.ap).filter(Boolean).length+')',
+appClear:() => this.setState({ap:{}}), install:T('Yükle / Güncelle','Install / update','Установить / обновить')+' ('+Object.values(s.ap).filter(Boolean).length+')',
 isSys:s.page==='sys', goSys:() => go({page:'sys'}), sBg:sel(s.page==='sys'||s.page==='start').bg, sFg:sel(s.page==='sys'||s.page==='start').fg, sName:['Sistem','System','Система'][li],
 sysT:['Sistem Analizi','System analysis','Анализ системы'][li], sysSub:['Donanım ve Windows bilgileri bu bilgisayardan taranır. Bazı sensörler için ek araç gerekebilir.','Hardware and Windows information is read from this PC. Some sensors may require an additional tool.','Сведения о железе и Windows считываются с этого ПК. Для некоторых датчиков может понадобиться дополнительная программа.'][li],
 scanT:['Analizi başlat','Run analysis','Начать анализ'][li], wait:['Bilgisayar inceleniyor…','Checking your PC…','Проверяем компьютер…'][li], scanning:s.scan===1, done:s.scan===2,
@@ -411,13 +411,6 @@ groups, q:s.q, type:e => this.setState({q:e.target.value}), search:u[1], rec:u[2
 const TOKEN=location.hash.slice(1);
 const api=async(cmd,body)=>{ const r=await fetch('/api/'+cmd,{method:'POST',headers:{'X-Token':TOKEN},body:JSON.stringify(body||{})}); if(!r.ok) throw new Error(await r.text()); return r.json(); };
 const DOM={'Brave':'brave.com','Edge':'microsoft.com','Zen Browser':'zen-browser.app','Vivaldi':'vivaldi.com','Firefox':'mozilla.org','Helium':'helium.computer','LibreWolf':'librewolf.net','Steam':'store.steampowered.com','Epic Games Launcher':'epicgames.com','Battle.net':'battle.net','EA App':'ea.com','Ubisoft Connect':'ubisoft.com','CurseForge':'curseforge.com','Modrinth':'modrinth.com','HWiNFO':'hwinfo.com','HWMonitor':'cpuid.com','CPU-Z':'cpuid.com','GPU-Z':'techpowerup.com','CrystalDiskMark':'crystalmark.info','CrystalDiskInfo':'crystalmark.info','MSI Afterburner':'msi.com','NVIDIA App':'nvidia.com','AMD Software Adrenalin':'amd.com','Ryzen Master':'amd.com','Cinebench R23':'maxon.net','FurMark':'geeks3d.com','3DMark Demo':'3dmark.com','Prime95':'mersenne.org','AIDA64':'aida64.com','CapFrameX':'capframex.com','Everything':'voidtools.com','WizTree':'diskanalyzer.com','Google Drive':'drive.google.com','Dropbox':'dropbox.com','qBittorrent':'qbittorrent.org','WinRAR':'win-rar.com','7-Zip':'7-zip.org','VLC':'videolan.org','GIMP':'gimp.org','OBS Studio':'obsproject.com','ShareX':'getsharex.com','Audacity':'audacityteam.org','AIMP':'aimp.ru','Discord':'discord.com','Telegram':'telegram.org','WhatsApp Desktop':'whatsapp.com','Zoom':'zoom.us','TeamViewer':'teamviewer.com','AnyDesk':'anydesk.com','TeamSpeak 3':'teamspeak.com','Blender':'blender.org','Claude Desktop':'claude.ai','Claude Code':'claude.ai','Codex':'openai.com','Git':'git-scm.com','GitHub Desktop':'github.com','VS Code':'code.visualstudio.com','Python':'python.org','NodeJS':'nodejs.org','NodeJS LTS':'nodejs.org','Ollama':'ollama.com','LM Studio':'lmstudio.ai','Wireshark':'wireshark.org','Proton VPN':'protonvpn.com','Windhawk':'windhawk.net','AutoHotkey':'autohotkey.com','Rainmeter':'rainmeter.net','Start11':'stardock.com'};
-const resolveAppLogoDomain=(name,id)=>{
-  if(DOM[name]) return DOM[name];
-  const text=(String(name||'')+' '+String(id||'')).toLowerCase();
-  const rules=[[/google|chrome/,'google.com'],[/mozilla|firefox/,'mozilla.org'],[/microsoft|visual studio|\.net runtime|edge/,'microsoft.com'],[/steam|valve/,'steampowered.com'],[/epic games|epicgames/,'epicgames.com'],[/battle\.net|blizzard/,'battle.net'],[/ubisoft/,'ubisoft.com'],[/ea app|electronic arts/,'ea.com'],[/discord/,'discord.com'],[/telegram/,'telegram.org'],[/whatsapp/,'whatsapp.com'],[/spotify/,'spotify.com'],[/nvidia/,'nvidia.com'],[/amd/,'amd.com'],[/adobe/,'adobe.com'],[/riot games|riot client/,'riotgames.com'],[/obs studio/,'obsproject.com'],[/vlc media player/,'videolan.org'],[/7-zip/,'7-zip.org'],[/winrar/,'win-rar.com'],[/python/,'python.org'],[/node\.js|nodejs/,'nodejs.org'],[/git(hub)?/,'github.com'],[/blender/,'blender.org'],[/zoom/,'zoom.us'],[/teamviewer/,'teamviewer.com'],[/anydesk/,'anydesk.com'],[/proton vpn|protonvpn/,'protonvpn.com']];
-  const match=rules.find(([pattern])=>pattern.test(text));
-  return match?match[1]:'';
-};
 Object.assign(DOM,{"Files": "files.community", "Explorer++": "explorerplusplus.com", "Revo Uninstaller": "revouninstaller.com", "Bulk Crap Uninstaller": "bcuninstaller.com", "Internet Download Manager": "internetdownloadmanager.com", "FxSound": "fxsound.com", "Equalizer APO": "sourceforge.net", "Peace Equalizer": "sourceforge.net", "Voicemeeter": "vb-audio.com", "FFmpeg": "ffmpeg.org", "mpv": "mpv.io", "Git Extensions": "gitextensions.github.io", "Notepad++": "notepad-plus-plus.org", "Visual Studio 2022": "visualstudio.microsoft.com", "Display Driver Uninstaller": "wagnardsoft.com", "OpenRGB": "openrgb.org", "NVCleanstall": "techpowerup.com", "ZenTimings": "zentimings.com", "Process Lasso": "bitsum.com", "SCS Killer": "github.com", "NVIDIA Profile Inspector": "github.com", "MacType": "mactype.net", "Advanced IP Scanner": "advanced-ip-scanner.com", "Angry IP Scanner": "angryip.org", "Cloudflare WARP": "cloudflare.com", "NetLimiter": "netlimiter.com", "Twinkle Tray": "twinkletray.com", "EarTrumpet": "eartrumpet.app", "StartAllBack": "startallback.com", "TranslucentTB": "github.com", "PowerToys": "microsoft.com", ".NET Desktop Runtime 10": "microsoft.com", ".NET Desktop Runtime": "microsoft.com", ".NET Runtime": "microsoft.com", ".NET SDK": "microsoft.com", ".NET Framework 3.5": "microsoft.com", "ASP.NET Core Runtime": "microsoft.com", "Visual C++ Redistributable": "microsoft.com", "Edge WebView2 Runtime": "microsoft.com", "Windows SDK": "microsoft.com", "Windows App SDK Runtime": "microsoft.com", "DirectX End-User Runtime": "microsoft.com", "Autoruns": "microsoft.com"});
 let prefs={}; try{ prefs=JSON.parse(localStorage.getItem('lighter')||'{}'); }catch(e){}
 try {
@@ -428,16 +421,11 @@ try {
   }
 } catch(e) { prefs.lang='en'; }
 class App extends Component {
-  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null,appTab:'install',appInventory:null,appInventoryBusy:false,appInventoryError:'',appInstalledSelection:{},appUpdateSelection:{},networkData:null,networkBusy:false,doctorData:null,doctorBusy:false,historyOpen:false,changeHistory:[],tweakMetadata:{}}; }
+  constructor(){ super(); this.state={...this.state,...prefs,startup:[],dlg:null,networkData:null,networkBusy:false,doctorData:null,doctorBusy:false,historyOpen:false,changeHistory:[],tweakMetadata:{}}; }
   say(title,text,ok){ this.setState({dlg:{title,text,ok}}); }
   async loadTweakMetadata(){
     try{ const d=await api('tweak-metadata'); this.setState({tweakMetadata:d.tweaks||{}}); }
     catch(e){ console.warn('Tweak metadata could not be loaded:',e); }
-  }
-  async loadAppInventory(){
-    this.setState({appInventoryBusy:true,appInventoryError:''});
-    try{ const d=await api('apps-state'); this.setState({appInventory:d,appInventoryBusy:false,appInventoryError:d.Error||''}); }
-    catch(e){ this.setState({appInventoryBusy:false,appInventoryError:String(e.message||e)}); }
   }
   async loadNetwork(){
     this.setState({networkBusy:true});
@@ -481,7 +469,7 @@ class App extends Component {
     v.doUndo=tweaks('undo',T('ayar geri alınacak:','settings will be undone:','настроек будет отменено:'));
     const apps=Object.keys(s.ap).filter(k=>s.ap[k]);
     const pkg=verb=>()=>{ if(apps.length) ask('apps',apps.join('\n'),{names:apps,verb})(); };
-    v.doInstall=pkg('install'); v.update=pkg('upgrade'); v.umsg='';
+    v.doInstall=pkg('upgrade'); v.umsg='';
     v.appGroups.forEach(g=>g.shown.forEach(r=>{ const h=DOM[r.t]; r.icon='/logo/'+encodeURIComponent(r.t); r.alt=h?['https://www.google.com/s2/favicons?sz=64&domain='+h,'https://icons.duckduckgo.com/ip3/'+h+'.ico','https://'+h+'/favicon.ico'].join('|'):''; }));
     v.videos.forEach((x,i)=>x.img='https://i.ytimg.com/vi/'+VID[i][0]+'/mqdefault.jpg');
     v.videos.forEach((x,i)=>{ const y=(s.ch||{})[VID[i][0]]||{}; x.ch=y.author||VID[i][2]||''; x.name=(VID_TITLES[VID[i][0]]||[])[li]||VID[i][1]||y.title||T('Video '+(i+1)+' · başlık bekleniyor','Video '+(i+1)+' · title pending','Видео '+(i+1)+' · название скоро появится'); });
@@ -539,63 +527,9 @@ class App extends Component {
     v.dNo=d&&d.ok?T('Vazgeç','Cancel','Отмена'):T('Kapat','Close','Закрыть'); v.dYes=T('Onaylıyorum','I approve','Подтверждаю');
     v.dClose=()=>this.setState({dlg:null}); v.dRun=()=>{ const f=d.ok; this.setState({dlg:null}); f(); };
 
-    // App manager keeps the existing card/category layout, with separate install, installed and update views.
-    const inventory=s.appInventory||{}, installed=Array.isArray(inventory.Installed)?inventory.Installed:[], updates=Array.isArray(inventory.Updates)?inventory.Updates:[];
+    // One curated app catalogue. Selected packages are checked only when the user starts an install/update.
     const installSelected=Object.keys(s.ap||{}).filter(k=>s.ap[k]);
-    const installedSelection=s.appInstalledSelection||{}, updateSelection=s.appUpdateSelection||{};
-    const inventoryRow=(item,selection,setName,index)=>{
-      const name=item.Name||item.name||item.Id||item.id||'Unknown app', id=item.Id||item.id;
-      const domain=resolveAppLogoDomain(name,id);
-      return {
-        t:name, id, version:item.Version||item.version||'—',
-        available:item.AvailableVersion||item.availableVersion||'—', source:item.Source||item.source||'WinGet',
-        l:name.replace('.','')[0], icon:'/logo/'+encodeURIComponent(name),
-        alt:domain?['https://www.google.com/s2/favicons?sz=64&domain='+domain,'https://icons.duckduckgo.com/ip3/'+domain+'.ico','https://'+domain+'/favicon.ico'].join('|'):'',
-        hue:'hsl('+(index*41+205)%360+' 55% 40%)',
-        bd:selection[id]?'var(--ac)':'var(--line)',
-        bg:selection[id]?'rgba(0,120,212,.22)':'var(--card)',
-        on:!!selection[id],
-        toggle:()=>this.setState({[setName]:{...selection,[id]:!selection[id]}})
-      };
-    };
-    v.appTabInstall=s.appTab==='install'; v.appTabInstalled=s.appTab==='installed'; v.appTabUpdates=s.appTab==='updates';
-    v.appTabInstallText=T('Kur','Install','Установить'); v.appTabInstalledText=T('Kurulu','Installed','Установлено'); v.appTabUpdatesText=T('Güncellemeler','Updates','Обновления');
-    v.appTabInstallBg=v.appTabInstall?'var(--ac)':'transparent'; v.appTabInstallFg=v.appTabInstall?'var(--on)':'var(--fg)';
-    v.appTabInstalledBg=v.appTabInstalled?'var(--ac)':'transparent'; v.appTabInstalledFg=v.appTabInstalled?'var(--on)':'var(--fg)';
-    v.appTabUpdatesBg=v.appTabUpdates?'var(--ac)':'transparent'; v.appTabUpdatesFg=v.appTabUpdates?'var(--on)':'var(--fg)';
-    v.installedCount=installed.length; v.updateCount=updates.length;
-    v.install=T('Kur','Install','Установить')+' ('+installSelected.length+')';
-    v.appInventoryStatus=s.appInventoryBusy?T('Uygulamalar taranıyor…','Scanning installed apps…','Сканирование приложений…'):
-      (s.appInventoryError?String(s.appInventoryError).split('|')[li]:T('Son tarama: ','Last scan: ','Последняя проверка: ')+(inventory.ScannedAt?new Date(inventory.ScannedAt).toLocaleTimeString(s.lang):T('Henüz taranmadı','Not scanned','Не проверено')));
-    v.refreshAppsText=T('Yenile','Refresh','Обновить'); v.refreshApps=()=>this.loadAppInventory();
-    v.installedApps=installed.map((item,index)=>inventoryRow(item,installedSelection,'appInstalledSelection',index));
-    v.updateApps=updates.map((item,index)=>inventoryRow(item,updateSelection,'appUpdateSelection',index));
-    v.installedEmpty=installed.length===0; v.updatesEmpty=updates.length===0;
-    v.emptyInstalled=T('WinGet tarafından listelenebilen kurulu uygulama bulunamadı.','No installed apps were returned by WinGet.','WinGet не вернул список установленных приложений.');
-    v.emptyUpdates=T('Güncelleme bekleyen uygulama bulunamadı.','No app updates are available.','Нет доступных обновлений приложений.');
-    v.installedSelectionText=Object.values(installedSelection).filter(Boolean).length+T(' uygulama seçildi',' apps selected',' приложений выбрано');
-    v.updateSelectionText=Object.values(updateSelection).filter(Boolean).length+T(' güncelleme seçildi',' updates selected',' обновлений выбрано');
-    v.uninstallText=T('Seçilenleri kaldır','Uninstall selected','Удалить выбранные');
-    v.updateSelectedText=T('Seçilenleri güncelle','Update selected','Обновить выбранные');
-    v.clearInstalledSelection=()=>this.setState({appInstalledSelection:{}});
-    v.clearUpdateSelection=()=>this.setState({appUpdateSelection:{}});
-    v.appClear=()=>this.setState({ap:{}});
-    v.appTabInstallPick=()=>this.setState({appTab:'install'});
-    v.appTabInstalledPick=()=>{this.setState({appTab:'installed'});this.loadAppInventory();};
-    v.appTabUpdatesPick=()=>{this.setState({appTab:'updates'});this.loadAppInventory();};
-    v.doInstall=()=>{if(!installSelected.length)return;this.say('Lighter',installSelected.length+T(' uygulama kurulacak.',' apps will be installed.',' приложений будет установлено.'),()=>this.run('apps',{names:installSelected,verb:'install'}));};
-    v.uninstallSelected=async()=>{
-      const items=installed.filter(x=>installedSelection[x.Id]).map(x=>({name:x.Name,id:x.Id,verb:'uninstall'}));
-      if(!items.length)return this.say('Lighter',T('Önce uygulama seç.','Select an app first.','Сначала выберите приложение.'));
-      const r=await this.run('apps',{items});
-      if(r){this.setState({appInstalledSelection:{}});await this.loadAppInventory();}
-    };
-    v.updateSelected=async()=>{
-      const items=updates.filter(x=>updateSelection[x.Id]).map(x=>({name:x.Name,id:x.Id,verb:'upgrade'}));
-      if(!items.length)return this.say('Lighter',T('Önce güncelleme seç.','Select an update first.','Сначала выберите обновление.'));
-      const r=await this.run('apps',{items});
-      if(r){this.setState({appUpdateSelection:{}});await this.loadAppInventory();}
-    };
+    v.install=T('Yükle / Güncelle','Install / update','Установить / обновить')+' ('+installSelected.length+')';
 
     // Detailed network diagnostics are run only when the page is opened or refreshed.
     const nd=s.networkData||{}, gt=nd.GatewayTest||{}, tests=nd.ConnectivityTests||[], dnsTests=nd.DnsTests||[], dnsServerTests=nd.DnsServerTests||[], https=nd.HttpsTest||{};
