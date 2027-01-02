@@ -71,11 +71,11 @@ The goal is not to change your PC at any cost. It is to help you understand your
   <tr>
     <td width="50%" valign="top">
       <h3>01 · System analysis</h3>
-      <p>View CPU, GPU, memory, motherboard, BIOS, storage, and network information in one place. Check Secure Boot, TPM, driver issues, and required runtimes.</p>
+      <p>View CPU, GPU, memory, motherboard, BIOS, and network information. Review disk health counters when exposed by Windows storage drivers, and use Lighter Doctor to inspect device errors, selected Windows event records, and storage warnings.</p>
     </td>
     <td width="50%" valign="top">
       <h3>02 · Windows settings</h3>
-      <p>Review privacy, appearance, gaming, power, and network options individually. Use Minimal, Standard, and Advanced presets as starting points, then select only the settings you want.</p>
+      <p>Review privacy, appearance, gaming, power, and network options individually. Each tweak can show its effect area, restart requirement, verification method, and explanation. Review recent changes alongside the existing undo controls.</p>
     </td>
   </tr>
   <tr>
@@ -91,7 +91,7 @@ The goal is not to change your PC at any cost. It is to help you understand your
   <tr>
     <td width="50%" valign="top">
       <h3>05 · Application catalog</h3>
-      <p>Browse software for gaming, hardware monitoring, file management, and everyday use. Install or update supported applications through WinGet; other applications open their download pages.</p>
+      <p>Browse the existing application catalogue and its categories. Separate views show applications to install, applications currently installed, and available updates. Supported packages use WinGet for install, update, and uninstall operations.</p>
     </td>
     <td width="50%" valign="top">
       <h3>06 · Startup and guides</h3>
@@ -107,6 +107,21 @@ The goal is not to change your PC at any cost. It is to help you understand your
 - **Designed with rollback in mind:** Previous states are saved for supported registry and service changes. Irreversible operations are marked separately and require confirmation.
 - **Honest about benchmarks:** Lighter does not run benchmark workloads itself. It organizes test tools and measurement steps to help you compare results under consistent conditions.
 - **Local logs:** Change and error logs are stored in Lighter's local application folder.
+
+### Network diagnostics
+
+The **Network** section checks active adapters, local gateway reachability, a public ICMP target, packet loss, latency variation (jitter), and DNS resolution time. ICMP replies can be blocked by firewalls or remote hosts, so a failed ping alone does not prove that internet access is unavailable.
+
+### Modular source layout
+
+The application keeps its existing PowerShell 5.1 runtime and web-based interface, but the source is separated into smaller parts:
+
+- `Core/` contains system analysis, disk health, diagnostics, networking, WinGet inventory, and change-history modules.
+- `UI/` contains the HTML, CSS, and JavaScript interface.
+- `Data/tweak-metadata.json` contains the explanation metadata shown for Windows tweaks.
+- `tests/` contains static validation and deterministic checks for selected module behavior.
+
+Lighter Doctor and network checks are on-demand and read-only. Lighter does not run its own benchmark workload or keep a background hardware-monitoring process running.
 
 ## Screenshots
 
