@@ -28,7 +28,7 @@ function ConvertFrom-LighterWingetTable {
   $idMatch = [regex]::Match($header,'(?i)(?<!\S)Id(?=\s)')
   $versionMatch = [regex]::Match($header,'(?i)(?<!\S)Version(?=\s)')
   $availableMatch = [regex]::Match($header,'(?i)(?<!\S)Available(?=\s)')
-  $sourceMatch = [regex]::Match($header,'(?i)(?<!\S)Source(?=\s)')
+  $sourceMatch = [regex]::Match($header,'(?i)(?<!\S)Source(?=\s|$)')
   if (-not $idMatch.Success -or -not $versionMatch.Success) { return @() }
 
   $idStart = $idMatch.Index
