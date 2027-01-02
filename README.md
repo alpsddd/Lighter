@@ -27,25 +27,29 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-curl.exe -fL https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 -o "$env:TEMP\Lighter.ps1"; if ($LASTEXITCODE -eq 0) { powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Lighter.ps1"; Remove-Item "$env:TEMP\Lighter.ps1" -Force }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+irm "https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1" | iex
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
 
-This downloads the installer script from GitHub as a local file, then runs it in a separate Windows PowerShell process. The installer downloads the application archive, starts Lighter with administrator privileges, and removes the staged application files after Lighter exits.
+This downloads and runs the installer script directly from the official Lighter GitHub repository. The installer downloads the application archive, starts Lighter with administrator privileges, and removes the staged application files after Lighter exits.
 
-> **Security note:** This process downloads a PowerShell script from GitHub and runs it. The script is saved locally first, so you can inspect it before running it.
+> **Security note:** This command downloads and runs a PowerShell script from GitHub. You can inspect the source before running it using the steps below.
 
 <details>
   <summary>Inspect the installation script first</summary>
 
   ```powershell
-  $file = Join-Path $env:TEMP 'Lighter.ps1'
-  curl.exe -fL 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1' -o $file
+  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
+  $file = Join-Path $env:TEMP 'Lighter-install.ps1'
+
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
   notepad $file
 
   # Run it after reviewing:
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file
+  & $file
   Remove-Item -LiteralPath $file -Force
   ```
 </details>
