@@ -146,6 +146,7 @@ $requiredUiMarkers = @(
 )
 foreach ($marker in $requiredUiMarkers) {
     if (-not $uiScript.Contains($marker)) { throw "Beklenen UI özellik işareti bulunamadı: $marker" }
+}
 
 if ($source.Contains('Get-LighterAppInventory') -or $source.Contains('/api/apps-state')) {
     throw 'Uygulamalar sayfası tam envanter taraması başlatmamalı.'
@@ -154,7 +155,6 @@ if ($uiScript -match 'appInventory|loadAppInventory|appTabInstalled|appTabUpdate
     throw 'Uygulamalar tek katalog üzerinden kurulmalı/güncellenmeli; envanter sekmeleri kullanılmamalı.'
 }
 if (-not $html.Contains('data-for="{{appGroups}}"')) { throw 'Tek uygulama kataloğu görünümü bulunamadı.' }
-}
 
 $forbiddenMarkers = @(
     'Get-ChildItem $env:TEMP -Force | Remove-Item',
