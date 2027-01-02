@@ -60,7 +60,7 @@ function ConvertFrom-LighterWingetTable {
 
     $items.Add([pscustomobject]@{ Name=$name; Id=$packageId; Version=$version; AvailableVersion=$available; Source=$source })
   }
-  return @($items)
+  return $items.ToArray()
 }
 
 function Get-LighterAppInventory {
