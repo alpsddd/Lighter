@@ -218,8 +218,13 @@ if (-not $source.Contains('Remove-Item -LiteralPath $PSCommandPath')) {
 $metadataPath = Join-Path $repoRoot 'Data/tweak-metadata.json'
 if (-not (Test-Path -LiteralPath $metadataPath -PathType Leaf)) { throw 'Tweak metadata JSON dosyası bulunamadı.' }
 $metadata = Get-Content -LiteralPath $metadataPath -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($metadata.schemaVersion -ne 1 -or $metadata.tweaks.PSObject.Properties.Count -lt 50) {
-    throw 'Tweak metadata şeması veya kayıt sayısı beklenenden düşük.'
+$tweakMetadataCount = @($metadata.tweaks.PSObject.Properties).Count
+Write-Host ("Metadata schema: {0}; tweak records: {1}" -f $metadata.schemaVersion, $tweakMetadataCount)
+if ($metadata.schemaVersion -ne 1) {
+    throw 'Tweak metadata schema version is invalid.'
+}
+if ($tweakMetadataCount -lt 50) {
+    throw "Tweak metadata record count is unexpectedly low: $tweakMetadataCount"
 }
 foreach ($property in $metadata.tweaks.PSObject.Properties) {
     $entry = $property.Value
