@@ -66,3 +66,8 @@ span:has(>img[data-ok]){background:transparent!important;color:transparent!impor
 .repair-scan small{font-size:10px;color:var(--mut)}
 @keyframes repairSpin{to{transform:rotate(360deg)}}@keyframes repairSweep{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
 @media(prefers-reduced-motion:reduce){.repair-ring,.repair-track i{animation:none!important}.repair-track i{width:100%;opacity:.55}}
+
+/* Simple, readable repair findings */
+.repair-explain,.repair-action{font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.repair-explain b,.repair-action b{display:block;margin-bottom:4px;font-size:12px;color:var(--fg)}
+.repair-explain div{color:var(--mut)}.repair-action{border:1px solid var(--line);background:var(--card)}.repair-action b{color:var(--hd)}
