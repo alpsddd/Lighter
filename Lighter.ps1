@@ -480,7 +480,7 @@ function Invoke-Apps($req) {
     }
   }
 
-  foreach ($name in @($req.names)) {
+  foreach ($name in $req.names) {
     if ($W.ContainsKey([string]$name)) {
       $apps += @{
         name = [string]$name
