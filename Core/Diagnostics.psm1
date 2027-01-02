@@ -13,7 +13,7 @@ function Get-LighterDoctor {
   $since = $now.AddDays(-3)
 
   try {
-    $issues = @(Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object { $_.ConfigManagerErrorCode -and $_.ConfigManagerErrorCode -ne 0 } | Select-Object -First 8)
+    $issues = @(Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object { $_.ConfigManagerErrorCode -and $_.ConfigManagerErrorCode -notin @(0, 22) } | Select-Object -First 8)
     foreach ($device in $issues) {
       $findings.Add((New-LighterFinding 'warning' 'Drivers' 'Aygıt veya sürücü sorunu|Device or driver issue|Проблема устройства или драйвера' ("{0} · yapılandırma kodu {1}" -f $device.Name,$device.ConfigManagerErrorCode) 'Aygıt Yöneticisi’nde aygıt durumunu ve üreticinin sürücüsünü kontrol et.|Check Device Manager and the manufacturer driver.|Проверьте диспетчер устройств и драйвер производителя.'))
     }
