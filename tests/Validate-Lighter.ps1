@@ -93,8 +93,6 @@ $requiredMainMarkers = @(
     'Start-Process explorer.exe -ArgumentList',
     'list --id',
     'function Invoke-Apps',
-    'Get-LighterDiskHealth',
-    'Get-LighterDoctor',
     'Get-LighterSystemAnalysis',
     'Get-LighterNetworkDiagnostics',
     'Get-LighterAppInventory',
@@ -256,6 +254,46 @@ if (-not $uiScript.Contains('function showRenderError(error)') -or -not $uiScrip
 if (-not $uiScript.Contains('document.documentElement.lang=s.lang')) {
     throw 'The document language must follow the selected interface language.'
 }
+
+# Deterministic functional checks for modules that do not need hardware access.
+Import-Module (Join-Path $repoRoot 'Core/Applications.psm1') -Force -ErrorAction Stop
+$sampleHeader = '{0,-20}{1,-28}{2,-11}{3,-11}{4}' -f 'Name','Id','Version','Available','Source'
+$sampleRow = '{0,-20}{1,-28}{2,-11}{3,-11}{4}' -f '7-Zip','7zip.7zip','23.01','24.08','winget'
+$sampleOutput = $sampleHeader + [Environment]::NewLine + ('-' * 75) + [Environment]::NewLine + $sampleRow
+$parsedPackages = @(ConvertFrom-LighterWingetTable -Text $sampleOutput)
+if ($parsedPackages.Count -ne 1 -or $parsedPackages[0].Id -ne '7zip.7zip' -or $parsedPackages[0].AvailableVersion -ne '24.08') {
+    throw 'WinGet tablo ayrıştırma fonksiyonu örnek güncelleme verisini doğru okuyamadı.'
+}
+Write-Host 'Functional OK: WinGet inventory table parser' -ForegroundColor Green
+
+Import-Module (Join-Path $repoRoot 'Core/ChangeHistory.psm1') -Force -ErrorAction Stop
+$oldLocalAppData = $env:LOCALAPPDATA
+$testLocalAppData = Join-Path $env:TEMP ("lighter-history-test-" + [guid]::NewGuid().ToString('N'))
+try {
+    $env:LOCALAPPDATA = $testLocalAppData
+    Add-LighterChangeHistory -Name 'Validation test' -Action 'applied' -Reversible $true
+    $testHistory = @(Get-LighterChangeHistory -Limit 5)
+    if ($testHistory.Count -ne 1 -or $testHistory[0].Name -ne 'Validation test' -or $testHistory[0].Action -ne 'applied') {
+        throw 'Değişiklik geçmişi dosyaya yazılıp geri okunamadı.'
+    }
+    Write-Host 'Functional OK: change history write/read' -ForegroundColor Green
+}
+finally {
+    $env:LOCALAPPDATA = $oldLocalAppData
+    if (Test-Path -LiteralPath $testLocalAppData) {
+        Remove-Item -LiteralPath $testLocalAppData -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Import-Module (Join-Path $repoRoot 'Core/SystemAnalysis.psm1') -Force -ErrorAction Stop
+Import-Module (Join-Path $repoRoot 'Core/Network.psm1') -Force -ErrorAction Stop
+Import-Module (Join-Path $repoRoot 'Core/Diagnostics.psm1') -Force -ErrorAction Stop
+foreach ($commandName in @('Get-LighterSystemAnalysis','Get-LighterNetworkDiagnostics','Get-LighterDoctor','Get-LighterDiskHealth')) {
+    if (-not (Get-Command $commandName -ErrorAction SilentlyContinue)) {
+        throw "Modül dışa aktarma işlevi bulunamadı: $commandName"
+    }
+}
+Write-Host 'Module exports OK' -ForegroundColor Green
 
 Write-Host "Sürüm eşleşmesi OK: $version" -ForegroundColor Green
 Write-Host 'Modül, arayüz, metadata ve WinGet statik doğrulamaları tamamlandı.' -ForegroundColor Green
