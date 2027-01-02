@@ -526,6 +526,93 @@ class App extends Component {
     const d=s.dlg; v.dlg=!!d; v.dT=d&&d.title; v.dX=d&&d.text; v.dAsk=!!(d&&d.ok);
     v.dNo=d&&d.ok?T('Vazgeç','Cancel','Отмена'):T('Kapat','Close','Закрыть'); v.dYes=T('Onaylıyorum','I approve','Подтверждаю');
     v.dClose=()=>this.setState({dlg:null}); v.dRun=()=>{ const f=d.ok; this.setState({dlg:null}); f(); };
+
+    // App manager keeps the existing card/category layout, with separate install, installed and update views.
+    const inventory=s.appInventory||{}, installed=Array.isArray(inventory.Installed)?inventory.Installed:[], updates=Array.isArray(inventory.Updates)?inventory.Updates:[];
+    const installSelected=Object.keys(s.ap||{}).filter(k=>s.ap[k]);
+    const installedSelection=s.appInstalledSelection||{}, updateSelection=s.appUpdateSelection||{};
+    const inventoryRow=(item,selection,setName,index)=>({
+      t:item.Name||item.name||item.Id, id:item.Id||item.id, version:item.Version||item.version||'—',
+      available:item.AvailableVersion||item.availableVersion||'—', source:item.Source||item.source||'WinGet',
+      l:(item.Name||item.name||item.Id||'?').replace('.','')[0],
+      hue:'hsl('+(index*41+205)%360+' 55% 40%)',
+      bd:selection[item.Id||item.id]?'var(--ac)':'var(--line)',
+      bg:selection[item.Id||item.id]?'rgba(0,120,212,.22)':'var(--card)',
+      on:!!selection[item.Id||item.id],
+      toggle:()=>this.setState({[setName]:{...selection,[item.Id||item.id]:!selection[item.Id||item.id]}})
+    });
+    v.appTabInstall=s.appTab==='install'; v.appTabInstalled=s.appTab==='installed'; v.appTabUpdates=s.appTab==='updates';
+    v.appTabInstallText=T('Kur','Install','Установить'); v.appTabInstalledText=T('Kurulu','Installed','Установлено'); v.appTabUpdatesText=T('Güncellemeler','Updates','Обновления');
+    v.appTabInstallBg=v.appTabInstall?'var(--ac)':'transparent'; v.appTabInstallFg=v.appTabInstall?'var(--on)':'var(--fg)';
+    v.appTabInstalledBg=v.appTabInstalled?'var(--ac)':'transparent'; v.appTabInstalledFg=v.appTabInstalled?'var(--on)':'var(--fg)';
+    v.appTabUpdatesBg=v.appTabUpdates?'var(--ac)':'transparent'; v.appTabUpdatesFg=v.appTabUpdates?'var(--on)':'var(--fg)';
+    v.installedCount=installed.length; v.updateCount=updates.length;
+    v.appInventoryStatus=s.appInventoryBusy?T('Uygulamalar taranıyor…','Scanning installed apps…','Сканирование приложений…'):
+      (s.appInventoryError?String(s.appInventoryError).split('|')[li]:T('Son tarama: ','Last scan: ','Последняя проверка: ')+(inventory.ScannedAt?new Date(inventory.ScannedAt).toLocaleTimeString(s.lang):T('Henüz taranmadı','Not scanned','Не проверено')));
+    v.refreshAppsText=T('Yenile','Refresh','Обновить'); v.refreshApps=()=>this.loadAppInventory();
+    v.installedApps=installed.map((item,index)=>inventoryRow(item,installedSelection,'appInstalledSelection',index));
+    v.updateApps=updates.map((item,index)=>inventoryRow(item,updateSelection,'appUpdateSelection',index));
+    v.installedEmpty=installed.length===0; v.updatesEmpty=updates.length===0;
+    v.emptyInstalled=T('WinGet tarafından listelenebilen kurulu uygulama bulunamadı.','No installed apps were returned by WinGet.','WinGet не вернул список установленных приложений.');
+    v.emptyUpdates=T('Güncelleme bekleyen uygulama bulunamadı.','No app updates are available.','Нет доступных обновлений приложений.');
+    v.installedSelectionText=Object.values(installedSelection).filter(Boolean).length+T(' uygulama seçildi',' apps selected',' приложений выбрано');
+    v.updateSelectionText=Object.values(updateSelection).filter(Boolean).length+T(' güncelleme seçildi',' updates selected',' обновлений выбрано');
+    v.uninstallText=T('Seçilenleri kaldır','Uninstall selected','Удалить выбранные');
+    v.updateSelectedText=T('Seçilenleri güncelle','Update selected','Обновить выбранные');
+    v.clearInstalledSelection=()=>this.setState({appInstalledSelection:{}});
+    v.clearUpdateSelection=()=>this.setState({appUpdateSelection:{}});
+    v.appClear=()=>this.setState({ap:{}});
+    v.appTabInstallPick=()=>this.setState({appTab:'install'});
+    v.appTabInstalledPick=()=>{this.setState({appTab:'installed'});this.loadAppInventory();};
+    v.appTabUpdatesPick=()=>{this.setState({appTab:'updates'});this.loadAppInventory();};
+    v.doInstall=()=>{if(!installSelected.length)return;this.say('Lighter',installSelected.length+T(' uygulama kurulacak.',' apps will be installed.',' приложений будет установлено.'),()=>this.run('apps',{names:installSelected,verb:'install'}));};
+    v.uninstallSelected=async()=>{
+      const items=installed.filter(x=>installedSelection[x.Id]).map(x=>({name:x.Name,id:x.Id,verb:'uninstall'}));
+      if(!items.length)return this.say('Lighter',T('Önce uygulama seç.','Select an app first.','Сначала выберите приложение.'));
+      const r=await this.run('apps',{items});
+      if(r){this.setState({appInstalledSelection:{}});await this.loadAppInventory();}
+    };
+    v.updateSelected=async()=>{
+      const items=updates.filter(x=>updateSelection[x.Id]).map(x=>({name:x.Name,id:x.Id,verb:'upgrade'}));
+      if(!items.length)return this.say('Lighter',T('Önce güncelleme seç.','Select an update first.','Сначала выберите обновление.'));
+      const r=await this.run('apps',{items});
+      if(r){this.setState({appUpdateSelection:{}});await this.loadAppInventory();}
+    };
+
+    // Network diagnostics are run on demand; no background monitoring service is created.
+    const nd=s.networkData||{}, gt=nd.GatewayTest||{}, it=nd.InternetTest||{}, dt=nd.DnsTest||{};
+    const pingValue=x=>x&&x.AverageMs!=null?x.AverageMs+' ms':T('Yanıt yok','No reply','Нет ответа');
+    const pingMeta=x=>!x?T('Varsayılan ağ geçidi bulunamadı','No default gateway found','Шлюз по умолчанию не найден'):
+      x.Received+'/'+x.Sent+T(' yanıt · ',' replies · ',' ответов · ')+x.PacketLossPercent+'% '+T('paket kaybı · jitter ','packet loss · jitter ','потеря пакетов · джиттер ')+(x.JitterMs==null?'—':x.JitterMs+' ms');
+    v.isNetwork=s.page==='network'; v.nBg=v.isNetwork?'var(--ac)':'transparent'; v.nFg=v.isNetwork?'var(--on)':'var(--fg)';
+    v.nName=T('Ağ','Network','Сеть'); v.goNetwork=()=>{this.setState({page:'network',q:'',n:s.n+1});this.loadNetwork();};
+    v.networkTitle=T('Ağ','Network','Сеть'); v.networkNote=nd.Note?String(nd.Note).split('|')[li]:T('Bağlantı, DNS, gecikme ve paket kaybı kontrolleri.','Connection, DNS, latency and packet-loss checks.','Проверка соединения, DNS, задержки и потери пакетов.');
+    v.refreshNetworkText=T('Testleri yenile','Run tests again','Повторить тесты'); v.refreshNetwork=()=>this.loadNetwork();
+    v.networkLoading=T('Ağ testleri çalıştırılıyor…','Running network tests…','Выполняются сетевые тесты…');
+    v.networkBusy=!!s.networkBusy; v.networkReady=!!s.networkData&&!s.networkBusy;
+    v.adapterTitle=T('Bağdaştırıcılar','Adapters','Адаптеры');
+    v.networkAdapters=(nd.Adapters||[]).map(a=>({name:a.Name,description:a.Description,speed:a.LinkSpeed,ip:a.IPv4,gateway:a.Gateway,dns:(a.DnsServers||[]).join(', ')}));
+    v.noAdapters=v.networkAdapters.length===0; v.noAdaptersText=T('Etkin ağ bağdaştırıcısı bulunamadı.','No active network adapters were found.','Активные сетевые адаптеры не найдены.');
+    v.gatewayTitle=T('Yerel ağ geçidi ping','Local gateway ping','Ping локального шлюза');
+    v.gatewayAverage=pingValue(gt); v.gatewayMeta=pingMeta(gt);
+    v.internetTitle=T('İnternet hedefi ping (1.1.1.1)','Internet target ping (1.1.1.1)','Ping интернет-узла (1.1.1.1)');
+    v.internetAverage=pingValue(it); v.internetMeta=pingMeta(it);
+    v.dnsTitle=T('DNS çözümleme','DNS resolution','Разрешение DNS');
+    v.dnsTime=dt.ElapsedMs==null?'—':dt.ElapsedMs+' ms';
+    v.dnsMeta=(dt.Success?T('Başarılı','Successful','Успешно'):T('Başarısız','Failed','Не удалось'))+' · '+(dt.Detail?String(dt.Detail).split('|')[li]:dt.Host||'example.com');
+
+    // Change history stays inside Windows Optimization alongside the existing undo controls.
+    v.goOpt=()=>{this.setState({page:'opt',q:'',n:s.n+1});this.loadHistory();};
+    v.historyTitle=T('Uygulanan değişiklikler','Applied changes','Применённые изменения');
+    v.refreshHistoryText=T('Yenile','Refresh','Обновить'); v.refreshHistory=()=>this.loadHistory();
+    v.historyRows=(s.changeHistory||[]).slice(0,12).map(item=>({
+      name:item.Name,
+      action:item.Action==='applied'?T('Uygulandı','Applied','Применено'):item.Action==='restored'?T('Geri alındı','Restored','Отменено'):T('Başarısız','Failed','Ошибка'),
+      time:item.Timestamp?new Date(item.Timestamp).toLocaleTimeString(s.lang,{hour:'2-digit',minute:'2-digit'}):''
+    }));
+    v.historyEmpty=v.historyRows.length===0;
+    v.historyEmptyText=T('Henüz değişiklik kaydı yok. Uygulamalar burada görünecek.','No changes have been recorded yet. Changes will appear here after applying a tweak.','История пока пуста. Записи появятся после применения настроек.');
+
     return v;
   }
 }
