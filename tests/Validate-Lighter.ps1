@@ -43,7 +43,7 @@ foreach ($relativePath in $sourceFiles) {
 
 $readmePath = Join-Path $repoRoot 'README.md'
 $readmeText = Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8
-if ($readmeText -match '(?im)lighter-9me\.pages\.dev|irm\s+https?://[^\r\n]+\|\s*iex' -or $readmeText.Contains('Lighter Doctor')) {
+if ($readmeText -match '(?im)lighter-9me\.pages\.dev' -or $readmeText.Contains('Lighter Doctor')) {
     throw 'README eski kurulum komutunu veya kaldirilmasi istenen Doctor markalamasini icermemeli.'
 }
 if (-not $readmeText.Contains('irm https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 | iex')) {
