@@ -27,25 +27,7 @@
 **Try Lighter.** Open Windows PowerShell and run:
 
 ```powershell
-$installerUrl = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
-$installerPath = Join-Path $env:TEMP 'Lighter-install.ps1'
-
-try {
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath -UseBasicParsing
-
-    if (-not (Test-Path -LiteralPath $installerPath) -or (Get-Item -LiteralPath $installerPath).Length -lt 1KB) {
-        throw 'The Lighter installer could not be downloaded correctly.'
-    }
-
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installerPath
-    if ($LASTEXITCODE -ne 0) {
-        throw 'The Lighter installer returned an error.'
-    }
-}
-finally {
-    Remove-Item -LiteralPath $installerPath -Force -ErrorAction SilentlyContinue
-}
+curl.exe -fL https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1 -o "$env:TEMP\Lighter.ps1"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\Lighter.ps1"; Remove-Item "$env:TEMP\Lighter.ps1" -Force
 ```
 
 <sub>Windows 11 · PowerShell 5.1 · Microsoft Edge recommended</sub>
@@ -58,11 +40,8 @@ This downloads the installer script from GitHub as a local file, then runs it in
   <summary>Inspect the installation script first</summary>
 
   ```powershell
-  $url = 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1'
-  $file = Join-Path $env:TEMP 'Lighter-install.ps1'
-
-  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
+  $file = Join-Path $env:TEMP 'Lighter.ps1'
+  curl.exe -fL 'https://raw.githubusercontent.com/alpsddd/Lighter/main/install.ps1' -o $file
   notepad $file
 
   # Run it after reviewing:
