@@ -1,4 +1,4 @@
-function Get-LighterWingetOutput {
+﻿function Get-LighterWingetOutput {
   param([string[]]$Arguments)
   $command = Get-Command winget.exe -ErrorAction SilentlyContinue
   if (-not $command) {
