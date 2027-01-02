@@ -635,9 +635,9 @@ function Get-Startup {
   $items | Sort-Object { $_.ram } -Descending
 }
 function Card($title, $rows) { @{ title = $title; rows = @($rows | ForEach-Object { , @($_.k, $_.v) }) } }
-function Row($k, $v) { @{function Get-System { Get-LighterSystemAnalysis -StartupItems @(Get-Startup) }
-p = @(Get-Startup) }
-}
+function Row($k, $v) { @{ k = $k; v = "$v" } }
+function Get-System { Get-LighterSystemAnalysis -StartupItems @(Get-Startup) }
+
 Add-Type -Namespace Lighter -Name Qos -MemberDefinition '[StructLayout(LayoutKind.Sequential)] public struct State { public uint Version, ControlMask, StateMask; } [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetProcessInformation(IntPtr h, int cls, ref State s, int size);'
 function Set-EcoQos($proc) {
   # EcoQoS is a power-throttling hint, not a process-priority setting.
